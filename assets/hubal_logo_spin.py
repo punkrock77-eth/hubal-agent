@@ -82,18 +82,35 @@ def add_cube(name, loc, scale, material, bevel=0.03):
     return o
 
 # Backdrop plane (dark)
-bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -1.2))
+bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -3.4))
 bg = bpy.context.object
 bg.name = "Backdrop"
 bg.data.materials.append(DARK)
 
 # Purple disc: cylinder facing camera (axis = Z)
-bpy.ops.mesh.primitive_cylinder_add(radius=2.0, depth=0.45, vertices=96, location=(0, 0, 0))
+# Globe ball (true sphere: round silhouette through the whole Y-axis spin)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=2.0, segments=48, ring_count=32, location=(0, 0, 0))
 disc = bpy.context.object
-disc.name = "PurpleDisc"
+disc.name = "PurpleGlobe"
 disc.data.materials.append(PURPLE)
-bev = disc.modifiers.new("bev", 'BEVEL'); bev.width = 0.08; bev.segments = 4
 bpy.ops.object.shade_smooth()
+# Globe graticule: meridian rings (YZ plane, rotated around Y) + latitude rings
+import math as _m
+for i in range(6):
+    bpy.ops.mesh.primitive_torus_add(major_radius=2.02, minor_radius=0.018,
+        major_segments=64, minor_segments=6, location=(0,0,0),
+        rotation=(0, _m.radians(30*i), 0))
+    # torus default lies in XY; rotate X 90 -> XZ? we want ring containing Y axis:
+    ring=bpy.context.object; ring.name=f"Meridian{i}"
+    ring.rotation_euler=(0, _m.radians(30*i), 0)  # XY torus rotated about Y = meridian plane
+    ring.data.materials.append(TEAL)
+for j,yy in enumerate((-1.2,-0.6,0.0,0.6,1.2)):
+    rr=_m.sqrt(max(0.1,2.02**2-yy**2))
+    bpy.ops.mesh.primitive_torus_add(major_radius=rr, minor_radius=0.015,
+        major_segments=64, minor_segments=6, location=(0,yy,0),
+        rotation=(_m.radians(90),0,0))
+    ring=bpy.context.object; ring.name=f"Latitude{j}"
+    ring.data.materials.append(TEAL)
 
 # Target rings (torus in XY plane facing camera)
 for i, (r, tube, m) in enumerate([(2.55, 0.045, TEAL), (2.35, 0.03, PURPLE)]):
@@ -110,11 +127,11 @@ for i, (r, tube, m) in enumerate([(2.55, 0.045, TEAL), (2.35, 0.03, PURPLE)]):
 # spanning past the letters, with a gap only at very center is NOT used:
 # user asked lines touch/overlap HB, so bars run across the letters.
 # Slight transparency feel via emissive teal; thin bars.
-add_cube("CrosshairH", (0, 0, 0.78), (6.0, 0.07, 0.07), TEAL, bevel=0.02)
-add_cube("CrosshairV", (0, 0, 0.78), (0.07, 6.0, 0.07), TEAL, bevel=0.02)
+add_cube("CrosshairH", (0, 0, 2.25), (6.0, 0.07, 0.07), TEAL, bevel=0.02)
+add_cube("CrosshairV", (0, 0, 2.25), (0.07, 6.0, 0.07), TEAL, bevel=0.02)
 # tick caps at ring ends
 for x, y in [(2.55, 0), (-2.55, 0), (0, 2.55), (0, -2.55)]:
-    add_cube("CrossTick", (x, y, 0.78), (0.16, 0.16, 0.1), TEAL, bevel=0.03)
+    add_cube("CrossTick", (x, y, 2.25), (0.16, 0.16, 0.1), TEAL, bevel=0.03)
 
 def add_text(body, loc, size, material, extrude=0.22, name="Text"):
     bpy.ops.object.text_add(location=loc)
@@ -135,13 +152,15 @@ def add_text(body, loc, size, material, extrude=0.22, name="Text"):
 
 # HB shadow layer: gradient copy offset down-left behind white HB,
 # so green->purple->red candle gradient shows inside the HB shadow.
-add_text("HB", (-0.17, -0.19, 0.30), 2.15, GRAD, extrude=0.16, name="HBShadowGradient")
+add_text("HB", (-0.17, -0.19, 1.62), 2.15, GRAD, extrude=0.14, name="HBShadowGradient")
 # Main HB letters
-add_text("HB", (0, 0, 0.42), 2.15, WHITE, extrude=0.36, name="HB")
+add_text("HB", (0, 0, 1.78), 2.15, WHITE, extrude=0.30, name="HB")
+_hb_back=add_text("HB", (0, 0, -1.78), 2.15, WHITE, extrude=0.30, name="HBBack")
+_hb_back.rotation_euler=(0, math.pi, 0)
 
 def candle(name, x, y, material, body_h=1.05):
     # body
-    add_cube(name + "Body", (x, y, 0.45), (0.52, body_h, 0.42), material, bevel=0.06)
+    add_cube(name + "Body", (x, y, 1.1), (0.52, body_h, 0.42), material, bevel=0.06)
     # wicks top/bottom
     add_cube(name + "WickTop", (x, y + body_h/2 + 0.22, 0.45), (0.09, 0.5, 0.2), material, bevel=0.03)
     add_cube(name + "WickBot", (x, y - body_h/2 - 0.22, 0.45), (0.09, 0.5, 0.2), material, bevel=0.03)
@@ -152,7 +171,7 @@ candle("BullGreen", 2.05, 1.75, GREEN)
 
 # Camera: slight angle for 3D depth, looking at origin
 # Slight perspective angle, but look-at matrix keeps logo dead center, image-up = +Y
-cam_loc = Vector((1.5, 0.95, 10.8))
+cam_loc = Vector((0, 0.35, 11.4))
 bpy.ops.object.camera_add(location=cam_loc)
 cam = bpy.context.object
 forward = (Vector((0, 0, 0)) - cam_loc).normalized()
@@ -198,7 +217,7 @@ import math
 bpy.ops.object.empty_add(type='PLAIN_AXES', location=(0,0,0))
 spin=bpy.context.object; spin.name="HubalSpin"
 for o in list(bpy.data.objects):
-    if o is spin or o.type in ('CAMERA','LIGHT') or o.name=="Backdrop":
+    if o is spin or o.type in ('CAMERA','LIGHT') or o.name=="Backdrop" or o.name.startswith(('BullGreen','BearRed','Crosshair','CrossTick')):
         continue
     o.parent=spin
 scene.frame_start=1; scene.frame_end=48
@@ -236,15 +255,21 @@ for o in candle_objs.values():
                 kp.interpolation='BEZIER'
 
 scene.render.engine='CYCLES'
-scene.cycles.samples=16
+scene.cycles.samples=8
+scene.cycles.use_adaptive_sampling=True
+scene.cycles.adaptive_threshold=0.08
+scene.cycles.adaptive_min_samples=4
 scene.cycles.use_denoising=True
 scene.cycles.device='CPU'
+scene.cycles.max_bounces=2
+scene.cycles.diffuse_bounces=1
+scene.cycles.glossy_bounces=1
 scene.render.resolution_x=512; scene.render.resolution_y=512
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
 import os
-os.makedirs('/tmp/hubal_frames', exist_ok=True)
-scene.render.filepath='/tmp/hubal_frames/frame_'
+os.makedirs('/tmp/hubal_frames_globe', exist_ok=True)
+scene.render.filepath='/tmp/hubal_frames_globe/frame_'
 try: scene.view_settings.view_transform='Standard'
 except Exception: pass
 bpy.ops.render.render(animation=True)
