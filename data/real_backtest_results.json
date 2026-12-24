@@ -1,0 +1,314 @@
+{
+ "polymarket": {
+  "meta": {
+   "markets_scanned": 600,
+   "note": "Gamma closed binary Yes/No, endDate in 2023, createdAt ascending, volume>=10000; 2020-2022 markets return empty price history from data-api v2 (AMM era)"
+  },
+  "usable_markets": 64,
+  "date_range_close": [
+   "2023-01-04",
+   "2023-12-31"
+  ],
+  "entry_date_range": [
+   "2023-01-03",
+   "2023-12-08"
+  ],
+  "brier_yes_side": 0.0831,
+  "band_79_97": {
+   "n": 37,
+   "expected_win_rate": 0.9459,
+   "realized_win_rate": 0.973,
+   "flat_10_favourite_pnl_with_costs": 5.4,
+   "buckets": [
+    {
+     "bucket": "79%-82%",
+     "n": 1,
+     "expected_win_rate": 0.81,
+     "realized_win_rate": 1.0,
+     "gap_pp": 19.0,
+     "implied_odds": 1.235,
+     "fair_odds_from_realized": 1.0,
+     "ev_per_1_stake_before_costs": 0.2346,
+     "kelly_from_calibrated_p": 1.0
+    },
+    {
+     "bucket": "82%-85%",
+     "n": 0
+    },
+    {
+     "bucket": "85%-88%",
+     "n": 1,
+     "expected_win_rate": 0.8765,
+     "realized_win_rate": 1.0,
+     "gap_pp": 12.35,
+     "implied_odds": 1.141,
+     "fair_odds_from_realized": 1.0,
+     "ev_per_1_stake_before_costs": 0.1409,
+     "kelly_from_calibrated_p": 1.0
+    },
+    {
+     "bucket": "88%-91%",
+     "n": 2,
+     "expected_win_rate": 0.9,
+     "realized_win_rate": 1.0,
+     "gap_pp": 10.0,
+     "implied_odds": 1.111,
+     "fair_odds_from_realized": 1.0,
+     "ev_per_1_stake_before_costs": 0.1111,
+     "kelly_from_calibrated_p": 1.0
+    },
+    {
+     "bucket": "91%-94%",
+     "n": 9,
+     "expected_win_rate": 0.9244,
+     "realized_win_rate": 0.8889,
+     "gap_pp": -3.56,
+     "implied_odds": 1.082,
+     "fair_odds_from_realized": 1.125,
+     "ev_per_1_stake_before_costs": -0.0385,
+     "kelly_from_calibrated_p": 0.0
+    },
+    {
+     "bucket": "94%-97%",
+     "n": 28,
+     "expected_win_rate": 0.9625,
+     "realized_win_rate": 0.9643,
+     "gap_pp": 0.18,
+     "implied_odds": 1.039,
+     "fair_odds_from_realized": 1.037,
+     "ev_per_1_stake_before_costs": 0.0019,
+     "kelly_from_calibrated_p": 0.0476
+    }
+   ]
+  },
+  "agent_unfiltered": {
+   "trades": 3,
+   "wins": 0,
+   "win_rate": 0.0,
+   "pnl": -55.39,
+   "final_equity": 944.61,
+   "max_drawdown_pct": 5.54
+  },
+  "agent_band_79_97": {
+   "trades": 0,
+   "wins": 0,
+   "win_rate": null,
+   "pnl": 0.0,
+   "final_equity": 1000.0,
+   "max_drawdown_pct": 0.0
+  }
+ },
+ "kalshi": {
+  "meta": {
+   "series_total_settled": 9862,
+   "oldest_series_market": "HIGHNY-21AUG06-T86 2021-08-07T03:59:00Z",
+   "note": "KXHIGHNY (NYC high temp) is the earliest retrievable Kalshi series; strikes of same day are correlated"
+  },
+  "usable_markets": 242,
+  "date_range_close": [
+   "2021-08-07",
+   "2022-02-02"
+  ],
+  "entry_date_range": [
+   "2021-08-06",
+   "2022-02-01"
+  ],
+  "brier_yes_side": 0.1985,
+  "band_79_97": {
+   "n": 73,
+   "expected_win_rate": 0.8664,
+   "realized_win_rate": 0.8767,
+   "flat_10_favourite_pnl_with_costs": -1.75,
+   "buckets": [
+    {
+     "bucket": "79%-82%",
+     "n": 19,
+     "expected_win_rate": 0.8032,
+     "realized_win_rate": 0.8421,
+     "gap_pp": 3.89,
+     "implied_odds": 1.245,
+     "fair_odds_from_realized": 1.188,
+     "ev_per_1_stake_before_costs": 0.0485,
+     "kelly_from_calibrated_p": 0.1979
+    },
+    {
+     "bucket": "82%-85%",
+     "n": 10,
+     "expected_win_rate": 0.838,
+     "realized_win_rate": 0.8,
+     "gap_pp": -3.8,
+     "implied_odds": 1.193,
+     "fair_odds_from_realized": 1.25,
+     "ev_per_1_stake_before_costs": -0.0453,
+     "kelly_from_calibrated_p": 0.0
+    },
+    {
+     "bucket": "85%-88%",
+     "n": 13,
+     "expected_win_rate": 0.8569,
+     "realized_win_rate": 0.9231,
+     "gap_pp": 6.62,
+     "implied_odds": 1.167,
+     "fair_odds_from_realized": 1.083,
+     "ev_per_1_stake_before_costs": 0.0772,
+     "kelly_from_calibrated_p": 0.4624
+    },
+    {
+     "bucket": "88%-91%",
+     "n": 13,
+     "expected_win_rate": 0.8927,
+     "realized_win_rate": 0.8462,
+     "gap_pp": -4.65,
+     "implied_odds": 1.12,
+     "fair_odds_from_realized": 1.182,
+     "ev_per_1_stake_before_costs": -0.0521,
+     "kelly_from_calibrated_p": 0.0
+    },
+    {
+     "bucket": "91%-94%",
+     "n": 9,
+     "expected_win_rate": 0.9178,
+     "realized_win_rate": 0.8889,
+     "gap_pp": -2.89,
+     "implied_odds": 1.09,
+     "fair_odds_from_realized": 1.125,
+     "ev_per_1_stake_before_costs": -0.0315,
+     "kelly_from_calibrated_p": 0.0
+    },
+    {
+     "bucket": "94%-97%",
+     "n": 9,
+     "expected_win_rate": 0.9556,
+     "realized_win_rate": 1.0,
+     "gap_pp": 4.44,
+     "implied_odds": 1.047,
+     "fair_odds_from_realized": 1.0,
+     "ev_per_1_stake_before_costs": 0.0465,
+     "kelly_from_calibrated_p": 1.0
+    }
+   ]
+  },
+  "agent_unfiltered": {
+   "trades": 0,
+   "wins": 0,
+   "win_rate": null,
+   "pnl": 0.0,
+   "final_equity": 1000.0,
+   "max_drawdown_pct": 0.0
+  },
+  "agent_band_79_97": {
+   "trades": 0,
+   "wins": 0,
+   "win_rate": null,
+   "pnl": 0.0,
+   "final_equity": 1000.0,
+   "max_drawdown_pct": 0.0
+  }
+ },
+ "opinion": {
+  "meta": {
+   "resolved_binary_total": 8885,
+   "note": "openapi.opinion.trade public endpoints answered without API key; earliest resolved markets are Oct 2025 (venue launch era)"
+  },
+  "usable_markets": 96,
+  "date_range_close": [
+   "2025-10-31",
+   "2026-12-31"
+  ],
+  "entry_date_range": [
+   "2025-10-29",
+   "2026-12-30"
+  ],
+  "brier_yes_side": 0.1276,
+  "band_79_97": {
+   "n": 35,
+   "expected_win_rate": 0.9065,
+   "realized_win_rate": 0.9143,
+   "flat_10_favourite_pnl_with_costs": -3.35,
+   "buckets": [
+    {
+     "bucket": "79%-82%",
+     "n": 2,
+     "expected_win_rate": 0.8035,
+     "realized_win_rate": 0.5,
+     "gap_pp": -30.35,
+     "implied_odds": 1.245,
+     "fair_odds_from_realized": 2.0,
+     "ev_per_1_stake_before_costs": -0.3777,
+     "kelly_from_calibrated_p": 0.0
+    },
+    {
+     "bucket": "82%-85%",
+     "n": 4,
+     "expected_win_rate": 0.8382,
+     "realized_win_rate": 0.75,
+     "gap_pp": -8.82,
+     "implied_odds": 1.193,
+     "fair_odds_from_realized": 1.333,
+     "ev_per_1_stake_before_costs": -0.1053,
+     "kelly_from_calibrated_p": 0.0
+    },
+    {
+     "bucket": "85%-88%",
+     "n": 5,
+     "expected_win_rate": 0.8644,
+     "realized_win_rate": 1.0,
+     "gap_pp": 13.56,
+     "implied_odds": 1.157,
+     "fair_odds_from_realized": 1.0,
+     "ev_per_1_stake_before_costs": 0.1569,
+     "kelly_from_calibrated_p": 1.0
+    },
+    {
+     "bucket": "88%-91%",
+     "n": 5,
+     "expected_win_rate": 0.8994,
+     "realized_win_rate": 1.0,
+     "gap_pp": 10.06,
+     "implied_odds": 1.112,
+     "fair_odds_from_realized": 1.0,
+     "ev_per_1_stake_before_costs": 0.1119,
+     "kelly_from_calibrated_p": 1.0
+    },
+    {
+     "bucket": "91%-94%",
+     "n": 8,
+     "expected_win_rate": 0.9276,
+     "realized_win_rate": 0.875,
+     "gap_pp": -5.26,
+     "implied_odds": 1.078,
+     "fair_odds_from_realized": 1.143,
+     "ev_per_1_stake_before_costs": -0.0567,
+     "kelly_from_calibrated_p": 0.0
+    },
+    {
+     "bucket": "94%-97%",
+     "n": 12,
+     "expected_win_rate": 0.9557,
+     "realized_win_rate": 1.0,
+     "gap_pp": 4.43,
+     "implied_odds": 1.046,
+     "fair_odds_from_realized": 1.0,
+     "ev_per_1_stake_before_costs": 0.0464,
+     "kelly_from_calibrated_p": 1.0
+    }
+   ]
+  },
+  "agent_unfiltered": {
+   "trades": 9,
+   "wins": 1,
+   "win_rate": 0.1111,
+   "pnl": -121.37,
+   "final_equity": 878.63,
+   "max_drawdown_pct": 14.81
+  },
+  "agent_band_79_97": {
+   "trades": 0,
+   "wins": 0,
+   "win_rate": null,
+   "pnl": 0.0,
+   "final_equity": 1000.0,
+   "max_drawdown_pct": 0.0
+  }
+ }
+}
