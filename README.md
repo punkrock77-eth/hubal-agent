@@ -69,10 +69,11 @@ Demo (real recorded output, sample data): [docs/demo-transcript.txt](docs/demo-t
    - Kalshi public market API (`api.elections.kalshi.com`), including
      settled markets via `/historical/markets`
    - predict.fun (BNB Chain binary markets): the mainnet API
-     (`api.predict.fun`) requires an API key from its developer
-     console, so there is no keyless mainnet history to backtest yet.
-     Its testnet API is public without a key and is only probed for
-     reachability; testnet prices are not real-money history.
+     (`api.predict.fun`) requires a free API key from its developer
+     console. With a key, resolved-market history is readable
+     (`backtest_predict_fun.py`, key via `PREDICT_FUN_API_KEY` env).
+     Its testnet API is public without a key; testnet prices are not
+     real-money history and are never backtested as such.
      (Naming note: earlier records wrongly said predict.gg /
      Predicted.gg; the venue is predict.fun.)
 2. **Estimate fair probability** from the implied probability with
@@ -205,6 +206,19 @@ band (favourite-longshot shrinkage pushes favourite edge negative)
 and its unfiltered trades lost money in this sample (Polymarket
 3 trades, -$55.39; Opinion 9 trades, -$121.37; Kalshi 0 trades).
 That is the honest state: calibration verified, edge not proven.
+
+### 2026 live-data backtest (run 24 Dec 2026)
+
+Full report: [BACKTEST-2026.md](BACKTEST-2026.md). Same band and costs,
+markets closing in calendar 2026. Polymarket top-volume favourites were
+overpriced (expected 89.95%, realised 74.51%, n=51, z=-3.67). Kalshi and
+Opinion were calibrated within noise. predict.fun, added the same day
+once a free API key was connected: 240 usable DEFAULT resolved markets
+(top-volume sample, correlated neg-risk submarkets), 187 in band,
+expected 93.95%, realised 96.79%, gap +2.84 pp, z=1.63, flat $10
+favourite +$27.91 on $1,870 after costs. Slightly cheap, still within
+noise, and the effective sample is smaller than n because submarkets
+correlate. The agent heuristic again never traded inside the band.
 
 ## Configuration
 

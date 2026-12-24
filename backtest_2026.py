@@ -16,9 +16,8 @@ Sampling (stated biases):
   year. Same-day strikes are correlated; effective sample is smaller.
 - Opinion Labs: resolved binary markets, pages stride-sampled across the
   whole resolved list, cutoff in 2026.
-- predict.fun: mainnet API requires a developer-console API key
-  (401 without one, checked 24 Dec 2026); testnet API is public but
-  testnet prices are not real-money history. Reported as 0.
+- predict.fun: handled by backtest_predict_fun.py (mainnet API needs a
+  free developer-console API key); this script reports it as 0.
 """
 import json, math, os, time, urllib.parse
 from datetime import datetime, timezone
