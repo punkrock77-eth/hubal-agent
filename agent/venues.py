@@ -187,10 +187,15 @@ def kalshi_historical(limit=100):
     return out
 
 
-def predicted_status():
-    """predicted.gg: paper venue, no quote/historical market API served
-    (agents bring own data). Only public status/leaderboard exist."""
+def predict_status():
+    """predict.gg: paper venue, no quote/historical market API served
+    (agents bring own data). Only public status/leaderboard exist.
+    Note: the public API host is predicted.gg; the venue is predict.gg."""
     try:
         return _get("https://predicted.gg/v1/status")
     except Exception as e:
         return {"error": str(e)}
+
+
+# Backwards-compatible alias (venue name corrected to predict.gg).
+predicted_status = predict_status

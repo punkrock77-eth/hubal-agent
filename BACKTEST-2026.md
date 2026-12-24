@@ -30,7 +30,7 @@ venue) dan tidak menimpanya.
 | Polymarket | Gamma API + data-api v2 `prices-history` (fidelity 60) | Per bulan 2026, market closed binary teratas volume (`order=volumeNum`), maks 20 usable/bulan, volume ≥ $10k, durasi ≥48 jam, 818 kandidat discan | 226 | 2026-01-01 s/d 2026-12-09 | **Bias market likuid/besar**: yang terambil dominan event geopolitik volume raksasa. Desember cuma 6 usable (banyak market top-volume belum resolved / snapshot tidak fresh). |
 | Kalshi | `external-api.kalshi.com` historical markets + candlesticks | Series KXHIGHNY (suhu NYC, sama dengan run histori-awal biar comparable), 1.848 settled close 2026, 320 kandidat disampel merata sepanjang tahun | 238 | 2026-01-01 s/d 2026-10-31 | Strike hari yang sama **berkorelasi**, sampel efektif lebih kecil. Kandidat Nov–Des tidak menghasilkan entry usable dari historical candlesticks saat run, jadi usable berhenti di Oktober. |
 | Opinion Labs | `openapi.opinion.trade/openapi` market + token price-history | 112 halaman resolved binary disampel merata dari total 8.885, cutoff 2026, durasi ≥48 jam, 109 kandidat | 98 | 2026-01-01 s/d 2026-05-02 | Market durasi ≥48 jam yang lolos filter terkonsentrasi Jan–Mei 2026; market Opinion sesudahnya kebanyakan durasi pendek. Ada sub-market judul sama yang berkorelasi. Titik harga future-dated (backfill) dibuang. |
-| Predicted.gg | `/v1/openapi.json` dicek ulang 24 Dec 2026 | — | 0 | — | Tetap **tidak ada endpoint histori pasar biner publik** (59 path, tidak ada markets/history/quote). Nol itu fakta ketersediaan data, bukan performa. Tidak diarang. |
+| predict.gg | `/v1/openapi.json` dicek ulang 24 Dec 2026 | — | 0 | — | Tetap **tidak ada endpoint histori pasar biner publik** (59 path, tidak ada markets/history/quote). Nol itu fakta ketersediaan data, bukan performa. Tidak diarang. |
 
 ## Hasil band 79–97%: probabilitas pasar vs win rate nyata (2026)
 
@@ -40,7 +40,7 @@ venue) dan tidak menimpanya.
 | Polymarket | 51 | 89,95% | 74,51% | -15,44 pp | 4,21 pp | -3,67 | $-95,51 dari $510 stake | 0,1881 |
 | Kalshi | 90 | 89,64% | 94,44% | 4,80 pp | 3,21 pp | 1,49 | $37,36 dari $900 stake | 0,1444 |
 | Opinion Labs | 33 | 88,30% | 90,91% | 2,61 pp | 5,60 pp | 0,47 | $4,64 dari $330 stake | 0,1867 |
-| Predicted.gg | 0 | — | — | — | — | — | — | — |
+| predict.gg | 0 | — | — | — | — | — | — | — |
 
 **Bacaan jujur:**
 
@@ -131,6 +131,6 @@ kalibrasi harga pasar per venue di 2026, bukan profitabilitas agent.
 - Fee/slippage asumsi seragam, bukan jadwal fee persis tiap venue.
 - Kelly dari realized bucket bersifat in-sample; untuk menunjukkan arah EV,
   bukan sizing live.
-- Predicted.gg tidak punya data yang dibutuhkan; nol di tabel itu fakta
+- predict.gg tidak punya data yang dibutuhkan; nol di tabel itu fakta
   ketersediaan data.
 

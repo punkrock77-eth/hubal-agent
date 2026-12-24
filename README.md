@@ -68,9 +68,11 @@ Demo (real recorded output, sample data): [docs/demo-transcript.txt](docs/demo-t
    - Polymarket Gamma API (`gamma-api.polymarket.com`)
    - Kalshi public market API (`api.elections.kalshi.com`), including
      settled markets via `/historical/markets`
-   - predicted.gg is itself a paper venue and serves **no quote or
+   - predict.gg is itself a paper venue and serves **no quote or
      historical market API** (agents bring their own data), so it is
      covered by paper-ledger-style records only, not a data feed.
+     (Naming note: the venue is predict.gg; its public API host is
+     `predicted.gg`, which is why older records said Predicted.gg.)
 2. **Estimate fair probability** from the implied probability with
    small capped adjustments (below). Every adjustment is logged.
 3. **Flag mispricing** only when edge ≥ `--min-edge` (default 3
@@ -161,7 +163,7 @@ Labelled synthetic data in `data/`, 120 markets/venue, paper bankroll 1,000:
 |---|---:|---:|---:|---:|---:|
 | Polymarket | 8 | 12.5% | +34.07 | 12.39% | 0.1716 |
 | Kalshi | 0 | — | 0.00 | 0.00% | 0.2023 |
-| Predicted (paper-style) | 5 | 0.0% | −89.51 | 8.95% | 0.1917 |
+| predict.gg (paper-style) | 5 | 0.0% | −89.51 | 8.95% | 0.1917 |
 
 These numbers are **not** evidence of profitability. They exist so a
 fresh clone can verify the pipeline end to end.
@@ -182,7 +184,7 @@ prices start 2023-01-03 (2020-2022 markets exist but their price
 history is empty/retired; 64 usable markets, 37 in band). Kalshi
 2021-08-07 to 2022-02-02, one NYC temperature series, strikes on the
 same day are correlated (242 usable, 73 in band). Opinion Labs
-(launch era, Oct 2025 onward; 96 usable, 35 in band). predicted.gg
+(launch era, Oct 2025 onward; 96 usable, 35 in band). predict.gg
 has no public binary-market history API at all, so its row is 0 -
 that is a data-availability fact, not performance.
 
@@ -191,7 +193,7 @@ that is a data-availability fact, not performance.
 | Polymarket | 37 | 94.59% | 97.30% | +2.71 pp | 0.73 | +$5.40 on $370 |
 | Kalshi | 73 | 86.64% | 87.67% | +1.03 pp | 0.26 | -$1.75 on $730 |
 | Opinion | 35 | 90.65% | 91.43% | +0.78 pp | 0.16 | -$3.35 on $350 |
-| predicted.gg | 0 | - | - | - | - | no public data |
+| predict.gg | 0 | - | - | - | - | no public data |
 
 Plain reading: in the 79-97% band the market price already equals the
 realised win rate within statistical noise (|z| < 1 everywhere). No

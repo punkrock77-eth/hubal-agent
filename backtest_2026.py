@@ -16,7 +16,7 @@ Sampling (stated biases):
   year. Same-day strikes are correlated; effective sample is smaller.
 - Opinion Labs: resolved binary markets, pages stride-sampled across the
   whole resolved list, cutoff in 2026.
-- Predicted.gg: no public binary-market history endpoint (checked
+- predict.gg: no public binary-market history endpoint (checked
   /v1/openapi.json paths again on run date); reported as 0, not invented.
 """
 import json, math, os, time, urllib.parse
@@ -233,7 +233,7 @@ def main():
     for name in ["polymarket", "kalshi", "opinion"]:
         out[name] = {"meta": data[name]["meta"], "band_stats": band_stats(data[name]["rows"]),
                      **analyse(data[name]["rows"])}
-    out["predicted"] = {"usable_markets": 0,
+    out["predict"] = {"usable_markets": 0,
                         "note": "no public binary-market history endpoint in "
                                 "/v1/openapi.json (59 paths checked 24 Dec 2026)"}
     print(json.dumps(out, indent=1))

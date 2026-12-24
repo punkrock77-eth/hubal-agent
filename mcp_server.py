@@ -142,7 +142,7 @@ def call_tool(name, args):
     if name == "hubal_backtest":
         out = []
         for fname in ("sample_polymarket_resolved.json", "sample_kalshi_resolved.json",
-                      "sample_predicted_resolved.json"):
+                      "sample_predict_resolved.json"):
             out.append(json.dumps(run_backtest(_load_sample(fname)), indent=2))
         out.append("NOTE: synthetic sample data, labelled in data files. "
                    "Real-data results: BACKTEST-REAL.md.")

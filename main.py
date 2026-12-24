@@ -137,12 +137,12 @@ def main(argv=None):
 
     if args.backtest:
         for name in ("sample_polymarket_resolved.json", "sample_kalshi_resolved.json",
-                     "sample_predicted_resolved.json"):
+                     "sample_predict_resolved.json"):
             ms = load_sample(name)
             print(json.dumps(run_backtest(ms, bankroll=cfg.risk.bankroll,
                                           min_edge=cfg.risk.min_edge), indent=2))
         print("NOTE: sample backtest data is synthetic/illustrative, labelled in data files.")
-        print("predicted.gg serves no quote/historical market API; its sample is paper-ledger style only.")
+        print("predict.gg serves no quote/historical market API; its sample is paper-ledger style only.")
         return 0
 
     if args.backtest_live:
@@ -154,8 +154,8 @@ def main(argv=None):
                                                     min_edge=cfg.risk.min_edge), indent=2))
             except Exception as e:
                 print(name, "FAILED", e)
-        print("predicted.gg: no quote/historical market API served (agents bring own data); status only:")
-        st = venues.predicted_status()
+        print("predict.gg: no quote/historical market API served (agents bring own data); status only:")
+        st = venues.predict_status()
         print(json.dumps({k: st.get(k) for k in ("time", "health") if isinstance(st, dict)}, indent=2))
         print("CAVEATS: Polymarket Gamma closed markets show settled 1/0 only -> entry unavailable -> unusable, not invented.")
         print("Kalshi entry proxy = last_price_dollars (near-close last trade): calibration/PnL are optimistic, not a realistic entry.")
