@@ -142,7 +142,7 @@ def main(argv=None):
             print(json.dumps(run_backtest(ms, bankroll=cfg.risk.bankroll,
                                           min_edge=cfg.risk.min_edge), indent=2))
         print("NOTE: sample backtest data is synthetic/illustrative, labelled in data files.")
-        print("predict.fun mainnet history needs an API key; its sample here is synthetic only.")
+        print("predict.fun sample here is synthetic; real 2026 mainnet backtest: backtest_predict_fun.py (free API key).")
         return 0
 
     if args.backtest_live:

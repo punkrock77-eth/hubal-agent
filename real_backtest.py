@@ -211,13 +211,21 @@ def analyse(rows):
         exp = sum(p for p, _ in b) / len(b)
         real = sum(w for _, w in b) / len(b)
         ev = real * (1 / exp - 1) - (1 - real)  # per $1 stake at avg price, before costs
+        # Wilson 95% lower bound: small buckets that went 5/5 must not print
+        # Kelly 1.0. Sizing from the lower bound, not the point estimate.
+        zc, n = 1.96, len(b)
+        den = 1 + zc * zc / n
+        centre = (real + zc * zc / (2 * n)) / den
+        half = zc * math.sqrt(real * (1 - real) / n + zc * zc / (4 * n * n)) / den
+        p_low = max(0.0, centre - half)
         buckets.append({"bucket": f"{lo:.0%}-{hi:.0%}", "n": len(b),
                         "expected_win_rate": round(exp, 4), "realized_win_rate": round(real, 4),
                         "gap_pp": round((real - exp) * 100, 2),
                         "implied_odds": round(1 / exp, 3),
                         "fair_odds_from_realized": round(1 / real, 3) if real else None,
                         "ev_per_1_stake_before_costs": round(ev, 4),
-                        "kelly_from_calibrated_p": round(kelly(real, exp), 4)})
+                        "wilson95_lower_win_rate": round(p_low, 4),
+                        "kelly_from_wilson_lower": round(kelly(p_low, exp), 4)})
     # flat $10 favourite-in-band strategy, with costs
     flat_pnl = sum(trade_pnl(10.0, p, w) for p, w in band)
     # agent strategy, unfiltered vs band-filtered
@@ -252,6 +260,9 @@ def analyse(rows):
             "n": len(band),
             "expected_win_rate": round(sum(p for p, _ in band) / len(band), 4) if band else None,
             "realized_win_rate": round(sum(w for _, w in band) / len(band), 4) if band else None,
+            "gap_pp": round((sum(w for _, w in band) / len(band) - sum(p for p, _ in band) / len(band)) * 100, 2) if band else None,
+            "se_pp": round(math.sqrt((sum(p for p, _ in band) / len(band)) * (1 - sum(p for p, _ in band) / len(band)) / len(band)) * 100, 2) if band else None,
+            "z": round((sum(w for _, w in band) / len(band) - sum(p for p, _ in band) / len(band)) / math.sqrt((sum(p for p, _ in band) / len(band)) * (1 - sum(p for p, _ in band) / len(band)) / len(band)), 2) if band else None,
             "flat_10_favourite_pnl_with_costs": round(flat_pnl, 2),
             "buckets": buckets},
         "agent_unfiltered": run_strategy(False),

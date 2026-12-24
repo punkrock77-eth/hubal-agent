@@ -33,3 +33,16 @@ class TestStrategy(unittest.TestCase):
         self.assertIsNotNone(r["brier_score"])
 if __name__=="__main__":
     unittest.main()
+
+
+class TestBacktestAnalysis(unittest.TestCase):
+    def test_small_bucket_kelly_uses_wilson_lower_not_point_estimate(self):
+        from real_backtest import analyse
+        rows = [{"venue": "x", "id": str(i), "question": "q", "created": 0,
+                 "close": 200000 + i, "entry_ts": 100000 + i,
+                 "entry_yes": 0.80, "resolved_yes": True, "volume": 100000,
+                 "spread": None, "chg24": 0.0} for i in range(5)]
+        bucket = analyse(rows)["band_79_97"]["buckets"][0]
+        self.assertEqual(bucket["realized_win_rate"], 1.0)
+        self.assertLess(bucket["wilson95_lower_win_rate"], 0.80)
+        self.assertEqual(bucket["kelly_from_wilson_lower"], 0.0)
