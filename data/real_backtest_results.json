@@ -18,6 +18,9 @@
    "n": 37,
    "expected_win_rate": 0.9459,
    "realized_win_rate": 0.973,
+   "gap_pp": 2.71,
+   "se_pp": 3.72,
+   "z": 0.73,
    "flat_10_favourite_pnl_with_costs": 5.4,
    "buckets": [
     {
@@ -29,7 +32,8 @@
      "implied_odds": 1.235,
      "fair_odds_from_realized": 1.0,
      "ev_per_1_stake_before_costs": 0.2346,
-     "kelly_from_calibrated_p": 1.0
+     "wilson95_lower_win_rate": 0.2065,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "82%-85%",
@@ -44,7 +48,8 @@
      "implied_odds": 1.141,
      "fair_odds_from_realized": 1.0,
      "ev_per_1_stake_before_costs": 0.1409,
-     "kelly_from_calibrated_p": 1.0
+     "wilson95_lower_win_rate": 0.2065,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "88%-91%",
@@ -55,7 +60,8 @@
      "implied_odds": 1.111,
      "fair_odds_from_realized": 1.0,
      "ev_per_1_stake_before_costs": 0.1111,
-     "kelly_from_calibrated_p": 1.0
+     "wilson95_lower_win_rate": 0.3424,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "91%-94%",
@@ -66,7 +72,8 @@
      "implied_odds": 1.082,
      "fair_odds_from_realized": 1.125,
      "ev_per_1_stake_before_costs": -0.0385,
-     "kelly_from_calibrated_p": 0.0
+     "wilson95_lower_win_rate": 0.565,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "94%-97%",
@@ -77,7 +84,8 @@
      "implied_odds": 1.039,
      "fair_odds_from_realized": 1.037,
      "ev_per_1_stake_before_costs": 0.0019,
-     "kelly_from_calibrated_p": 0.0476
+     "wilson95_lower_win_rate": 0.8229,
+     "kelly_from_wilson_lower": 0.0
     }
    ]
   },
@@ -118,6 +126,9 @@
    "n": 73,
    "expected_win_rate": 0.8664,
    "realized_win_rate": 0.8767,
+   "gap_pp": 1.03,
+   "se_pp": 3.98,
+   "z": 0.26,
    "flat_10_favourite_pnl_with_costs": -1.75,
    "buckets": [
     {
@@ -129,7 +140,8 @@
      "implied_odds": 1.245,
      "fair_odds_from_realized": 1.188,
      "ev_per_1_stake_before_costs": 0.0485,
-     "kelly_from_calibrated_p": 0.1979
+     "wilson95_lower_win_rate": 0.6243,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "82%-85%",
@@ -140,7 +152,8 @@
      "implied_odds": 1.193,
      "fair_odds_from_realized": 1.25,
      "ev_per_1_stake_before_costs": -0.0453,
-     "kelly_from_calibrated_p": 0.0
+     "wilson95_lower_win_rate": 0.4902,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "85%-88%",
@@ -151,7 +164,8 @@
      "implied_odds": 1.167,
      "fair_odds_from_realized": 1.083,
      "ev_per_1_stake_before_costs": 0.0772,
-     "kelly_from_calibrated_p": 0.4624
+     "wilson95_lower_win_rate": 0.6669,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "88%-91%",
@@ -162,7 +176,8 @@
      "implied_odds": 1.12,
      "fair_odds_from_realized": 1.182,
      "ev_per_1_stake_before_costs": -0.0521,
-     "kelly_from_calibrated_p": 0.0
+     "wilson95_lower_win_rate": 0.5776,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "91%-94%",
@@ -173,7 +188,8 @@
      "implied_odds": 1.09,
      "fair_odds_from_realized": 1.125,
      "ev_per_1_stake_before_costs": -0.0315,
-     "kelly_from_calibrated_p": 0.0
+     "wilson95_lower_win_rate": 0.565,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "94%-97%",
@@ -184,7 +200,8 @@
      "implied_odds": 1.047,
      "fair_odds_from_realized": 1.0,
      "ev_per_1_stake_before_costs": 0.0465,
-     "kelly_from_calibrated_p": 1.0
+     "wilson95_lower_win_rate": 0.7008,
+     "kelly_from_wilson_lower": 0.0
     }
    ]
   },
@@ -224,6 +241,9 @@
    "n": 35,
    "expected_win_rate": 0.9065,
    "realized_win_rate": 0.9143,
+   "gap_pp": 0.78,
+   "se_pp": 4.92,
+   "z": 0.16,
    "flat_10_favourite_pnl_with_costs": -3.35,
    "buckets": [
     {
@@ -235,7 +255,8 @@
      "implied_odds": 1.245,
      "fair_odds_from_realized": 2.0,
      "ev_per_1_stake_before_costs": -0.3777,
-     "kelly_from_calibrated_p": 0.0
+     "wilson95_lower_win_rate": 0.0945,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "82%-85%",
@@ -246,7 +267,8 @@
      "implied_odds": 1.193,
      "fair_odds_from_realized": 1.333,
      "ev_per_1_stake_before_costs": -0.1053,
-     "kelly_from_calibrated_p": 0.0
+     "wilson95_lower_win_rate": 0.3006,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "85%-88%",
@@ -257,7 +279,8 @@
      "implied_odds": 1.157,
      "fair_odds_from_realized": 1.0,
      "ev_per_1_stake_before_costs": 0.1569,
-     "kelly_from_calibrated_p": 1.0
+     "wilson95_lower_win_rate": 0.5655,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "88%-91%",
@@ -268,7 +291,8 @@
      "implied_odds": 1.112,
      "fair_odds_from_realized": 1.0,
      "ev_per_1_stake_before_costs": 0.1119,
-     "kelly_from_calibrated_p": 1.0
+     "wilson95_lower_win_rate": 0.5655,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "91%-94%",
@@ -279,7 +303,8 @@
      "implied_odds": 1.078,
      "fair_odds_from_realized": 1.143,
      "ev_per_1_stake_before_costs": -0.0567,
-     "kelly_from_calibrated_p": 0.0
+     "wilson95_lower_win_rate": 0.5291,
+     "kelly_from_wilson_lower": 0.0
     },
     {
      "bucket": "94%-97%",
@@ -290,7 +315,8 @@
      "implied_odds": 1.046,
      "fair_odds_from_realized": 1.0,
      "ev_per_1_stake_before_costs": 0.0464,
-     "kelly_from_calibrated_p": 1.0
+     "wilson95_lower_win_rate": 0.7575,
+     "kelly_from_wilson_lower": 0.0
     }
    ]
   },

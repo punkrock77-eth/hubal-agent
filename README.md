@@ -54,7 +54,7 @@ python3 main.py --live --prob-band 0.79 0.97     # favourites band only
 python3 main.py --config examples/config.example.json --live
 python3 main.py --backtest                       # sample backtest per venue
 python3 main.py --backtest-live                  # public historical data
-python3 -m unittest discover -s tests -v         # 22 tests
+python3 -m unittest discover -s tests -v         # 23 tests
 ```
 
 Optional install as a CLI: `pip install .` then `hubal-agent --live`.
@@ -74,8 +74,8 @@ Demo (real recorded output, sample data): [docs/demo-transcript.txt](docs/demo-t
      (`backtest_predict_fun.py`, key via `PREDICT_FUN_API_KEY` env).
      Its testnet API is public without a key; testnet prices are not
      real-money history and are never backtested as such.
-     (Naming note: earlier records wrongly said predict.gg /
-     Predicted.gg; the venue is predict.fun.)
+     predicted.gg is a different site (paper stock/crypto races); its
+     prediction class is closed and it has no binary history, n=0.
 2. **Estimate fair probability** from the implied probability with
    small capped adjustments (below). Every adjustment is logged.
 3. **Flag mispricing** only when edge ≥ `--min-edge` (default 3
@@ -171,7 +171,7 @@ Labelled synthetic data in `data/`, 120 markets/venue, paper bankroll 1,000:
 These numbers are **not** evidence of profitability. They exist so a
 fresh clone can verify the pipeline end to end.
 
-### Real-data backtest (run 24 Dec 2026)
+### Real-data backtest (run and rerun 24 Dec 2026)
 
 Full report with per-bucket calibration tables: [BACKTEST-REAL.md](BACKTEST-REAL.md)
 (reproduce with `python3 real_backtest.py`; raw cache in `data/real_cache.json`).
@@ -187,15 +187,18 @@ prices start 2023-01-03 (2020-2022 markets exist but their price
 history is empty/retired; 64 usable markets, 37 in band). Kalshi
 2021-08-07 to 2022-02-02, one NYC temperature series, strikes on the
 same day are correlated (242 usable, 73 in band). Opinion Labs
-(launch era, Oct 2025 onward; 96 usable, 35 in band). predict.fun mainnet history sits behind an API key, so its row is 0 -
-that is a data-availability fact, not performance.
+(launch era, Oct 2025 onward; 96 usable, 35 in band). predict.fun is not in
+this earliest-history sample; its 2026 row is below. predicted.gg has no
+binary history at all (prediction class closed, zero public prediction
+events, checked 24 Dec 2026), so its row is n=0 - a data fact, not a result.
 
 | Venue | n in band | Expected WR | Realised WR | Gap | z | Flat $10 favourite PnL after costs |
 |---|---:|---:|---:|---:|---:|---:|
 | Polymarket | 37 | 94.59% | 97.30% | +2.71 pp | 0.73 | +$5.40 on $370 |
 | Kalshi | 73 | 86.64% | 87.67% | +1.03 pp | 0.26 | -$1.75 on $730 |
 | Opinion | 35 | 90.65% | 91.43% | +0.78 pp | 0.16 | -$3.35 on $350 |
-| predict.fun | 0 | - | - | - | - | mainnet API key required |
+| predict.fun | 0 in this sample | - | - | - | - | see 2026 report |
+| predicted.gg | 0 | - | - | - | - | no binary history exists |
 
 Plain reading: in the 79-97% band the market price already equals the
 realised win rate within statistical noise (|z| < 1 everywhere). No
@@ -207,7 +210,7 @@ and its unfiltered trades lost money in this sample (Polymarket
 3 trades, -$55.39; Opinion 9 trades, -$121.37; Kalshi 0 trades).
 That is the honest state: calibration verified, edge not proven.
 
-### 2026 live-data backtest (run 24 Dec 2026)
+### 2026 live-data backtest (run and rerun 24 Dec 2026)
 
 Full report: [BACKTEST-2026.md](BACKTEST-2026.md). Same band and costs,
 markets closing in calendar 2026. Polymarket top-volume favourites were
@@ -308,9 +311,13 @@ examples/               config example, custom adapter skeleton
 data/                   labelled synthetic sample markets
 docs/                   INSTALL.md, demo transcript + cast + video
 mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
-tests/                  22 unittests (strategy, modes, security gates, MCP)
+real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
+backtest_2026.py        2026 backtest (same three venues)
+backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
+tests/                  23 unittests (strategy, modes, security gates, MCP)
 SECURITY.md             security model in full
-BACKTEST-REAL.md        real-data backtest report
+BACKTEST-REAL.md        earliest-history backtest report
+BACKTEST-2026.md        2026 backtest report, all venues with data
 ```
 
 ## Contributing
