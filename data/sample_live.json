@@ -1,0 +1,42 @@
+[
+ {
+  "venue": "polymarket",
+  "market_id": "sample-1",
+  "question": "[SAMPLE] Will BTC close above $100k this month?",
+  "yes_price": 0.62,
+  "volume": 900000,
+  "liquidity": 120000,
+  "spread": 0.01,
+  "price_change_24h": 0.06
+ },
+ {
+  "venue": "polymarket",
+  "market_id": "sample-2",
+  "question": "[SAMPLE] Longshot event happens?",
+  "yes_price": 0.04,
+  "volume": 50000,
+  "liquidity": 8000,
+  "spread": 0.02,
+  "price_change_24h": 0.0
+ },
+ {
+  "venue": "kalshi",
+  "market_id": "SAMPLE-KX",
+  "question": "[SAMPLE] Fed cuts rates next meeting?",
+  "yes_price": 0.71,
+  "volume": 300000,
+  "liquidity": 60000,
+  "spread": 0.02,
+  "price_change_24h": -0.04
+ },
+ {
+  "venue": "kalshi",
+  "market_id": "SAMPLE-THIN",
+  "question": "[SAMPLE] Thin illiquid market?",
+  "yes_price": 0.5,
+  "volume": 100,
+  "liquidity": 50,
+  "spread": 0.2,
+  "price_change_24h": 0.1
+ }
+]
