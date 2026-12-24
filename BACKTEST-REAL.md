@@ -26,7 +26,7 @@ dengan `real_backtest.py`; cache mentah di `data/real_cache.json`, hasil mesin d
 | Polymarket | Gamma API + data-api v2 `prices-history` | Entry 2023-01-03, close 2023-01-04 s/d 2023-12-31 | 64 dari 600 market discan | Market 2020–2022 ada di Gamma (paling tua created 2020-10-02) tapi price history-nya **kosong** di data-api v2 (era AMM, CLOB history lama retired/410). Jadi histori harga yang bisa dibacktest mulai era 2023. Filter: binary Yes/No, volume ≥ $10k, durasi ≥48 jam. |
 | Kalshi | `external-api.kalshi.com` historical markets + candlesticks | Close 2021-08-07 s/d 2022-02-02 | 242 | Series paling tua yang bisa dipaginate sampai habis: KXHIGHNY (suhu tertinggi NYC), total 9.862 settled, market tertua `HIGHNY-21AUG06-T86` close 2021-08-07. Entry = mid bid/ask candle hourly terakhir ≤ close−24 jam, spread ≤0,30. **Strike-strike di hari yang sama berkorelasi** — sampel efektif lebih kecil dari 242. |
 | Opinion Labs (opinion.trade) | `openapi.opinion.trade/openapi` market + token price-history | Market created Oct 2025 (era launch), close 2025-10-31 s/d 2026-12-31 | 96 | Endpoint publik menjawab **tanpa API key** saat dicek. Total resolved binary 8.885; diambil dari halaman terakhir (paling tua). Sebagian market long-dated, jadi entry T−24 jam-nya bisa jauh setelah created. Price history hourly wajib pakai `start_at`/`end_at`; tanpa itu API mengembalikan backfill flat yang tidak valid. |
-| predict.gg | `/v1/status`, `/v1/openapi.json`, `/v1/leaderboard` | — | 0 | **Tidak ada data pasar biner historis publik.** predict.gg adalah arena paper-trading multi-aset (saham/crypto/fx/opsi), bukan venue kontrak biner dengan histori harga+resolusi per market. OpenAPI-nya (59 path) tidak punya endpoint markets/history/quote publik; leaderboard kosong saat dicek. Backtest band tidak bisa dijalankan di sini tanpa mengarang data. |
+| predict.fun | `api.predict.fun` (mainnet, API key wajib) / `api-testnet.predict.fun` (publik) | — | 0 | **Histori mainnet ada tapi di belakang API key** developer console (401 tanpa key, dicek 24 Dec 2026). Testnet publik bukan histori uang asli. Backtest band tidak dijalankan tanpa key, tidak diarang. |
 
 ## Hasil band 79–97%: probabilitas pasar vs win rate nyata
 
@@ -35,7 +35,7 @@ dengan `real_backtest.py`; cache mentah di `data/real_cache.json`, hasil mesin d
 | Polymarket | 37 | 94,59% | 97,30% | +2,71 pp | 3,72 pp | 0,73 | +$5,40 dari $370 stake | 0,0831 |
 | Kalshi | 73 | 86,64% | 87,67% | +1,03 pp | 3,98 pp | 0,26 | −$1,75 dari $730 stake | 0,1985 |
 | Opinion | 35 | 90,65% | 91,43% | +0,78 pp | 4,92 pp | 0,16 | −$3,35 dari $350 stake | 0,1276 |
-| predict.gg | 0 | — | — | — | — | — | — | — |
+| predict.fun | 0 | — | — | — | — | — | — | — |
 
 **Kesimpulan kalibrasi:** di ketiga venue harga pasar band 79–97% praktis **sudah sama
 dengan win rate nyata**. Gap +0,8 s/d +2,7 poin persentase semuanya di dalam noise
@@ -112,5 +112,5 @@ yang terverifikasi dari backtest ini adalah kalibrasi pasarnya, bukan profitabil
 - Fee/slippage asumsi seragam, bukan jadwal fee persis tiap venue/era.
 - Kelly dari realized bucket bersifat in-sample; dipakai untuk menunjukkan
   arah EV, bukan sizing live.
-- predict.gg tidak punya data yang dibutuhkan; nol di tabel itu fakta
+- predict.fun histori mainnet-nya butuh API key; nol di tabel itu fakta akses
   ketersediaan data, bukan performa.

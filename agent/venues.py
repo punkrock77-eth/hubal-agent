@@ -17,7 +17,7 @@ from .models import Market
 ALLOWED_HOSTS = {
     "gamma-api.polymarket.com",
     "api.elections.kalshi.com",
-    "predicted.gg",
+    "api-testnet.predict.fun",
 }
 MAX_RESPONSE_BYTES = 5_000_000
 MIN_REQUEST_INTERVAL = 0.5  # seconds, per host
@@ -188,14 +188,20 @@ def kalshi_historical(limit=100):
 
 
 def predict_status():
-    """predict.gg: paper venue, no quote/historical market API served
-    (agents bring own data). Only public status/leaderboard exist.
-    Note: the public API host is predicted.gg; the venue is predict.gg."""
+    """predict.fun (BNB Chain): mainnet API (api.predict.fun) requires an
+    API key from the developer console, so no keyless mainnet history is
+    available to backtest. The testnet API is public without a key; we
+    only probe it for reachability. Testnet prices are not real-money
+    history and are never used as backtest data."""
     try:
-        return _get("https://predicted.gg/v1/status")
+        data = _get("https://api-testnet.predict.fun/v1/markets?first=1")
+        markets = data.get("data") or []
+        return {"venue": "predict.fun", "network": "bnb-testnet",
+                "reachable": bool(markets),
+                "mainnet_api_key_required": True}
     except Exception as e:
-        return {"error": str(e)}
+        return {"venue": "predict.fun", "error": str(e)}
 
 
-# Backwards-compatible alias (venue name corrected to predict.gg).
+# Backwards-compatible alias.
 predicted_status = predict_status

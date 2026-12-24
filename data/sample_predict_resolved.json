@@ -2,7 +2,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-1",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 1",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 1",
   "yes_price": 0.0,
   "entry_yes_price": 0.157,
   "volume": 50000,
@@ -14,7 +14,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-2",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 2",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 2",
   "yes_price": 0.0,
   "entry_yes_price": 0.563,
   "volume": 50000,
@@ -26,7 +26,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-3",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 3",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 3",
   "yes_price": 1.0,
   "entry_yes_price": 0.645,
   "volume": 50000,
@@ -38,7 +38,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-4",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 4",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 4",
   "yes_price": 1.0,
   "entry_yes_price": 0.715,
   "volume": 50000,
@@ -50,7 +50,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-5",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 5",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 5",
   "yes_price": 1.0,
   "entry_yes_price": 0.85,
   "volume": 50000,
@@ -62,7 +62,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-6",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 6",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 6",
   "yes_price": 1.0,
   "entry_yes_price": 0.613,
   "volume": 50000,
@@ -74,7 +74,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-7",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 7",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 7",
   "yes_price": 1.0,
   "entry_yes_price": 0.372,
   "volume": 50000,
@@ -86,7 +86,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-8",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 8",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 8",
   "yes_price": 1.0,
   "entry_yes_price": 0.8,
   "volume": 50000,
@@ -98,7 +98,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-9",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 9",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 9",
   "yes_price": 0.0,
   "entry_yes_price": 0.322,
   "volume": 50000,
@@ -110,7 +110,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-10",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 10",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 10",
   "yes_price": 1.0,
   "entry_yes_price": 0.542,
   "volume": 50000,
@@ -122,7 +122,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-11",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 11",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 11",
   "yes_price": 0.0,
   "entry_yes_price": 0.352,
   "volume": 50000,
@@ -134,7 +134,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-12",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 12",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 12",
   "yes_price": 0.0,
   "entry_yes_price": 0.512,
   "volume": 50000,
@@ -146,7 +146,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-13",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 13",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 13",
   "yes_price": 1.0,
   "entry_yes_price": 0.536,
   "volume": 50000,
@@ -158,7 +158,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-14",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 14",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 14",
   "yes_price": 0.0,
   "entry_yes_price": 0.384,
   "volume": 50000,
@@ -170,7 +170,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-15",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 15",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 15",
   "yes_price": 1.0,
   "entry_yes_price": 0.718,
   "volume": 50000,
@@ -182,7 +182,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-16",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 16",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 16",
   "yes_price": 1.0,
   "entry_yes_price": 0.859,
   "volume": 50000,
@@ -194,7 +194,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-17",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 17",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 17",
   "yes_price": 0.0,
   "entry_yes_price": 0.182,
   "volume": 50000,
@@ -206,7 +206,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-18",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 18",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 18",
   "yes_price": 1.0,
   "entry_yes_price": 0.281,
   "volume": 50000,
@@ -218,7 +218,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-19",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 19",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 19",
   "yes_price": 1.0,
   "entry_yes_price": 0.544,
   "volume": 50000,
@@ -230,7 +230,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-20",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 20",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 20",
   "yes_price": 1.0,
   "entry_yes_price": 0.847,
   "volume": 50000,
@@ -242,7 +242,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-21",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 21",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 21",
   "yes_price": 1.0,
   "entry_yes_price": 0.779,
   "volume": 50000,
@@ -254,7 +254,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-22",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 22",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 22",
   "yes_price": 1.0,
   "entry_yes_price": 0.507,
   "volume": 50000,
@@ -266,7 +266,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-23",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 23",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 23",
   "yes_price": 1.0,
   "entry_yes_price": 0.903,
   "volume": 50000,
@@ -278,7 +278,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-24",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 24",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 24",
   "yes_price": 0.0,
   "entry_yes_price": 0.402,
   "volume": 50000,
@@ -290,7 +290,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-25",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 25",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 25",
   "yes_price": 0.0,
   "entry_yes_price": 0.819,
   "volume": 50000,
@@ -302,7 +302,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-26",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 26",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 26",
   "yes_price": 1.0,
   "entry_yes_price": 0.744,
   "volume": 50000,
@@ -314,7 +314,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-27",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 27",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 27",
   "yes_price": 0.0,
   "entry_yes_price": 0.506,
   "volume": 50000,
@@ -326,7 +326,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-28",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 28",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 28",
   "yes_price": 0.0,
   "entry_yes_price": 0.331,
   "volume": 50000,
@@ -338,7 +338,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-29",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 29",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 29",
   "yes_price": 1.0,
   "entry_yes_price": 0.491,
   "volume": 50000,
@@ -350,7 +350,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-30",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 30",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 30",
   "yes_price": 0.0,
   "entry_yes_price": 0.37,
   "volume": 50000,
@@ -362,7 +362,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-31",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 31",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 31",
   "yes_price": 1.0,
   "entry_yes_price": 0.462,
   "volume": 50000,
@@ -374,7 +374,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-32",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 32",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 32",
   "yes_price": 1.0,
   "entry_yes_price": 0.666,
   "volume": 50000,
@@ -386,7 +386,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-33",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 33",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 33",
   "yes_price": 1.0,
   "entry_yes_price": 0.731,
   "volume": 50000,
@@ -398,7 +398,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-34",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 34",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 34",
   "yes_price": 0.0,
   "entry_yes_price": 0.672,
   "volume": 50000,
@@ -410,7 +410,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-35",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 35",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 35",
   "yes_price": 0.0,
   "entry_yes_price": 0.637,
   "volume": 50000,
@@ -422,7 +422,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-36",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 36",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 36",
   "yes_price": 1.0,
   "entry_yes_price": 0.496,
   "volume": 50000,
@@ -434,7 +434,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-37",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 37",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 37",
   "yes_price": 0.0,
   "entry_yes_price": 0.576,
   "volume": 50000,
@@ -446,7 +446,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-38",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 38",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 38",
   "yes_price": 0.0,
   "entry_yes_price": 0.45,
   "volume": 50000,
@@ -458,7 +458,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-39",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 39",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 39",
   "yes_price": 1.0,
   "entry_yes_price": 0.687,
   "volume": 50000,
@@ -470,7 +470,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-40",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 40",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 40",
   "yes_price": 0.0,
   "entry_yes_price": 0.21,
   "volume": 50000,
@@ -482,7 +482,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-41",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 41",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 41",
   "yes_price": 0.0,
   "entry_yes_price": 0.364,
   "volume": 50000,
@@ -494,7 +494,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-42",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 42",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 42",
   "yes_price": 0.0,
   "entry_yes_price": 0.795,
   "volume": 50000,
@@ -506,7 +506,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-43",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 43",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 43",
   "yes_price": 1.0,
   "entry_yes_price": 0.399,
   "volume": 50000,
@@ -518,7 +518,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-44",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 44",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 44",
   "yes_price": 0.0,
   "entry_yes_price": 0.718,
   "volume": 50000,
@@ -530,7 +530,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-45",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 45",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 45",
   "yes_price": 0.0,
   "entry_yes_price": 0.137,
   "volume": 50000,
@@ -542,7 +542,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-46",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 46",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 46",
   "yes_price": 1.0,
   "entry_yes_price": 0.918,
   "volume": 50000,
@@ -554,7 +554,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-47",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 47",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 47",
   "yes_price": 0.0,
   "entry_yes_price": 0.163,
   "volume": 50000,
@@ -566,7 +566,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-48",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 48",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 48",
   "yes_price": 0.0,
   "entry_yes_price": 0.453,
   "volume": 50000,
@@ -578,7 +578,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-49",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 49",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 49",
   "yes_price": 0.0,
   "entry_yes_price": 0.119,
   "volume": 50000,
@@ -590,7 +590,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-50",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 50",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 50",
   "yes_price": 1.0,
   "entry_yes_price": 0.395,
   "volume": 50000,
@@ -602,7 +602,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-51",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 51",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 51",
   "yes_price": 0.0,
   "entry_yes_price": 0.555,
   "volume": 50000,
@@ -614,7 +614,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-52",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 52",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 52",
   "yes_price": 0.0,
   "entry_yes_price": 0.146,
   "volume": 50000,
@@ -626,7 +626,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-53",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 53",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 53",
   "yes_price": 0.0,
   "entry_yes_price": 0.282,
   "volume": 50000,
@@ -638,7 +638,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-54",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 54",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 54",
   "yes_price": 1.0,
   "entry_yes_price": 0.467,
   "volume": 50000,
@@ -650,7 +650,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-55",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 55",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 55",
   "yes_price": 0.0,
   "entry_yes_price": 0.088,
   "volume": 50000,
@@ -662,7 +662,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-56",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 56",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 56",
   "yes_price": 1.0,
   "entry_yes_price": 0.649,
   "volume": 50000,
@@ -674,7 +674,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-57",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 57",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 57",
   "yes_price": 0.0,
   "entry_yes_price": 0.37,
   "volume": 50000,
@@ -686,7 +686,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-58",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 58",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 58",
   "yes_price": 1.0,
   "entry_yes_price": 0.436,
   "volume": 50000,
@@ -698,7 +698,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-59",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 59",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 59",
   "yes_price": 0.0,
   "entry_yes_price": 0.247,
   "volume": 50000,
@@ -710,7 +710,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-60",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 60",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 60",
   "yes_price": 0.0,
   "entry_yes_price": 0.279,
   "volume": 50000,
@@ -722,7 +722,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-61",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 61",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 61",
   "yes_price": 1.0,
   "entry_yes_price": 0.914,
   "volume": 50000,
@@ -734,7 +734,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-62",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 62",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 62",
   "yes_price": 1.0,
   "entry_yes_price": 0.633,
   "volume": 50000,
@@ -746,7 +746,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-63",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 63",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 63",
   "yes_price": 0.0,
   "entry_yes_price": 0.656,
   "volume": 50000,
@@ -758,7 +758,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-64",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 64",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 64",
   "yes_price": 1.0,
   "entry_yes_price": 0.589,
   "volume": 50000,
@@ -770,7 +770,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-65",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 65",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 65",
   "yes_price": 0.0,
   "entry_yes_price": 0.32,
   "volume": 50000,
@@ -782,7 +782,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-66",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 66",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 66",
   "yes_price": 0.0,
   "entry_yes_price": 0.376,
   "volume": 50000,
@@ -794,7 +794,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-67",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 67",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 67",
   "yes_price": 0.0,
   "entry_yes_price": 0.649,
   "volume": 50000,
@@ -806,7 +806,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-68",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 68",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 68",
   "yes_price": 1.0,
   "entry_yes_price": 0.784,
   "volume": 50000,
@@ -818,7 +818,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-69",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 69",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 69",
   "yes_price": 1.0,
   "entry_yes_price": 0.623,
   "volume": 50000,
@@ -830,7 +830,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-70",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 70",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 70",
   "yes_price": 0.0,
   "entry_yes_price": 0.567,
   "volume": 50000,
@@ -842,7 +842,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-71",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 71",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 71",
   "yes_price": 0.0,
   "entry_yes_price": 0.328,
   "volume": 50000,
@@ -854,7 +854,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-72",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 72",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 72",
   "yes_price": 0.0,
   "entry_yes_price": 0.191,
   "volume": 50000,
@@ -866,7 +866,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-73",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 73",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 73",
   "yes_price": 0.0,
   "entry_yes_price": 0.526,
   "volume": 50000,
@@ -878,7 +878,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-74",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 74",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 74",
   "yes_price": 0.0,
   "entry_yes_price": 0.296,
   "volume": 50000,
@@ -890,7 +890,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-75",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 75",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 75",
   "yes_price": 1.0,
   "entry_yes_price": 0.757,
   "volume": 50000,
@@ -902,7 +902,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-76",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 76",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 76",
   "yes_price": 0.0,
   "entry_yes_price": 0.177,
   "volume": 50000,
@@ -914,7 +914,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-77",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 77",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 77",
   "yes_price": 1.0,
   "entry_yes_price": 0.892,
   "volume": 50000,
@@ -926,7 +926,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-78",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 78",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 78",
   "yes_price": 0.0,
   "entry_yes_price": 0.903,
   "volume": 50000,
@@ -938,7 +938,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-79",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 79",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 79",
   "yes_price": 0.0,
   "entry_yes_price": 0.387,
   "volume": 50000,
@@ -950,7 +950,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-80",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 80",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 80",
   "yes_price": 1.0,
   "entry_yes_price": 0.531,
   "volume": 50000,
@@ -962,7 +962,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-81",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 81",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 81",
   "yes_price": 1.0,
   "entry_yes_price": 0.645,
   "volume": 50000,
@@ -974,7 +974,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-82",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 82",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 82",
   "yes_price": 1.0,
   "entry_yes_price": 0.87,
   "volume": 50000,
@@ -986,7 +986,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-83",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 83",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 83",
   "yes_price": 0.0,
   "entry_yes_price": 0.101,
   "volume": 50000,
@@ -998,7 +998,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-84",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 84",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 84",
   "yes_price": 1.0,
   "entry_yes_price": 0.849,
   "volume": 50000,
@@ -1010,7 +1010,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-85",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 85",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 85",
   "yes_price": 0.0,
   "entry_yes_price": 0.772,
   "volume": 50000,
@@ -1022,7 +1022,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-86",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 86",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 86",
   "yes_price": 1.0,
   "entry_yes_price": 0.423,
   "volume": 50000,
@@ -1034,7 +1034,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-87",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 87",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 87",
   "yes_price": 0.0,
   "entry_yes_price": 0.336,
   "volume": 50000,
@@ -1046,7 +1046,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-88",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 88",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 88",
   "yes_price": 1.0,
   "entry_yes_price": 0.825,
   "volume": 50000,
@@ -1058,7 +1058,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-89",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 89",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 89",
   "yes_price": 0.0,
   "entry_yes_price": 0.643,
   "volume": 50000,
@@ -1070,7 +1070,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-90",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 90",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 90",
   "yes_price": 0.0,
   "entry_yes_price": 0.432,
   "volume": 50000,
@@ -1082,7 +1082,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-91",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 91",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 91",
   "yes_price": 1.0,
   "entry_yes_price": 0.429,
   "volume": 50000,
@@ -1094,7 +1094,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-92",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 92",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 92",
   "yes_price": 0.0,
   "entry_yes_price": 0.423,
   "volume": 50000,
@@ -1106,7 +1106,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-93",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 93",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 93",
   "yes_price": 0.0,
   "entry_yes_price": 0.391,
   "volume": 50000,
@@ -1118,7 +1118,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-94",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 94",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 94",
   "yes_price": 1.0,
   "entry_yes_price": 0.799,
   "volume": 50000,
@@ -1130,7 +1130,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-95",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 95",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 95",
   "yes_price": 0.0,
   "entry_yes_price": 0.537,
   "volume": 50000,
@@ -1142,7 +1142,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-96",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 96",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 96",
   "yes_price": 1.0,
   "entry_yes_price": 0.414,
   "volume": 50000,
@@ -1154,7 +1154,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-97",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 97",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 97",
   "yes_price": 1.0,
   "entry_yes_price": 0.792,
   "volume": 50000,
@@ -1166,7 +1166,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-98",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 98",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 98",
   "yes_price": 1.0,
   "entry_yes_price": 0.619,
   "volume": 50000,
@@ -1178,7 +1178,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-99",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 99",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 99",
   "yes_price": 1.0,
   "entry_yes_price": 0.741,
   "volume": 50000,
@@ -1190,7 +1190,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-100",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 100",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 100",
   "yes_price": 1.0,
   "entry_yes_price": 0.554,
   "volume": 50000,
@@ -1202,7 +1202,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-101",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 101",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 101",
   "yes_price": 1.0,
   "entry_yes_price": 0.254,
   "volume": 50000,
@@ -1214,7 +1214,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-102",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 102",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 102",
   "yes_price": 1.0,
   "entry_yes_price": 0.356,
   "volume": 50000,
@@ -1226,7 +1226,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-103",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 103",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 103",
   "yes_price": 0.0,
   "entry_yes_price": 0.082,
   "volume": 50000,
@@ -1238,7 +1238,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-104",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 104",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 104",
   "yes_price": 0.0,
   "entry_yes_price": 0.189,
   "volume": 50000,
@@ -1250,7 +1250,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-105",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 105",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 105",
   "yes_price": 1.0,
   "entry_yes_price": 0.635,
   "volume": 50000,
@@ -1262,7 +1262,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-106",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 106",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 106",
   "yes_price": 1.0,
   "entry_yes_price": 0.744,
   "volume": 50000,
@@ -1274,7 +1274,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-107",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 107",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 107",
   "yes_price": 1.0,
   "entry_yes_price": 0.226,
   "volume": 50000,
@@ -1286,7 +1286,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-108",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 108",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 108",
   "yes_price": 0.0,
   "entry_yes_price": 0.522,
   "volume": 50000,
@@ -1298,7 +1298,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-109",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 109",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 109",
   "yes_price": 1.0,
   "entry_yes_price": 0.734,
   "volume": 50000,
@@ -1310,7 +1310,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-110",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 110",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 110",
   "yes_price": 0.0,
   "entry_yes_price": 0.503,
   "volume": 50000,
@@ -1322,7 +1322,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-111",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 111",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 111",
   "yes_price": 0.0,
   "entry_yes_price": 0.738,
   "volume": 50000,
@@ -1334,7 +1334,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-112",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 112",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 112",
   "yes_price": 0.0,
   "entry_yes_price": 0.465,
   "volume": 50000,
@@ -1346,7 +1346,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-113",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 113",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 113",
   "yes_price": 1.0,
   "entry_yes_price": 0.482,
   "volume": 50000,
@@ -1358,7 +1358,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-114",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 114",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 114",
   "yes_price": 0.0,
   "entry_yes_price": 0.492,
   "volume": 50000,
@@ -1370,7 +1370,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-115",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 115",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 115",
   "yes_price": 0.0,
   "entry_yes_price": 0.148,
   "volume": 50000,
@@ -1382,7 +1382,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-116",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 116",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 116",
   "yes_price": 0.0,
   "entry_yes_price": 0.311,
   "volume": 50000,
@@ -1394,7 +1394,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-117",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 117",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 117",
   "yes_price": 0.0,
   "entry_yes_price": 0.353,
   "volume": 50000,
@@ -1406,7 +1406,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-118",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 118",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 118",
   "yes_price": 0.0,
   "entry_yes_price": 0.461,
   "volume": 50000,
@@ -1418,7 +1418,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-119",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 119",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 119",
   "yes_price": 0.0,
   "entry_yes_price": 0.669,
   "volume": 50000,
@@ -1430,7 +1430,7 @@
  {
   "venue": "predict",
   "market_id": "predict-sample-120",
-  "question": "[SYNTHETIC SAMPLE] predict.gg resolved market 120",
+  "question": "[SYNTHETIC SAMPLE] predict.fun resolved market 120",
   "yes_price": 1.0,
   "entry_yes_price": 0.726,
   "volume": 50000,
