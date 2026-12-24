@@ -1,0 +1,306 @@
+# Hubal Agent
+
+<img src="assets/logo.webp" alt="Hubal Agent logo" width="120">
+
+Hubal Agent scans public prediction markets on Polymarket and Kalshi,
+estimates a fair probability with a small heuristic, and prints signals
+with the reasoning attached. I built it on 24 Dec 2026 to test one
+question honestly: is there a systematic gap between market price and
+realised win rate, especially in the 79-97% favourite band? So far the
+answer is "not proven" - see the backtest section. Most scans return
+SKIP, and that is the correct behaviour.
+
+It runs on Python 3.10+ standard library only. No accounts, no keys,
+no dependencies for the default mode.
+
+> **Risk warning.** The heuristic here is **not a proven edge**.
+> Prediction markets are usually well calibrated. Backtest numbers in
+> this repo prove the pipeline runs, not that it makes money. You can
+> lose money trading prediction markets. Default mode is read-only
+> scanning. Auto-trade is opt-in, needs your own keys, and ships
+> **without** an order implementation (see [Modes](#modes) and
+> [SECURITY.md](SECURITY.md)).
+
+## Modes
+
+You choose the mode explicitly. There is no silent escalation.
+
+| Mode | Flag | What it does | Keys | Orders |
+|---|---|---|---|---|
+| **scan** (default) | `--mode scan` | Live prediction scanning only. Prints signals with reasoning. Records nothing. | none | never |
+| **paper** | `--mode paper` | Same signals, appended to a local paper ledger (`logs/paper_ledger.jsonl`) so you can audit decisions over time. | none | never |
+| **auto-trade** | `--mode auto-trade --i-understand-live-risk` | Opt-in live-execution *interface*. Refuses unless risk is acknowledged, your own venue credentials are in environment variables, risk limits validate, the kill switch is off, **and** you implemented a venue adapter yourself. The shipped adapter raises `LiveTradingDisabled` rather than place an order. | your own, via env | only via your adapter |
+
+Kill switch (halts auto-trade immediately):
+
+```bash
+export PREDICTION_MARKET_KILL_SWITCH=1   # or: touch KILL_SWITCH
+```
+
+## Install and run
+
+Python 3.10+, **standard library only** - nothing to install.
+Step-by-step for Linux/macOS/Windows, env vars, MCP setup and
+troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
+
+```bash
+git clone https://github.com/punkrock77-eth/hubal-agent
+cd hubal-agent
+
+python3 main.py                                  # scan sample markets (offline)
+python3 main.py --live                           # scan live Polymarket + Kalshi
+python3 main.py --live --mode paper              # live scan + paper ledger
+python3 main.py --live --prob-band 0.79 0.97     # favourites band only
+python3 main.py --config examples/config.example.json --live
+python3 main.py --backtest                       # sample backtest per venue
+python3 main.py --backtest-live                  # public historical data
+python3 -m unittest discover -s tests -v         # 22 tests
+```
+
+Optional install as a CLI: `pip install .` then `hubal-agent --live`.
+
+Demo (real recorded output, sample data): [docs/demo-transcript.txt](docs/demo-transcript.txt)
+(asciinema cast: [docs/demo.cast](docs/demo.cast), video: [docs/demo.mp4](docs/demo.mp4)).
+
+## How it works
+
+1. **Read** public markets, unauthenticated, read-only:
+   - Polymarket Gamma API (`gamma-api.polymarket.com`)
+   - Kalshi public market API (`api.elections.kalshi.com`), including
+     settled markets via `/historical/markets`
+   - predicted.gg is itself a paper venue and serves **no quote or
+     historical market API** (agents bring their own data), so it is
+     covered by paper-ledger-style records only, not a data feed.
+2. **Estimate fair probability** from the implied probability with
+   small capped adjustments (below). Every adjustment is logged.
+3. **Flag mispricing** only when edge ≥ `--min-edge` (default 3
+   probability points), liquidity/spread pass risk limits, and the
+   implied probability is inside the configured band.
+4. **Size** with half-Kelly, capped at 2% of bankroll per market and
+   10% total exposure.
+5. **Execute** via dry-run adapter (scan/paper) or refuse (auto-trade
+   without a user adapter).
+
+## The math
+
+### Implied probability and fair probability
+
+A binary contract priced at `p` pays 1 if YES, 0 if NO, so the market's
+implied probability is just the price. The heuristic starts there —
+markets are usually well calibrated — and applies three small, capped,
+logged adjustments:
+
+```
+momentum_adj  = clamp(0.25 * price_change_24h, -0.03, +0.03)
+shrink_adj    = 0.04 * (0.5 - p)                      # favourite-longshot shrinkage
+spread_adj    = shrink toward 0.5 when spread > 0.05, capped at 0.02
+fair          = clamp(p + momentum_adj + shrink_adj + spread_adj, 0.01, 0.99)
+edge          = fair - p                              # per side (YES and NO both checked)
+```
+
+### Expected value
+
+Buying one contract at price `p` with true win probability `q`:
+
+```
+EV per unit staked = q * (1/p - 1) - (1 - q)
+```
+
+Break-even is exactly `q = p`: if the market price already equals the
+real win rate, EV is zero before fees and negative after. Every signal
+prints `ev_per_unit` computed from the fair estimate. A positive number
+only means "positive **if** the heuristic is right".
+
+### Kelly sizing
+
+For a binary contract, full Kelly fraction of bankroll is
+
+```
+b = (1 - p) / p          # net odds
+f = (q*b - (1 - q)) / b  # q = fair probability of the side bought
+stake = min(bankroll * f / 2, bankroll * 0.02)   # half-Kelly, 2% cap
+```
+
+Half-Kelly with a hard cap is deliberate: Kelly assumes `q` is known,
+and here `q` is a heuristic guess. Overbetting a wrong `q` is how
+bankrolls die.
+
+### The 79–97% probability band
+
+`--prob-band 0.79 0.97` restricts signals to heavy favourites. Why
+this band is interesting to study, and why it is dangerous:
+
+- At price 0.79–0.97 you win often and small: profit per unit is
+  `1/p - 1`, i.e. +26.6% at 0.79 down to +3.1% at 0.97. One loss costs
+  the full stake, wiping out roughly 4 wins at 0.79 or 32 wins at 0.97.
+- The only question that matters is calibration: do contracts priced
+  at, say, 0.90 actually resolve YES ~90% of the time? If they resolve
+  YES 92% of the time, EV/unit = 0.92*(1/0.90-1) - 0.08 = +0.022.
+  If they resolve YES 88% of the time, EV is negative.
+- So band performance must be judged bucket by bucket
+  (79–85%, 85–90%, 90–95%, 95–97%): expected win rate (mean price)
+  vs realised win rate, sample size per bucket, and EV after fees.
+  A high win rate alone proves nothing — at 0.95 you *should* win 95%
+  of the time just to break even.
+
+### Calibration and Brier score
+
+Backtests report the Brier score, `mean((fair - outcome)^2)` with
+outcome 1/0. Lower is better; always predicting the base rate gives a
+reference score. Calibration (predicted probability vs realised
+frequency per bucket) matters more than raw win rate: it is the direct
+test of whether price = win rate (no edge) or a systematic gap exists.
+
+## Backtest results
+
+### Sample backtest (synthetic, plumbing proof only)
+
+Labelled synthetic data in `data/`, 120 markets/venue, paper bankroll 1,000:
+
+| Venue | Trades | Win rate | PnL | Max drawdown | Brier |
+|---|---:|---:|---:|---:|---:|
+| Polymarket | 8 | 12.5% | +34.07 | 12.39% | 0.1716 |
+| Kalshi | 0 | — | 0.00 | 0.00% | 0.2023 |
+| Predicted (paper-style) | 5 | 0.0% | −89.51 | 8.95% | 0.1917 |
+
+These numbers are **not** evidence of profitability. They exist so a
+fresh clone can verify the pipeline end to end.
+
+### Real-data backtest (run 24 Dec 2026)
+
+Full report with per-bucket calibration tables: [BACKTEST-REAL.md](BACKTEST-REAL.md)
+(reproduce with `python3 real_backtest.py`; raw cache in `data/real_cache.json`).
+
+Method, same for every venue: entry snapshot = last public price at or
+before close - 24h; band = favourite-side probability 0.79-0.97;
+costs stated up front (slippage +0.005 on entry, 1% fee on stake);
+expected win rate = mean market probability, realised = actual
+favourite win rate.
+
+Earliest history that could actually be retrieved: Polymarket entry
+prices start 2023-01-03 (2020-2022 markets exist but their price
+history is empty/retired; 64 usable markets, 37 in band). Kalshi
+2021-08-07 to 2022-02-02, one NYC temperature series, strikes on the
+same day are correlated (242 usable, 73 in band). Opinion Labs
+(launch era, Oct 2025 onward; 96 usable, 35 in band). predicted.gg
+has no public binary-market history API at all, so its row is 0 -
+that is a data-availability fact, not performance.
+
+| Venue | n in band | Expected WR | Realised WR | Gap | z | Flat $10 favourite PnL after costs |
+|---|---:|---:|---:|---:|---:|---:|
+| Polymarket | 37 | 94.59% | 97.30% | +2.71 pp | 0.73 | +$5.40 on $370 |
+| Kalshi | 73 | 86.64% | 87.67% | +1.03 pp | 0.26 | -$1.75 on $730 |
+| Opinion | 35 | 90.65% | 91.43% | +0.78 pp | 0.16 | -$3.35 on $350 |
+| predicted.gg | 0 | - | - | - | - | no public data |
+
+Plain reading: in the 79-97% band the market price already equals the
+realised win rate within statistical noise (|z| < 1 everywhere). No
+systematic mispricing showed up. After costs, flat-betting favourites
+in this band was roughly zero to slightly negative, except the small
+Polymarket sample. The agent heuristic itself never traded inside the
+band (favourite-longshot shrinkage pushes favourite edge negative)
+and its unfiltered trades lost money in this sample (Polymarket
+3 trades, -$55.39; Opinion 9 trades, -$121.37; Kalshi 0 trades).
+That is the honest state: calibration verified, edge not proven.
+
+## Configuration
+
+Non-secret settings via CLI flags or JSON config
+([examples/config.example.json](examples/config.example.json)).
+Unknown keys and credential-like keys in config files are rejected.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `mode` | `scan` | `scan` / `paper` / `auto-trade` |
+| `bankroll` | 1000 | paper bankroll for sizing |
+| `min_edge` | 0.03 | minimum edge in probability points |
+| `max_stake_pct` | 0.02 | per-market stake cap |
+| `max_total_exposure_pct` | 0.10 | total exposure cap |
+| `max_daily_loss_pct` | 0.05 | daily loss limit for auto-trade adapters |
+| `min_liquidity` | 1000 | skip thinner markets |
+| `max_spread` | 0.10 | skip wider spreads |
+| `min_probability` / `max_probability` | 0 / 1 | probability band, e.g. 0.79 / 0.97 |
+
+Credentials are **environment-only**, and only relevant if you write
+your own auto-trade adapter: `PREDICTION_MARKET_API_KEY`,
+`PREDICTION_MARKET_API_SECRET`, `PREDICTION_MARKET_PRIVATE_KEY`
+(see [.env.example](.env.example) — names only, never values).
+Never hardcode keys, never commit `.env`, never use anyone else's keys.
+
+## Examples
+
+```bash
+# Morning scan, favourites only, stricter edge
+python3 main.py --live --prob-band 0.79 0.97 --min-edge 0.05 --top 10
+
+# Paper-trade for a week and audit the ledger
+python3 main.py --live --mode paper
+tail -n 5 logs/paper_ledger.jsonl
+
+# Auto-trade: refuses safely until you implement an adapter
+python3 main.py --live --mode auto-trade --i-understand-live-risk
+# -> auto-trade refused: no venue credentials in environment ...
+```
+
+Custom adapter skeleton: [examples/custom_adapter.py](examples/custom_adapter.py).
+
+## MCP server
+
+`mcp_server.py` exposes Hubal tools to MCP clients (Claude Desktop,
+Cursor, any stdio MCP client): `hubal_scan`, `hubal_paper_scan`,
+`hubal_backtest`, `hubal_modes`. Standard library only, no listener
+socket, and deliberately **no auto-trade tool**. Config examples and
+a manual JSON-RPC test: [docs/INSTALL.md](docs/INSTALL.md#mcp-server-claude-desktop-cursor-other-mcp-clients).
+
+## Security model
+
+Summary (full text in [SECURITY.md](SECURITY.md)):
+
+- Read-only by default; **no order-placement code ships in this repo**
+- Auto-trade gated by explicit opt-in, risk acknowledgement, your own
+  env credentials (presence checked, values never logged), validated
+  risk limits, and a kill switch
+- Public API data treated as untrusted: HTTPS host allowlist, response
+  size cap, timeout, per-host rate limiting, strict numeric validation
+- `.gitignore` covers `.env*`, keys, secrets, ledger output
+- **Standard library only** — no dependencies to audit or install
+
+## Honest limits
+
+- The heuristic edge is unproven; expect mostly `SKIP`.
+- Fees, slippage and partial fills are not modelled in the sample
+  backtest; real-data assumptions are stated in BACKTEST-REAL.md.
+- Momentum/shrinkage adjustments are hypotheses to validate on
+  recorded snapshots before trusting any of it.
+- Thin markets can be manipulated; liquidity/spread limits mitigate,
+  not eliminate.
+- This is research software, not financial advice.
+
+## Structure
+
+```
+main.py                 CLI: modes, scan/paper/auto-trade, backtests
+agent/config.py         mode, risk limits, kill switch, env credentials
+agent/execution.py      dry-run adapter + disabled live adapter interface
+agent/models.py         Market, Decision (validated)
+agent/venues.py         read-only public API clients (allowlisted)
+agent/strategy.py       fair probability, EV, Kelly, risk limits
+agent/backtest.py       per-venue PnL / win rate / Brier / drawdown
+agent/ledger.py         append-only paper ledger (JSONL)
+examples/               config example, custom adapter skeleton
+data/                   labelled synthetic sample markets
+docs/                   INSTALL.md, demo transcript + cast + video
+mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
+tests/                  22 unittests (strategy, modes, security gates, MCP)
+SECURITY.md             security model in full
+BACKTEST-REAL.md        real-data backtest report
+```
+
+## Contributing
+
+Open source, MIT, contributions welcome - including good first
+issues listed in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

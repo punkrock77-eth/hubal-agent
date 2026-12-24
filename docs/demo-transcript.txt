@@ -1,0 +1,90 @@
+Hubal Agent - recorded demo (offline sample data, paper only)
+Live mode reads public Polymarket+Kalshi APIs read-only: python3 main.py --live
+
+$ python3 main.py
+Sample mode: 4 markets (use --live for public APIs)
+Mode: scan | bankroll=1000.0 min_edge=0.03 prob_band=[0.0, 1.0] max_stake=2% exposure_cap=10%
+[kalshi] SKIP      YES implied=0.500 fair=0.525 edge=+0.025 stake=0.00 | [SAMPLE] Thin illiquid market?
+   implied=0.500 | momentum_adj=+0.025 (24h change +0.100, damped x0.25, capped 0.03) | longshot_shrink=+0.000 | wide_spread=0.200 shrink_adj=-0.000 | fair=0.525 | side=YES edge=+0.025 min_edge=0.03 | ev_per_unit=+0.0500 (fair 0.525 vs price 0.500) | skip: liquidity 50 < 1000
+[polymarket] SKIP      YES implied=0.040 fair=0.058 edge=+0.018 stake=0.00 | [SAMPLE] Longshot event happens?
+   implied=0.040 | longshot_shrink=+0.018 | fair=0.058 | side=YES edge=+0.018 min_edge=0.03 | ev_per_unit=+0.4600 (fair 0.058 vs price 0.040) | skip: edge below threshold (no proven mispricing)
+[kalshi] SKIP      NO  implied=0.290 fair=0.308 edge=+0.018 stake=0.00 | [SAMPLE] Fed cuts rates next meeting?
+   implied=0.710 | momentum_adj=-0.010 (24h change -0.040, damped x0.25, capped 0.03) | longshot_shrink=-0.008 | fair=0.692 | side=NO edge=+0.018 min_edge=0.03 | ev_per_unit=+0.0634 (fair 0.308 vs price 0.290) | skip: edge below threshold (no proven mispricing)
+[polymarket] SKIP      YES implied=0.620 fair=0.630 edge=+0.010 stake=0.00 | [SAMPLE] Will BTC close above $100k this month?
+   implied=0.620 | momentum_adj=+0.015 (24h change +0.060, damped x0.25, capped 0.03) | longshot_shrink=-0.005 | fair=0.630 | side=YES edge=+0.010 min_edge=0.03 | ev_per_unit=+0.0165 (fair 0.630 vs price 0.620) | skip: edge below threshold (no proven mispricing)
+
+Scan mode: 4 signals, nothing recorded, no orders.
+[exit 0]
+
+$ python3 main.py --prob-band 0.79 0.97
+Sample mode: 4 markets (use --live for public APIs)
+Mode: scan | bankroll=1000.0 min_edge=0.03 prob_band=[0.79, 0.97] max_stake=2% exposure_cap=10%
+[kalshi] SKIP      YES implied=0.500 fair=0.525 edge=+0.025 stake=0.00 | [SAMPLE] Thin illiquid market?
+   implied=0.500 | momentum_adj=+0.025 (24h change +0.100, damped x0.25, capped 0.03) | longshot_shrink=+0.000 | wide_spread=0.200 shrink_adj=-0.000 | fair=0.525 | side=YES edge=+0.025 min_edge=0.03 | ev_per_unit=+0.0500 (fair 0.525 vs price 0.500) | skip: implied 0.500 outside probability band [0.79, 0.97]
+[polymarket] SKIP      YES implied=0.040 fair=0.058 edge=+0.018 stake=0.00 | [SAMPLE] Longshot event happens?
+   implied=0.040 | longshot_shrink=+0.018 | fair=0.058 | side=YES edge=+0.018 min_edge=0.03 | ev_per_unit=+0.4600 (fair 0.058 vs price 0.040) | skip: implied 0.040 outside probability band [0.79, 0.97]
+[kalshi] SKIP      NO  implied=0.290 fair=0.308 edge=+0.018 stake=0.00 | [SAMPLE] Fed cuts rates next meeting?
+   implied=0.710 | momentum_adj=-0.010 (24h change -0.040, damped x0.25, capped 0.03) | longshot_shrink=-0.008 | fair=0.692 | side=NO edge=+0.018 min_edge=0.03 | ev_per_unit=+0.0634 (fair 0.308 vs price 0.290) | skip: implied 0.290 outside probability band [0.79, 0.97]
+[polymarket] SKIP      YES implied=0.620 fair=0.630 edge=+0.010 stake=0.00 | [SAMPLE] Will BTC close above $100k this month?
+   implied=0.620 | momentum_adj=+0.015 (24h change +0.060, damped x0.25, capped 0.03) | longshot_shrink=-0.005 | fair=0.630 | side=YES edge=+0.010 min_edge=0.03 | ev_per_unit=+0.0165 (fair 0.630 vs price 0.620) | skip: implied 0.620 outside probability band [0.79, 0.97]
+
+Scan mode: 4 signals, nothing recorded, no orders.
+[exit 0]
+
+$ python3 main.py --mode paper --ledger /tmp/demo_paper_ledger.jsonl
+Sample mode: 4 markets (use --live for public APIs)
+Mode: paper | bankroll=1000.0 min_edge=0.03 prob_band=[0.0, 1.0] max_stake=2% exposure_cap=10%
+[kalshi] SKIP      YES implied=0.500 fair=0.525 edge=+0.025 stake=0.00 | [SAMPLE] Thin illiquid market?
+   implied=0.500 | momentum_adj=+0.025 (24h change +0.100, damped x0.25, capped 0.03) | longshot_shrink=+0.000 | wide_spread=0.200 shrink_adj=-0.000 | fair=0.525 | side=YES edge=+0.025 min_edge=0.03 | ev_per_unit=+0.0500 (fair 0.525 vs price 0.500) | skip: liquidity 50 < 1000
+[polymarket] SKIP      YES implied=0.040 fair=0.058 edge=+0.018 stake=0.00 | [SAMPLE] Longshot event happens?
+   implied=0.040 | longshot_shrink=+0.018 | fair=0.058 | side=YES edge=+0.018 min_edge=0.03 | ev_per_unit=+0.4600 (fair 0.058 vs price 0.040) | skip: edge below threshold (no proven mispricing)
+[kalshi] SKIP      NO  implied=0.290 fair=0.308 edge=+0.018 stake=0.00 | [SAMPLE] Fed cuts rates next meeting?
+   implied=0.710 | momentum_adj=-0.010 (24h change -0.040, damped x0.25, capped 0.03) | longshot_shrink=-0.008 | fair=0.692 | side=NO edge=+0.018 min_edge=0.03 | ev_per_unit=+0.0634 (fair 0.308 vs price 0.290) | skip: edge below threshold (no proven mispricing)
+[polymarket] SKIP      YES implied=0.620 fair=0.630 edge=+0.010 stake=0.00 | [SAMPLE] Will BTC close above $100k this month?
+   implied=0.620 | momentum_adj=+0.015 (24h change +0.060, damped x0.25, capped 0.03) | longshot_shrink=-0.005 | fair=0.630 | side=YES edge=+0.010 min_edge=0.03 | ev_per_unit=+0.0165 (fair 0.630 vs price 0.620) | skip: edge below threshold (no proven mispricing)
+
+Logged 4 paper decisions to /tmp/demo_paper_ledger.jsonl (paper only, no orders placed)
+[exit 0]
+
+$ python3 main.py --backtest
+{
+  "venue": "polymarket",
+  "markets_seen": 120,
+  "usable": 120,
+  "unusable_no_entry_price": 0,
+  "trades": 8,
+  "wins": 1,
+  "win_rate": 0.125,
+  "pnl": 34.07,
+  "final_equity": 1034.07,
+  "max_drawdown_pct": 12.39,
+  "brier_score": 0.1716,
+  "equity_curve": [
+    1000.0,
+    982.12,
+    965.06,
+    946.96,
+    928.29,
+    909.72,
+    891.65,
+    876.13,
+    1034.07
+  ]
+}
+{
+... (full JSON in repo run)
+[exit 0]
+
+$ python3 main.py --mode auto-trade
+WARNING: this agent's fair-probability heuristic is NOT a proven edge. Prediction markets are usually well calibrated. You can lose money. Default mode is read-only scanning; auto-trade is opt-in, needs your own keys, and ships without an order implementation.
+auto-trade refused: missing --i-understand-live-risk; refusing live execution
+[exit 2]
+
+$ python3 -m unittest discover -s tests
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 0.004s
+
+OK
+[exit 0]
+

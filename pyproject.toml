@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hubal-agent"
+version = "0.2.0"
+description = "Read-only prediction market scanner with paper mode and opt-in auto-trade interface. No proven edge."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+hubal-agent = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+packages = ["agent"]

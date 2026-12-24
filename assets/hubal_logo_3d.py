@@ -1,0 +1,207 @@
+import bpy, math, os
+from mathutils import Vector
+
+# Clear scene
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+def mat(name, color, metallic=0.0, roughness=0.35, emission=None, emission_strength=0.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    bsdf = m.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (*color, 1)
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = roughness
+    if emission:
+        # Blender 4.x naming
+        for key in ("Emission Color", "Emission"):
+            if key in bsdf.inputs:
+                bsdf.inputs[key].default_value = (*emission, 1)
+                break
+        if "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Strength"].default_value = emission_strength
+    return m
+
+def gradient_mat(name):
+    """Green -> purple -> red gradient along X, for HB shadow layer."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 0.25
+    tex = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.15
+    ramp.color_ramp.elements[0].color = (0.05, 0.9, 0.35, 1)   # bullish green
+    ramp.color_ramp.elements[1].position = 0.85
+    ramp.color_ramp.elements[1].color = (1.0, 0.12, 0.18, 1)   # bearish red
+    mid = ramp.color_ramp.elements.new(0.5)
+    mid.color = (0.45, 0.15, 0.95, 1)                            # purple
+    # map object X roughly -1.2..1.2 to 0..1
+    math_node = nt.nodes.new("ShaderNodeMath")
+    math_node.operation = 'MULTIPLY_ADD'
+    math_node.inputs[1].default_value = 0.42
+    math_node.inputs[2].default_value = 0.5
+    nt.links.new(tex.outputs["Object"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["X"], math_node.inputs[0])
+    nt.links.new(math_node.outputs["Value"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    for key in ("Emission Color", "Emission"):
+        if key in bsdf.inputs:
+            nt.links.new(ramp.outputs["Color"], bsdf.inputs[key])
+            break
+    if "Emission Strength" in bsdf.inputs:
+        bsdf.inputs["Emission Strength"].default_value = 0.55
+    return m
+
+PURPLE = mat("PurpleDisc", (0.32, 0.08, 0.85), metallic=0.35, roughness=0.22,
+             emission=(0.25, 0.05, 0.7), emission_strength=0.25)
+WHITE = mat("HBWhite", (0.96, 0.97, 1.0), metallic=0.15, roughness=0.18,
+            emission=(0.9, 0.92, 1.0), emission_strength=0.18)
+GREEN = mat("BullGreen", (0.05, 0.85, 0.32), metallic=0.2, roughness=0.25,
+            emission=(0.02, 0.7, 0.25), emission_strength=0.5)
+RED = mat("BearRed", (1.0, 0.14, 0.2), metallic=0.2, roughness=0.25,
+          emission=(0.85, 0.05, 0.1), emission_strength=0.5)
+TEAL = mat("TargetTeal", (0.1, 0.85, 0.65), metallic=0.4, roughness=0.2,
+           emission=(0.05, 0.7, 0.55), emission_strength=0.6)
+DARK = mat("Backdrop", (0.015, 0.012, 0.045), roughness=0.9)
+GRAD = gradient_mat("HBShadowGradient")
+
+def add_cube(name, loc, scale, material, bevel=0.03):
+    bpy.ops.mesh.primitive_cube_add(location=loc)
+    o = bpy.context.object
+    o.name = name
+    o.dimensions = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    if bevel:
+        mod = o.modifiers.new("bev", 'BEVEL')
+        mod.width = bevel
+        mod.segments = 3
+    o.data.materials.append(material)
+    return o
+
+# Backdrop plane (dark)
+bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -1.2))
+bg = bpy.context.object
+bg.name = "Backdrop"
+bg.data.materials.append(DARK)
+
+# Purple disc: cylinder facing camera (axis = Z)
+bpy.ops.mesh.primitive_cylinder_add(radius=2.0, depth=0.45, vertices=96, location=(0, 0, 0))
+disc = bpy.context.object
+disc.name = "PurpleDisc"
+disc.data.materials.append(PURPLE)
+bev = disc.modifiers.new("bev", 'BEVEL'); bev.width = 0.08; bev.segments = 4
+bpy.ops.object.shade_smooth()
+
+# Target rings (torus in XY plane facing camera)
+for i, (r, tube, m) in enumerate([(2.55, 0.045, TEAL), (2.35, 0.03, PURPLE)]):
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=tube,
+                                     major_segments=128, minor_segments=16,
+                                     location=(0, 0, 0.28))
+    ring = bpy.context.object
+    ring.name = f"TargetRing{i}"
+    ring.data.materials.append(m)
+    bpy.ops.object.shade_smooth()
+
+# Crosshair lines: long enough to touch/overlap the HB letters.
+# Horizontal + vertical bars crossing over the disc, in front of HB (z higher),
+# spanning past the letters, with a gap only at very center is NOT used:
+# user asked lines touch/overlap HB, so bars run across the letters.
+# Slight transparency feel via emissive teal; thin bars.
+add_cube("CrosshairH", (0, 0, 0.78), (6.0, 0.07, 0.07), TEAL, bevel=0.02)
+add_cube("CrosshairV", (0, 0, 0.78), (0.07, 6.0, 0.07), TEAL, bevel=0.02)
+# tick caps at ring ends
+for x, y in [(2.55, 0), (-2.55, 0), (0, 2.55), (0, -2.55)]:
+    add_cube("CrossTick", (x, y, 0.78), (0.16, 0.16, 0.1), TEAL, bevel=0.03)
+
+def add_text(body, loc, size, material, extrude=0.22, name="Text"):
+    bpy.ops.object.text_add(location=loc)
+    o = bpy.context.object
+    o.name = name
+    o.data.body = body
+    o.data.align_x = 'CENTER'
+    o.data.align_y = 'CENTER'
+    o.data.size = size
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    if os.path.exists(font_path):
+        o.data.font = bpy.data.fonts.load(font_path)
+    o.data.extrude = extrude
+    o.data.bevel_depth = 0.02
+    o.data.bevel_resolution = 3
+    o.data.materials.append(material)
+    return o
+
+# HB shadow layer: gradient copy offset down-left behind white HB,
+# so green->purple->red candle gradient shows inside the HB shadow.
+add_text("HB", (-0.10, -0.12, 0.30), 1.55, GRAD, extrude=0.16, name="HBShadowGradient")
+# Main HB letters
+add_text("HB", (0, 0, 0.42), 1.55, WHITE, extrude=0.24, name="HB")
+
+def candle(name, x, y, material, body_h=1.05):
+    # body
+    add_cube(name + "Body", (x, y, 0.45), (0.52, body_h, 0.42), material, bevel=0.06)
+    # wicks top/bottom
+    add_cube(name + "WickTop", (x, y + body_h/2 + 0.22, 0.45), (0.09, 0.5, 0.2), material, bevel=0.03)
+    add_cube(name + "WickBot", (x, y - body_h/2 - 0.22, 0.45), (0.09, 0.5, 0.2), material, bevel=0.03)
+
+# Layout per user: red bearish bottom-left, green bullish top-right
+candle("BearRed", -2.05, -1.75, RED)
+candle("BullGreen", 2.05, 1.75, GREEN)
+
+# Camera: slight angle for 3D depth, looking at origin
+bpy.ops.object.camera_add(location=(1.6, -1.1, 11.5))
+cam = bpy.context.object
+direction = Vector((0, 0, 0)) - cam.location
+cam.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
+cam.data.lens = 55
+scene.camera = cam
+
+# Studio lighting: key, fill, rim (area lights)
+def area_light(name, loc, energy, size, color):
+    ld = bpy.data.lights.new(name, 'AREA')
+    ld.energy = energy
+    ld.shape = 'DISK'
+    ld.size = size
+    ld.color = color
+    o = bpy.data.objects.new(name, ld)
+    scene.collection.objects.link(o)
+    o.location = loc
+    d = Vector((0, 0, 0)) - Vector(loc)
+    o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    return o
+
+area_light("Key", (5, 6, 8), 900, 6, (1.0, 0.97, 0.92))
+area_light("Fill", (-6, -2, 7), 350, 8, (0.75, 0.8, 1.0))
+area_light("RimPurple", (0, 7, 3), 600, 5, (0.6, 0.3, 1.0))
+area_light("RimLow", (0, -7, 4), 250, 6, (0.2, 0.9, 0.7))
+
+# World: very dark blue-purple
+world = bpy.data.worlds.new("World")
+scene.world = world
+world.use_nodes = True
+world.node_tree.nodes["Background"].inputs[0].default_value = (0.008, 0.006, 0.03, 1)
+world.node_tree.nodes["Background"].inputs[1].default_value = 0.6
+
+# Render settings: Cycles CPU, modest samples + denoise (VM-friendly)
+scene.render.engine = 'CYCLES'
+scene.cycles.samples = 96
+scene.cycles.use_denoising = True
+scene.cycles.device = 'CPU'
+scene.render.resolution_x = 1024
+scene.render.resolution_y = 1024
+scene.render.resolution_percentage = 100
+scene.render.image_settings.file_format = 'PNG'
+out = os.path.expanduser("~/workspace/prediction-market-agent/assets/hubal-logo-3d.png")
+scene.render.filepath = out
+# AgX / Filmic depending on version
+try:
+    scene.view_settings.view_transform = 'AgX'
+except Exception:
+    scene.view_settings.view_transform = 'Filmic'
+scene.view_settings.look = 'Medium High Contrast' if 'Medium High Contrast' in [
+    i.identifier for i in scene.view_settings.bl_rna.properties['look'].enum_items] else 'None'
+
+bpy.ops.render.render(write_still=True)
+print("RENDERED:", out)
