@@ -1,0 +1,15 @@
+{
+  "mode": "scan",
+  "top": 15,
+  "risk": {
+    "bankroll": 1000,
+    "min_edge": 0.03,
+    "max_stake_pct": 0.02,
+    "max_total_exposure_pct": 0.10,
+    "max_daily_loss_pct": 0.05,
+    "min_liquidity": 1000,
+    "max_spread": 0.10,
+    "min_probability": 0.79,
+    "max_probability": 0.97
+  }
+}
