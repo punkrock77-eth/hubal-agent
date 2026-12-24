@@ -1,5 +1,5 @@
 import bpy, math, os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 # Clear scene
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -55,7 +55,7 @@ def gradient_mat(name):
         bsdf.inputs["Emission Strength"].default_value = 0.55
     return m
 
-PURPLE = mat("PurpleDisc", (0.32, 0.08, 0.85), metallic=0.35, roughness=0.22,
+PURPLE = mat("PurpleDisc", (0.30, 0.05, 0.80), metallic=0.35, roughness=0.22,
              emission=(0.25, 0.05, 0.7), emission_strength=0.25)
 WHITE = mat("HBWhite", (0.96, 0.97, 1.0), metallic=0.15, roughness=0.18,
             emission=(0.9, 0.92, 1.0), emission_strength=0.18)
@@ -128,16 +128,16 @@ def add_text(body, loc, size, material, extrude=0.22, name="Text"):
     if os.path.exists(font_path):
         o.data.font = bpy.data.fonts.load(font_path)
     o.data.extrude = extrude
-    o.data.bevel_depth = 0.02
+    o.data.bevel_depth = 0.035
     o.data.bevel_resolution = 3
     o.data.materials.append(material)
     return o
 
 # HB shadow layer: gradient copy offset down-left behind white HB,
 # so green->purple->red candle gradient shows inside the HB shadow.
-add_text("HB", (-0.10, -0.12, 0.30), 1.55, GRAD, extrude=0.16, name="HBShadowGradient")
+add_text("HB", (-0.17, -0.19, 0.30), 2.15, GRAD, extrude=0.16, name="HBShadowGradient")
 # Main HB letters
-add_text("HB", (0, 0, 0.42), 1.55, WHITE, extrude=0.24, name="HB")
+add_text("HB", (0, 0, 0.42), 2.15, WHITE, extrude=0.36, name="HB")
 
 def candle(name, x, y, material, body_h=1.05):
     # body
@@ -151,10 +151,17 @@ candle("BearRed", -2.05, -1.75, RED)
 candle("BullGreen", 2.05, 1.75, GREEN)
 
 # Camera: slight angle for 3D depth, looking at origin
-bpy.ops.object.camera_add(location=(1.6, -1.1, 11.5))
+# Slight perspective angle, but look-at matrix keeps logo dead center, image-up = +Y
+cam_loc = Vector((1.5, 0.95, 10.8))
+bpy.ops.object.camera_add(location=cam_loc)
 cam = bpy.context.object
-direction = Vector((0, 0, 0)) - cam.location
-cam.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
+forward = (Vector((0, 0, 0)) - cam_loc).normalized()
+right = forward.cross(Vector((0, 1, 0))).normalized()
+up = right.cross(forward).normalized()
+rot = Matrix((right, up, -forward)).transposed()
+cam.rotation_euler = rot.to_euler()
+cam.data.shift_x = 0
+cam.data.shift_y = 0
 cam.data.lens = 55
 scene.camera = cam
 
@@ -172,7 +179,7 @@ def area_light(name, loc, energy, size, color):
     o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     return o
 
-area_light("Key", (5, 6, 8), 900, 6, (1.0, 0.97, 0.92))
+area_light("Key", (5, 6, 8), 650, 6, (1.0, 0.97, 0.92))
 area_light("Fill", (-6, -2, 7), 350, 8, (0.75, 0.8, 1.0))
 area_light("RimPurple", (0, 7, 3), 600, 5, (0.6, 0.3, 1.0))
 area_light("RimLow", (0, -7, 4), 250, 6, (0.2, 0.9, 0.7))
@@ -186,7 +193,7 @@ world.node_tree.nodes["Background"].inputs[1].default_value = 0.6
 
 # Render settings: Cycles CPU, modest samples + denoise (VM-friendly)
 scene.render.engine = 'CYCLES'
-scene.cycles.samples = 96
+scene.cycles.samples = 64
 scene.cycles.use_denoising = True
 scene.cycles.device = 'CPU'
 scene.render.resolution_x = 1024
@@ -197,7 +204,7 @@ out = os.path.expanduser("~/workspace/prediction-market-agent/assets/hubal-logo-
 scene.render.filepath = out
 # AgX / Filmic depending on version
 try:
-    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.view_transform = 'Standard'
 except Exception:
     scene.view_settings.view_transform = 'Filmic'
 scene.view_settings.look = 'Medium High Contrast' if 'Medium High Contrast' in [

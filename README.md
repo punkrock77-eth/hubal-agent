@@ -1,6 +1,6 @@
 # Hubal Agent
 
-<img src="assets/logo.webp" alt="Hubal Agent logo" width="120">
+<img src="assets/hubal-logo-3d.png" alt="Hubal Agent logo" width="220">
 
 Hubal Agent scans public prediction markets on Polymarket and Kalshi,
 estimates a fair probability with a small heuristic, and prints signals
