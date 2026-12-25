@@ -25,7 +25,7 @@ from agent.backtest import run_backtest
 from agent.config import Config
 from agent.ledger import append_decisions
 from agent.models import Market
-from agent.strategy import decide
+from agent.strategy import decide, apply_basket_cap, apply_correlation_cap
 
 ROOT = pathlib.Path(__file__).parent
 SERVER_INFO = {"name": "hubal-agent", "version": "0.2.0"}
@@ -119,6 +119,8 @@ def _scan(args, paper=False):
                         max_spread=r.max_spread, min_probability=r.min_probability,
                         max_probability=r.max_probability) for m in markets]
     decisions.sort(key=lambda d: d.edge, reverse=True)
+    apply_correlation_cap(decisions, r.bankroll, r.max_group_exposure_pct)
+    apply_basket_cap(decisions, r.bankroll, r.max_total_exposure_pct)
     lines = [f"Hubal Agent {'paper' if paper else 'scan'} | source: {source} | "
              f"markets: {len(markets)} | band [{r.min_probability}, {r.max_probability}]",
              "Signals only. No orders placed. Heuristic edge is not proven."]

@@ -16,3 +16,12 @@ __pycache__/
 
 # media generation sidecars
 assets/media-generation-*
+
+# Python tooling output
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+.DS_Store

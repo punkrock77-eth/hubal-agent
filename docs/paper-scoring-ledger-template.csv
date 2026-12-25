@@ -1,0 +1,2 @@
+ts_utc,venue,market_id,question,side,implied_at_entry,fair_at_entry,edge,stake_paper,binding_constraint,basket_capped,closing_implied,resolved_side,won,pnl_paper,brier,notes
+2026-12-25T00:00:00Z,EXAMPLE,ex-1,"EXAMPLE ROW - delete before use",YES,0.900,0.930,0.030,20.00,per-market cap,no,,,,,,"fair/implied frozen at entry; score only after resolution"

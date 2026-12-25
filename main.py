@@ -30,7 +30,7 @@ from agent.config import Config, MODES, load_config_file
 from agent.execution import LiveTradingDisabled, adapter_for
 from agent.ledger import append_decisions
 from agent.models import Market
-from agent.strategy import decide
+from agent.strategy import decide, apply_basket_cap, apply_correlation_cap
 
 ROOT = pathlib.Path(__file__).parent
 RISK_WARNING = (
@@ -59,17 +59,16 @@ def scan(markets, cfg):
                         max_spread=r.max_spread, min_probability=r.min_probability,
                         max_probability=r.max_probability) for m in markets]
     decisions.sort(key=lambda d: d.edge, reverse=True)
+    # Basket cap over all decisions (ledger included), strongest edge first; demoted
+    # decisions are SKIP/stake 0 before print, execution and ledger.
+    apply_correlation_cap(decisions, r.bankroll, r.max_group_exposure_pct)
+    apply_basket_cap(decisions, r.bankroll, r.max_total_exposure_pct)
     adapter = adapter_for(cfg)
-    exposure = 0.0
     for d in decisions[:cfg.top]:
         print(f"[{d.venue}] {d.action:9s} {d.side:3s} implied={d.implied:.3f} "
               f"fair={d.fair:.3f} edge={d.edge:+.3f} stake={d.stake:.2f} | {d.question[:90]}")
         print("   " + " | ".join(d.reasons))
         if d.action == "PAPER_BUY":
-            if exposure + d.stake > r.bankroll * r.max_total_exposure_pct:
-                print("   risk limit: total exposure cap reached, not executing")
-                continue
-            exposure += d.stake
             result = adapter.execute(d)  # dry-run unless auto-trade adapter implemented
             print(f"   execution: {result['status']} (order_placed={result['order_placed']})")
     if cfg.mode == "paper":

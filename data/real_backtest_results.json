@@ -108,7 +108,7 @@
  },
  "kalshi": {
   "meta": {
-   "series_total_settled": 9862,
+   "series_total_settled": 9898,
    "oldest_series_market": "HIGHNY-21AUG06-T86 2021-08-07T03:59:00Z",
    "note": "KXHIGHNY (NYC high temp) is the earliest retrievable Kalshi series; strikes of same day are correlated"
   },
@@ -224,10 +224,10 @@
  },
  "opinion": {
   "meta": {
-   "resolved_binary_total": 8885,
+   "resolved_binary_total": 8901,
    "note": "openapi.opinion.trade public endpoints answered without API key; earliest resolved markets are Oct 2025 (venue launch era)"
   },
-  "usable_markets": 96,
+  "usable_markets": 92,
   "date_range_close": [
    "2025-10-31",
    "2026-12-31"
@@ -236,26 +236,26 @@
    "2025-10-29",
    "2026-12-30"
   ],
-  "brier_yes_side": 0.1276,
+  "brier_yes_side": 0.115,
   "band_79_97": {
-   "n": 35,
-   "expected_win_rate": 0.9065,
-   "realized_win_rate": 0.9143,
-   "gap_pp": 0.78,
+   "n": 34,
+   "expected_win_rate": 0.9094,
+   "realized_win_rate": 0.9412,
+   "gap_pp": 3.17,
    "se_pp": 4.92,
-   "z": 0.16,
-   "flat_10_favourite_pnl_with_costs": -3.35,
+   "z": 0.64,
+   "flat_10_favourite_pnl_with_costs": 6.75,
    "buckets": [
     {
      "bucket": "79%-82%",
-     "n": 2,
-     "expected_win_rate": 0.8035,
-     "realized_win_rate": 0.5,
-     "gap_pp": -30.35,
-     "implied_odds": 1.245,
-     "fair_odds_from_realized": 2.0,
-     "ev_per_1_stake_before_costs": -0.3777,
-     "wilson95_lower_win_rate": 0.0945,
+     "n": 1,
+     "expected_win_rate": 0.8,
+     "realized_win_rate": 1.0,
+     "gap_pp": 20.0,
+     "implied_odds": 1.25,
+     "fair_odds_from_realized": 1.0,
+     "ev_per_1_stake_before_costs": 0.25,
+     "wilson95_lower_win_rate": 0.2065,
      "kelly_from_wilson_lower": 0.0
     },
     {

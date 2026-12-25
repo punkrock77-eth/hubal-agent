@@ -86,12 +86,19 @@ def polymarket_live(limit=50):
         yes, no = _num(prices[0]), _num(prices[1])
         if yes is None or no is None or not (0 <= yes <= 1 and 0 <= no <= 1):
             continue
+        # Correlation group: neg-risk basket id if present, else the
+        # parent event. Submarkets of one event move together.
+        group = str(m.get("negRiskMarketID") or "")
+        if not group:
+            events = m.get("events")
+            if isinstance(events, list) and events and isinstance(events[0], dict):
+                group = str(events[0].get("slug") or events[0].get("id") or "")
         try:
             out.append(Market(
                 "polymarket", str(m.get("id", "")), m.get("question", ""), yes, no,
                 volume=_num(m.get("volume"), 0.0), liquidity=_num(m.get("liquidity"), 0.0),
                 spread=_num(m.get("spread")), price_change_24h=_num(m.get("oneDayPriceChange"), 0.0),
-                end_date=m.get("endDate")))
+                end_date=m.get("endDate"), group=group))
         except ValueError:
             continue
     return out
@@ -155,7 +162,8 @@ def kalshi_live(limit=50):
             out.append(Market(
                 "kalshi", m.get("ticker", ""), m.get("title", ""), round(yes, 4),
                 volume=_num(m.get("volume_fp") or m.get("volume"), 0.0),
-                liquidity=liq, spread=spread, end_date=m.get("close_time")))
+                liquidity=liq, spread=spread, end_date=m.get("close_time"),
+                group=str(m.get("event_ticker") or "")))
         except ValueError:
             continue
     return out

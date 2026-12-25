@@ -49,6 +49,10 @@ class Market:
     end_date: Optional[str] = None
     resolved_yes: Optional[bool] = None  # for backtest only
     entry_yes_price: Optional[float] = None  # historical entry price for backtest
+    # Correlation group: markets sharing an event / neg-risk basket move
+    # together, so exposure is capped per group (see strategy). Empty =
+    # ungrouped, treated as its own group.
+    group: str = ""
 
     def __post_init__(self):
         self.venue = _text("venue", self.venue)[:64]
@@ -76,6 +80,7 @@ class Market:
             self.entry_yes_price = self.yes_price
         else:
             self.entry_yes_price = _price("entry_yes_price", self.entry_yes_price)
+        self.group = _text("group", self.group or "")[:128]
 
     def to_dict(self):
         return asdict(self)
@@ -94,6 +99,7 @@ class Decision:
     stake: float
     action: str
     reasons: list = field(default_factory=list)
+    group: str = ""  # correlation group copied from the market
 
     def to_dict(self):
         return asdict(self)

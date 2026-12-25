@@ -54,3 +54,17 @@ Small, focused PRs merge fastest. Explain what changed, why, and how
 you tested it. If a change touches risk limits, execution gates or
 credential handling, say so explicitly in the PR description - those
 get extra review.
+
+## Tests and lint
+
+The merge gate today is the standard-library test suite:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+There is no configured linter or formatter in this repo yet (no Ruff,
+Black or flake8 config in `pyproject.toml`). That is a known gap, not a
+claim of lint-clean code. If you run a linter locally, say which one and
+what it reported in the PR; do not add a lint dependency or a large
+reformat in the same PR as a behaviour change.

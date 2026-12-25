@@ -47,6 +47,7 @@ class RiskLimits:
     min_edge: float = 0.03          # minimum fair-vs-implied edge (probability points)
     max_stake_pct: float = 0.02     # hard cap per market, fraction of bankroll
     max_total_exposure_pct: float = 0.10
+    max_group_exposure_pct: float = 0.04  # per event/neg-risk group cap
     max_daily_loss_pct: float = 0.05
     min_liquidity: float = 1000.0
     max_spread: float = 0.10
@@ -58,11 +59,14 @@ class RiskLimits:
             raise ValueError("bankroll must be > 0")
         if not 0.0 <= _finite("min_edge", self.min_edge) <= 0.5:
             raise ValueError("min_edge must be in [0, 0.5]")
-        for name in ("max_stake_pct", "max_total_exposure_pct", "max_daily_loss_pct"):
+        for name in ("max_stake_pct", "max_total_exposure_pct", "max_daily_loss_pct",
+                     "max_group_exposure_pct"):
             if not 0.0 < _finite(name, getattr(self, name)) <= 1.0:
                 raise ValueError(f"{name} must be in (0, 1]")
         if self.max_stake_pct > self.max_total_exposure_pct:
             raise ValueError("max_stake_pct cannot exceed max_total_exposure_pct")
+        if self.max_group_exposure_pct > self.max_total_exposure_pct:
+            raise ValueError("max_group_exposure_pct cannot exceed max_total_exposure_pct")
         if _finite("min_liquidity", self.min_liquidity) < 0:
             raise ValueError("min_liquidity must be >= 0")
         if not 0.0 <= _finite("max_spread", self.max_spread) <= 1.0:

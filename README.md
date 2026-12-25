@@ -54,7 +54,7 @@ python3 main.py --live --prob-band 0.79 0.97     # favourites band only
 python3 main.py --config examples/config.example.json --live
 python3 main.py --backtest                       # sample backtest per venue
 python3 main.py --backtest-live                  # public historical data
-python3 -m unittest discover -s tests -v         # 23 tests
+python3 -m unittest discover -s tests -v         # 41 tests
 ```
 
 Optional install as a CLI: `pip install .` then `hubal-agent --live`.
@@ -128,7 +128,14 @@ stake = min(bankroll * f / 2, bankroll * 0.02)   # half-Kelly, 2% cap
 
 Half-Kelly with a hard cap is deliberate: Kelly assumes `q` is known,
 and here `q` is a heuristic guess. Overbetting a wrong `q` is how
-bankrolls die.
+bankrolls die. Honest consequence: at the default 2% cap, the cap binds
+whenever Kelly > 0.04 — nearly always at the 0.03 minimum edge — so
+sizing is effectively flat 2% until the owner picks a genuinely varying
+rule. Each signal logs which constraint bound it (`binding=...`).
+Alignment analysis + options: `docs/SIZING-AND-BASKET-CAP.md`. The 10%
+total-exposure basket cap is enforced in both the CLI and MCP paths
+(excess signals demoted to SKIP before the paper ledger); paper scoring
+template/rules: `docs/PAPER-SCORING-LEDGER.md`.
 
 ### The 79–97% probability band
 
@@ -223,6 +230,21 @@ favourite +$27.91 on $1,870 after costs. Slightly cheap, still within
 noise, and the effective sample is smaller than n because submarkets
 correlate. The agent heuristic again never traded inside the band.
 
+## Paper race mode + correlation guard (25 Dec 2026)
+
+Two real predicted.gg paper races ($100k paper, 22-23 Dec 2026) fed
+`agent/race.py`: 0.1% fee per trade, stops checked only per 15-minute
+tick (exits overshoot), MPPM gamma=10 scoring, quarter-Kelly sizing
+capped at 1% per position / 5% total. Tidewater finished -0.79%
+(MPPM -2.958) after its stop gapped; Harborlight +0.076%, outside the paid top 25 at last check (official result pending).
+Neither proves an edge. Details: [docs/RACE-MODE.md](docs/RACE-MODE.md),
+demo: `python3 examples/race_demo.py`.
+
+Scan/paper also gained a correlation guard: markets carry their event /
+neg-risk group, stake per group is capped (default 4% of bankroll)
+before the 10% basket cap, and a relative-spread guard skips books
+whose spread exceeds 25% of the smaller side's value.
+
 ## Configuration
 
 Non-secret settings via CLI flags or JSON config
@@ -236,6 +258,7 @@ Unknown keys and credential-like keys in config files are rejected.
 | `min_edge` | 0.03 | minimum edge in probability points |
 | `max_stake_pct` | 0.02 | per-market stake cap |
 | `max_total_exposure_pct` | 0.10 | total exposure cap |
+| `max_group_exposure_pct` | 0.04 | per event/neg-risk group cap (correlation guard) |
 | `max_daily_loss_pct` | 0.05 | daily loss limit for auto-trade adapters |
 | `min_liquidity` | 1000 | skip thinner markets |
 | `max_spread` | 0.10 | skip wider spreads |
@@ -304,17 +327,20 @@ agent/config.py         mode, risk limits, kill switch, env credentials
 agent/execution.py      dry-run adapter + disabled live adapter interface
 agent/models.py         Market, Decision (validated)
 agent/venues.py         read-only public API clients (allowlisted)
-agent/strategy.py       fair probability, EV, Kelly, risk limits
+agent/strategy.py       fair probability, EV, Kelly, risk limits, caps
+agent/race.py           paper race mode: tick stops, fees, MPPM gamma=10
 agent/backtest.py       per-venue PnL / win rate / Brier / drawdown
 agent/ledger.py         append-only paper ledger (JSONL)
 examples/               config example, custom adapter skeleton
 data/                   labelled synthetic sample markets
-docs/                   INSTALL.md, demo transcript + cast + video
+docs/                   INSTALL.md, PAPER-SCORING-LEDGER.md, RACE-MODE.md,
+                        SIZING-AND-BASKET-CAP.md, demo transcript + cast + video
 mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  23 unittests (strategy, modes, security gates, MCP)
+tests/                  41 unittests (strategy, modes, security gates, MCP,
+                        basket-cap sizing, race mode, correlation guard)
 SECURITY.md             security model in full
 BACKTEST-REAL.md        earliest-history backtest report
 BACKTEST-2026.md        2026 backtest report, all venues with data

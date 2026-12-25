@@ -35,7 +35,7 @@ def kelly(p_win: float, price: float) -> float:
     f = (p_win * b - (1.0 - p_win)) / b
     return max(0.0, f)
 
-def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=0.25,
+def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
            max_stake_pct=0.02, min_liquidity=1000.0, max_spread=0.10,
            min_probability=0.0, max_probability=1.0) -> Decision:
     fair, reasons = estimate_fair(m)
@@ -59,15 +59,95 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=0.25,
         reasons.append(f"skip: liquidity {m.liquidity:.0f} < {min_liquidity:.0f}")
     elif m.spread is not None and m.spread > max_spread:
         reasons.append(f"skip: spread {m.spread:.3f} > {max_spread}")
+    elif m.spread is not None and 0 < implied < 1 and \
+            m.spread > 0.25 * min(implied, 1.0 - implied):
+        # Relative-spread guard: an absolute 0.10 spread cap is lax on a
+        # 0.95 favourite (the whole upside is 0.05). If crossing the
+        # spread costs more than a quarter of the smaller side's value,
+        # the quoted price is not trustworthy enough to size on.
+        reasons.append(f"skip: spread {m.spread:.3f} > 25% of smaller side "
+                       f"{min(implied, 1.0 - implied):.3f} (thin book)")
     elif edge < min_edge:
         reasons.append("skip: edge below threshold (no proven mispricing)")
     else:
-        kf = min(kelly(fair_side, implied), kelly_cap)
+        # Sizing alignment: half-Kelly stake% = kf/2, so a kelly_cap above
+        # 2*max_stake_pct can never bind (the old 0.25 default vs 2% cap was
+        # a dead parameter; the flat cap decided almost every stake).
+        # Default kelly_cap is therefore derived as 2*max_stake_pct, which
+        # leaves every stake numerically unchanged and makes the binding
+        # constraint explicit in the reason string.
+        eff_kelly_cap = 2.0 * max_stake_pct if kelly_cap is None else kelly_cap
+        raw_kf = kelly(fair_side, implied)
+        kf = min(raw_kf, eff_kelly_cap)
         stake = round(min(bankroll * kf * 0.5, bankroll * max_stake_pct), 2)  # half-Kelly, capped
         if stake <= 0:
             reasons.append("skip: Kelly stake zero")
         else:
             action = "PAPER_BUY"
-            reasons.append(f"half-Kelly capped stake={stake} (kelly={kf:.3f}, cap {max_stake_pct:.0%} bankroll)")
+            binds = "per-market cap" if raw_kf > eff_kelly_cap else "half-Kelly"
+            reasons.append(f"half-Kelly capped stake={stake} (kelly={kf:.3f}, "
+                           f"kelly_cap={eff_kelly_cap:.3f}, cap {max_stake_pct:.0%} bankroll, "
+                           f"binding={binds})")
     return Decision(m.venue, m.market_id, m.question, side, round(implied,4),
-                    round(fair_side,4), round(edge,4), round(kf,4), stake, action, reasons)
+                    round(fair_side,4), round(edge,4), round(kf,4), stake, action, reasons,
+                    group=m.group)
+
+
+def apply_basket_cap(decisions, bankroll, max_total_exposure_pct):
+    """Enforce the total-exposure (basket) cap across one scan's decisions.
+
+    Decisions are taken in the order given (callers sort by edge desc, so
+    the strongest edges keep their stake). A PAPER_BUY that would push
+    cumulative stake over bankroll*max_total_exposure_pct is demoted to
+    SKIP with stake 0 and an explicit reason, so the paper ledger records
+    what the cap actually allowed instead of uncapped intent. Mutates and
+    returns the list. This is the single implementation used by the CLI
+    and the MCP server; previously only the CLI enforced the cap and the
+    MCP/paper-ledger path recorded stakes above it.
+    """
+    cap = bankroll * max_total_exposure_pct
+    exposure = 0.0
+    for d in decisions:
+        if d.action != "PAPER_BUY":
+            continue
+        if exposure + d.stake > cap:
+            d.reasons.append(
+                f"skip: basket cap {max_total_exposure_pct:.0%} bankroll "
+                f"({cap:.2f}) would be exceeded "
+                f"(exposure {exposure:.2f} + stake {d.stake:.2f})")
+            d.action = "SKIP"
+            d.stake = 0.0
+        else:
+            exposure += d.stake
+    return decisions
+
+
+def apply_correlation_cap(decisions, bankroll, max_group_exposure_pct):
+    """Cap exposure per correlation group (same event / neg-risk basket).
+
+    Backtest lesson (24 Dec 2026): predict.fun's 187 in-band markets and
+    Kalshi's same-day temperature strikes are correlated submarkets, so
+    n overstates the independent sample and a basket of them is one bet
+    wearing many hats. Decisions are taken in the order given (callers
+    sort by edge desc); a PAPER_BUY that would push its group's stake
+    over bankroll*max_group_exposure_pct is demoted to SKIP/stake 0
+    with an explicit reason. Ungrouped decisions (group == "") each
+    count as their own group. Run this BEFORE apply_basket_cap.
+    """
+    cap = bankroll * max_group_exposure_pct
+    exposure = {}
+    for d in decisions:
+        if d.action != "PAPER_BUY":
+            continue
+        key = d.group or f"{d.venue}:{d.market_id}"
+        used = exposure.get(key, 0.0)
+        if used + d.stake > cap:
+            d.reasons.append(
+                f"skip: correlation cap {max_group_exposure_pct:.0%} bankroll "
+                f"({cap:.2f}) for group {key!r} would be exceeded "
+                f"(group exposure {used:.2f} + stake {d.stake:.2f})")
+            d.action = "SKIP"
+            d.stake = 0.0
+        else:
+            exposure[key] = used + d.stake
+    return decisions
