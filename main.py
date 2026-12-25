@@ -28,9 +28,10 @@ from agent import venues
 from agent.backtest import run_backtest
 from agent.config import Config, MODES, load_config_file
 from agent.execution import LiveTradingDisabled, adapter_for
-from agent.ledger import append_decisions
+from agent.ledger import append_decisions, daily_loss_state
 from agent.models import Market
-from agent.strategy import decide, apply_basket_cap, apply_correlation_cap
+from agent.strategy import (decide, apply_basket_cap, apply_correlation_cap,
+                            apply_daily_loss_cap)
 
 ROOT = pathlib.Path(__file__).parent
 RISK_WARNING = (
@@ -63,6 +64,10 @@ def scan(markets, cfg):
     # decisions are SKIP/stake 0 before print, execution and ledger.
     apply_correlation_cap(decisions, r.bankroll, r.max_group_exposure_pct)
     apply_basket_cap(decisions, r.bankroll, r.max_total_exposure_pct)
+    realized_today, committed_today = daily_loss_state(cfg.ledger)
+    apply_daily_loss_cap(decisions, r.bankroll, r.max_daily_loss_pct,
+                         realized_pnl_today=realized_today,
+                         committed_stake_today=committed_today)
     adapter = adapter_for(cfg)
     for d in decisions[:cfg.top]:
         print(f"[{d.venue}] {d.action:9s} {d.side:3s} implied={d.implied:.3f} "

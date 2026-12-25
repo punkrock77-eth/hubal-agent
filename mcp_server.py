@@ -16,6 +16,7 @@ transport). Implements initialize, ping, tools/list, tools/call and
 ignores notifications. No network listener is opened.
 """
 import json
+import math
 import pathlib
 import sys
 
@@ -23,9 +24,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from agent import venues
 from agent.backtest import run_backtest
 from agent.config import Config
-from agent.ledger import append_decisions
+from agent.ledger import append_decisions, daily_loss_state
 from agent.models import Market
-from agent.strategy import decide, apply_basket_cap, apply_correlation_cap
+from agent.strategy import (decide, apply_basket_cap, apply_correlation_cap,
+                            apply_daily_loss_cap)
 
 ROOT = pathlib.Path(__file__).parent
 SERVER_INFO = {"name": "hubal-agent", "version": "0.2.0"}
@@ -39,6 +41,7 @@ TOOLS = [
                        "public Polymarket+Kalshi APIs.",
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
                 "live": {"type": "boolean", "default": False},
                 "top": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
@@ -54,6 +57,7 @@ TOOLS = [
                        "Paper only; no orders are placed.",
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
                 "live": {"type": "boolean", "default": False},
                 "top": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
@@ -67,14 +71,52 @@ TOOLS = [
         "description": "Sample backtest per venue on labelled synthetic data. "
                        "Proves plumbing, not profitability. See BACKTEST-REAL.md "
                        "in the repo for the real-data run.",
-        "inputSchema": {"type": "object", "properties": {}},
+        "inputSchema": {"type": "object", "properties": {},
+                        "additionalProperties": False},
     },
     {
         "name": "hubal_modes",
         "description": "Explain Hubal Agent modes (scan/paper/auto-trade) and safety gates.",
-        "inputSchema": {"type": "object", "properties": {}},
+        "inputSchema": {"type": "object", "properties": {},
+                        "additionalProperties": False},
     },
 ]
+
+
+def _validate_args(tool, args):
+    """Enforce the advertised inputSchema server-side.
+
+    The schema is not decoration: a client sending live="false" (string)
+    must be rejected, not truthiness-coerced into a live fetch. Unknown
+    keys, wrong types (bool is not int/number), non-finite numbers and
+    out-of-range values all raise ValueError before any tool runs.
+    """
+    if not isinstance(args, dict):
+        raise ValueError("arguments must be an object")
+    schema = tool["inputSchema"]
+    props = schema.get("properties", {})
+    unknown = set(args) - set(props)
+    if unknown:
+        raise ValueError(f"unknown argument(s) for {tool['name']}: {sorted(unknown)}")
+    for key, value in args.items():
+        spec = props[key]
+        kind = spec.get("type")
+        if kind == "boolean" and not isinstance(value, bool):
+            raise ValueError(f"{key} must be a boolean, got {type(value).__name__}")
+        elif kind == "integer" and (isinstance(value, bool) or not isinstance(value, int)):
+            raise ValueError(f"{key} must be an integer, got {type(value).__name__}")
+        elif kind == "number" and (isinstance(value, bool)
+                                   or not isinstance(value, (int, float))
+                                   or not math.isfinite(value)):
+            raise ValueError(f"{key} must be a finite number")
+        elif kind == "string" and not isinstance(value, str):
+            raise ValueError(f"{key} must be a string")
+        if kind in ("integer", "number"):
+            if "minimum" in spec and value < spec["minimum"]:
+                raise ValueError(f"{key} must be >= {spec['minimum']}")
+            if "maximum" in spec and value > spec["maximum"]:
+                raise ValueError(f"{key} must be <= {spec['maximum']}")
+    return args
 
 
 def _load_sample(name):
@@ -112,7 +154,7 @@ def _scan(args, paper=False):
     cfg.risk.min_probability = float(args.get("min_probability", 0))
     cfg.risk.max_probability = float(args.get("max_probability", 1))
     cfg.validate()
-    markets, source = _markets(bool(args.get("live", False)))
+    markets, source = _markets(args.get("live", False))
     r = cfg.risk
     decisions = [decide(m, bankroll=r.bankroll, min_edge=r.min_edge,
                         max_stake_pct=r.max_stake_pct, min_liquidity=r.min_liquidity,
@@ -121,6 +163,11 @@ def _scan(args, paper=False):
     decisions.sort(key=lambda d: d.edge, reverse=True)
     apply_correlation_cap(decisions, r.bankroll, r.max_group_exposure_pct)
     apply_basket_cap(decisions, r.bankroll, r.max_total_exposure_pct)
+    realized_today, committed_today = daily_loss_state(
+        str(ROOT / "logs" / "paper_ledger.jsonl"))
+    apply_daily_loss_cap(decisions, r.bankroll, r.max_daily_loss_pct,
+                         realized_pnl_today=realized_today,
+                         committed_stake_today=committed_today)
     lines = [f"Hubal Agent {'paper' if paper else 'scan'} | source: {source} | "
              f"markets: {len(markets)} | band [{r.min_probability}, {r.max_probability}]",
              "Signals only. No orders placed. Heuristic edge is not proven."]
@@ -135,8 +182,10 @@ def _scan(args, paper=False):
 
 
 def call_tool(name, args):
-    if not isinstance(args, dict):
-        args = {}
+    tool = next((t for t in TOOLS if t["name"] == name), None)
+    if tool is None:
+        raise ValueError(f"unknown tool: {name}")
+    args = _validate_args(tool, {} if args is None else args)
     if name == "hubal_scan":
         return _scan(args, paper=False)
     if name == "hubal_paper_scan":
@@ -155,7 +204,7 @@ def call_tool(name, args):
                 "auto-trade: opt-in CLI only (--mode auto-trade --i-understand-live-risk), "
                 "needs your own env credentials, risk limits and kill switch; no order "
                 "implementation ships in the repo and there is no MCP auto-trade tool.")
-    raise ValueError(f"unknown tool: {name}")
+    raise ValueError(f"unknown tool: {name}")  # unreachable, kept for clarity
 
 
 def handle(request):

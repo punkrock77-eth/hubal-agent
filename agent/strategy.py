@@ -151,3 +151,33 @@ def apply_correlation_cap(decisions, bankroll, max_group_exposure_pct):
         else:
             exposure[key] = used + d.stake
     return decisions
+
+
+def apply_daily_loss_cap(decisions, bankroll, max_daily_loss_pct,
+                         realized_pnl_today=0.0, committed_stake_today=0.0):
+    """Enforce max_daily_loss_pct, previously validated but never used.
+
+    Worst-case accounting: today's realized loss plus stake already
+    committed today (from the paper ledger) plus new stake in this scan
+    may not exceed bankroll*max_daily_loss_pct. A binary contract can
+    lose its full stake, so committed stake counts at 100%. Realized
+    profit does NOT raise the budget (conservative). Buys that would
+    breach the remaining budget are demoted to SKIP/stake 0.
+    """
+    cap = bankroll * max_daily_loss_pct
+    used = max(0.0, -float(realized_pnl_today)) + max(0.0, float(committed_stake_today))
+    remaining = cap - used
+    for d in decisions:
+        if d.action != "PAPER_BUY":
+            continue
+        if d.stake > remaining:
+            d.reasons.append(
+                f"skip: daily loss cap {max_daily_loss_pct:.0%} bankroll "
+                f"({cap:.2f}) would be exceeded (used today {used:.2f}, "
+                f"remaining {max(remaining,0.0):.2f}, stake {d.stake:.2f})")
+            d.action = "SKIP"
+            d.stake = 0.0
+        else:
+            remaining -= d.stake
+            used += d.stake
+    return decisions

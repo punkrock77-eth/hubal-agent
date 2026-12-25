@@ -54,7 +54,7 @@ python3 main.py --live --prob-band 0.79 0.97     # favourites band only
 python3 main.py --config examples/config.example.json --live
 python3 main.py --backtest                       # sample backtest per venue
 python3 main.py --backtest-live                  # public historical data
-python3 -m unittest discover -s tests -v         # 41 tests
+python3 -m unittest discover -s tests -v         # 50 tests
 ```
 
 Optional install as a CLI: `pip install .` then `hubal-agent --live`.
@@ -263,7 +263,7 @@ Unknown keys and credential-like keys in config files are rejected.
 | `max_stake_pct` | 0.02 | per-market stake cap |
 | `max_total_exposure_pct` | 0.10 | total exposure cap |
 | `max_group_exposure_pct` | 0.04 | per event/neg-risk group cap (correlation guard) |
-| `max_daily_loss_pct` | 0.05 | daily loss limit for auto-trade adapters |
+| `max_daily_loss_pct` | 0.05 | enforced daily loss cap: today's realized loss + committed paper stake + new stake (worst case) may not exceed this fraction of bankroll |
 | `min_liquidity` | 1000 | skip thinner markets |
 | `max_spread` | 0.10 | skip wider spreads |
 | `min_probability` / `max_probability` | 0 / 1 | probability band, e.g. 0.79 / 0.97 |
@@ -343,7 +343,7 @@ mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  41 unittests (strategy, modes, security gates, MCP,
+tests/                  50 unittests (strategy, modes, security gates, MCP,
                         basket-cap sizing, race mode, correlation guard)
 SECURITY.md             security model in full
 BACKTEST-REAL.md        earliest-history backtest report
