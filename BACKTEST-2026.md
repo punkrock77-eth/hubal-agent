@@ -1,9 +1,14 @@
 # 2026 backtest — markets closing in calendar 2026, 79–97% band
 
-Paper only. No money, wallet, or orders. First run 24 Dec 2026, rerun the
-same day from a cleared cache (`backtest_2026.py` for Polymarket/Kalshi/
-Opinion, `backtest_predict_fun.py` for predict.fun mainnet with a free
-developer-console API key, read-only). Machine results:
+Paper only. No money, wallet, or orders. First run 24 Dec 2026; rerun
+25 Dec 2026 from cleared caches (`backtest_2026.py` for Polymarket/Kalshi/
+Opinion, `backtest_predict_fun.py` for predict.fun mainnet, read-only).
+Polymarket reproduced exactly. Kalshi and Opinion did not, because their
+sampling strides over a growing settled set: Kalshi band n moved 90 -> 111
+and its gap flipped +4.80 pp (z +1.49) to -0.23 pp (z -0.08); Opinion usable
+fell 98 -> 71, band n 33 -> 17, gap +2.61 pp (z +0.47) to +14.86 pp
+(z +1.72, realised 100% on n=17). Day-to-day sample churn of this size is
+itself the finding: none of these gaps is stable enough to trade on. Machine results:
 `data/backtest_2026_results.json` and `data/backtest_predict_fun_results.json`.
 Earliest-history sample: [BACKTEST-REAL.md](BACKTEST-REAL.md).
 
@@ -32,8 +37,8 @@ Earliest-history sample: [BACKTEST-REAL.md](BACKTEST-REAL.md).
 | Venue | Sampling | Usable | Close range | Bias, stated plainly |
 |---|---|---:|---|---|
 | Polymarket | Per month of 2026, top-volume closed binary markets, up to 20 usable/month, volume ≥ $10k, duration ≥ 48h | 226 | 2026-01-01 to 2026-12-09 | Liquid-market bias: dominated by large geopolitical events. December contributes few usable markets because top-volume December markets were mostly unresolved or had no fresh snapshot. |
-| Kalshi | KXHIGHNY series, stride-sampled across 2026 | 238 | 2026-01-01 to 2026-10-31 | One weather series; same-day strikes correlated. November–December candidates produced no usable historical-candle entries, so the sample stops in October. |
-| Opinion Labs | Resolved binary pages stride-sampled, duration ≥ 48h | 98 | 2026-01-01 to 2026-05-02 | Concentrated Jan–May; later Opinion markets are mostly short-duration. Some same-title submarkets correlate. Future-dated backfill points are dropped. |
+| Kalshi | KXHIGHNY series, stride-sampled across 2026 | 239 | 2026-01-01 to 2026-11-02 | One weather series; same-day strikes correlated. November–December candidates produced no usable historical-candle entries, so the sample stops in October. |
+| Opinion Labs | Resolved binary pages stride-sampled, duration ≥ 48h | 71 | 2026-02-14 to 2026-05-02 | Concentrated Jan–May; later Opinion markets are mostly short-duration. Some same-title submarkets correlate. Future-dated backfill points are dropped. |
 | predict.fun | DEFAULT variant, RESOLVED, sorted by total volume, first 15 pages, up to 20 usable/month, duration ≥ 48h | 240 | 2026-01-01 to 2026-12-20 | Liquid-market bias and correlated neg-risk submarkets (one category split into many strikes/teams). The API has no trading-close field; close is proxied by the `PRICE_PROPOSED` status-log timestamp. |
 | predicted.gg | — | 0 | — | Prediction class closed (`not_licensed`), zero prediction events in the public feed, checked 24 Dec 2026. Nothing to backtest; n=0 is stated, not filled in. |
 
@@ -42,25 +47,31 @@ Earliest-history sample: [BACKTEST-REAL.md](BACKTEST-REAL.md).
 | Venue | Usable | n in band | Expected WR | Realised WR | Gap | SE | z | Flat $10 favourite PnL after costs | Brier (Yes side) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Polymarket | 226 | 51 | 89.95% | 74.51% | -15.44 pp | 4.21 pp | -3.67 | $-95.51 on $510 | 0.1881 |
-| Kalshi | 238 | 90 | 89.64% | 94.44% | +4.80 pp | 3.21 pp | +1.49 | $+37.36 on $900 | 0.1444 |
-| Opinion Labs | 98 | 33 | 88.30% | 90.91% | +2.61 pp | 5.60 pp | +0.47 | $+4.64 on $330 | 0.1867 |
+| Kalshi | 239 | 111 | 89.42% | 89.19% | -0.23 pp | 2.92 pp | -0.08 | $-21.37 on $1,110 | 0.1269 |
+| Opinion Labs | 71 | 17 | 85.14% | 100.00% | +14.86 pp | 8.63 pp | +1.72 | $+27.35 on $170 | 0.1900 |
 | predict.fun | 240 | 187 | 93.95% | 96.79% | +2.84 pp | 1.74 pp | +1.63 | $+27.91 on $1,870 | 0.0653 |
+
 | predicted.gg | 0 | 0 | — | — | — | — | — | — | — |
 
 Reading, venue by venue:
 
 - Polymarket top-volume 2026 favourites were overpriced in this sample:
   expected 89.95%, realised 74.51%
-  (n=51, z=-3.67). That is a statement about this
-  liquid, geopolitics-heavy sample, not about every Polymarket market.
-- Kalshi and Opinion sit within noise of calibrated, slightly cheap.
+  (n=51, z=-3.67), reproduced exactly on rerun. That is a
+  statement about this liquid, geopolitics-heavy sample, not about every
+  Polymarket market.
+- Kalshi flipped sign between the 24 and 25 Dec samples (see header):
+  calibrated within noise either way, slightly cheap one day, flat the next.
+- Opinion's rerun band is n=17 with realised 100% — a small-sample
+  artefact of sample churn, z=+1.72, not an edge.
 - predict.fun favourites were slightly cheap and within noise
   (z=+1.63), and most band points are No-side neg-risk submarkets
   that correlate, so the effective sample is smaller than n and the nominal
   z is optimistic.
 - Against the earliest-history report, the lesson is that calibration in
-  this band depends on venue and market type. There is no consistent
-  one-direction mispricing across venues, and no proven agent edge.
+  this band depends on venue and market type, and the samples themselves
+  churn day to day. There is no consistent one-direction mispricing across
+  venues, and no proven agent edge.
 
 ## Bucket tables
 
@@ -75,27 +86,27 @@ Polymarket (n in band = 51):
 | 91%-94% | 8 | 92.13% | 87.50% | -4.63 | 1.085 | 1.143 | -0.0503 | 52.91% | 0.000 |
 | 94%-97% | 17 | 95.36% | 76.47% | -18.89 | 1.049 | 1.308 | -0.1981 | 52.74% | 0.000 |
 
-Kalshi (n in band = 90):
+Kalshi (n in band = 111):
 
 | Bucket | n | Expected | Realised | Gap pp | Implied odds | Fair odds (realised) | EV/$1 before costs | Wilson 95% lower WR | Kelly from Wilson lower |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 79%-82% | 9 | 80.33% | 100.00% | +19.67 | 1.245 | 1.000 | +0.2448 | 70.08% | 0.000 |
-| 82%-85% | 9 | 84.00% | 100.00% | +16.00 | 1.190 | 1.000 | +0.1905 | 70.08% | 0.000 |
-| 85%-88% | 19 | 86.76% | 89.47% | +2.71 | 1.153 | 1.118 | +0.0312 | 68.61% | 0.000 |
-| 88%-91% | 12 | 89.37% | 83.33% | -6.04 | 1.119 | 1.200 | -0.0676 | 55.20% | 0.000 |
-| 91%-94% | 18 | 92.36% | 100.00% | +7.64 | 1.083 | 1.000 | +0.0827 | 82.41% | 0.000 |
-| 94%-97% | 24 | 95.81% | 95.83% | +0.02 | 1.044 | 1.043 | +0.0002 | 79.76% | 0.000 |
+| 79%-82% | 16 | 80.22% | 68.75% | -11.47 | 1.247 | 1.455 | -0.1430 | 44.40% | 0.000 |
+| 82%-85% | 12 | 83.33% | 91.67% | +8.33 | 1.200 | 1.091 | +0.1000 | 64.61% | 0.000 |
+| 85%-88% | 19 | 86.55% | 89.47% | +2.92 | 1.155 | 1.118 | +0.0337 | 68.61% | 0.000 |
+| 88%-91% | 11 | 89.27% | 90.91% | +1.64 | 1.120 | 1.100 | +0.0183 | 62.26% | 0.000 |
+| 91%-94% | 23 | 93.04% | 100.00% | +6.96 | 1.075 | 1.000 | +0.0748 | 85.69% | 0.000 |
+| 94%-97% | 32 | 95.75% | 90.62% | -5.13 | 1.044 | 1.103 | -0.0535 | 75.78% | 0.000 |
 
-Opinion Labs (n in band = 33):
+Opinion Labs (n in band = 17):
 
 | Bucket | n | Expected | Realised | Gap pp | Implied odds | Fair odds (realised) | EV/$1 before costs | Wilson 95% lower WR | Kelly from Wilson lower |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 79%-82% | 6 | 80.25% | 100.00% | +19.75 | 1.246 | 1.000 | +0.2461 | 60.97% | 0.000 |
-| 82%-85% | 9 | 83.50% | 66.67% | -16.83 | 1.198 | 1.500 | -0.2016 | 35.42% | 0.000 |
-| 85%-88% | 0 | — | — | — | — | — | — | — | — |
-| 88%-91% | 0 | — | — | — | — | — | — | — | — |
-| 91%-94% | 9 | 92.23% | 100.00% | +7.77 | 1.084 | 1.000 | +0.0842 | 70.08% | 0.000 |
-| 94%-97% | 9 | 94.53% | 100.00% | +5.47 | 1.058 | 1.000 | +0.0578 | 70.08% | 0.000 |
+| 79%-82% | 3 | 79.30% | 100.00% | +20.70 | 1.261 | 1.000 | +0.2610 | 43.85% | 0.000 |
+| 82%-85% | 5 | 82.34% | 100.00% | +17.66 | 1.214 | 1.000 | +0.2145 | 56.55% | 0.000 |
+| 85%-88% | 5 | 85.88% | 100.00% | +14.12 | 1.164 | 1.000 | +0.1644 | 56.55% | 0.000 |
+| 88%-91% | 2 | 90.00% | 100.00% | +10.00 | 1.111 | 1.000 | +0.1111 | 34.24% | 0.000 |
+| 91%-94% | 0 | — | — | — | — | — | — | — | — |
+| 94%-97% | 2 | 94.20% | 100.00% | +5.80 | 1.062 | 1.000 | +0.0616 | 34.24% | 0.000 |
 
 predict.fun (n in band = 187):
 
@@ -116,7 +127,7 @@ predict.fun (n in band = 187):
 | Polymarket | band 79–97% | 0 | — | $+0.00 | 0.00% |
 | Kalshi | unfiltered | 0 | — | $+0.00 | 0.00% |
 | Kalshi | band 79–97% | 0 | — | $+0.00 | 0.00% |
-| Opinion Labs | unfiltered | 6 | 50.00% | $+31.87 | 5.94% |
+| Opinion Labs | unfiltered | 2 | 0.00% | $-40.00 | 4.00% |
 | Opinion Labs | band 79–97% | 0 | — | $+0.00 | 0.00% |
 | predict.fun | unfiltered | 4 | 50.00% | $+84.15 | 3.60% |
 | predict.fun | band 79–97% | 0 | — | $+0.00 | 0.00% |

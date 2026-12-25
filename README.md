@@ -178,7 +178,7 @@ Labelled synthetic data in `data/`, 120 markets/venue, paper bankroll 1,000:
 These numbers are **not** evidence of profitability. They exist so a
 fresh clone can verify the pipeline end to end.
 
-### Real-data backtest (run and rerun 24 Dec 2026)
+### Real-data backtest (24 Dec 2026, rerun 25 Dec from cleared cache)
 
 Full report with per-bucket calibration tables: [BACKTEST-REAL.md](BACKTEST-REAL.md)
 (reproduce with `python3 real_backtest.py`; raw cache in `data/real_cache.json`).
@@ -194,7 +194,7 @@ prices start 2023-01-03 (2020-2022 markets exist but their price
 history is empty/retired; 64 usable markets, 37 in band). Kalshi
 2021-08-07 to 2022-02-02, one NYC temperature series, strikes on the
 same day are correlated (242 usable, 73 in band). Opinion Labs
-(launch era, Oct 2025 onward; 96 usable, 35 in band). predict.fun is not in
+(launch era, Oct 2025 onward; 92 usable, 34 in band on the 25 Dec rerun). predict.fun is not in
 this earliest-history sample; its 2026 row is below. predicted.gg has no
 binary history at all (prediction class closed, zero public prediction
 events, checked 24 Dec 2026), so its row is n=0 - a data fact, not a result.
@@ -203,7 +203,7 @@ events, checked 24 Dec 2026), so its row is n=0 - a data fact, not a result.
 |---|---:|---:|---:|---:|---:|---:|
 | Polymarket | 37 | 94.59% | 97.30% | +2.71 pp | 0.73 | +$5.40 on $370 |
 | Kalshi | 73 | 86.64% | 87.67% | +1.03 pp | 0.26 | -$1.75 on $730 |
-| Opinion | 35 | 90.65% | 91.43% | +0.78 pp | 0.16 | -$3.35 on $350 |
+| Opinion | 34 | 90.94% | 94.12% | +3.17 pp | 0.64 | +$6.75 on $340 |
 | predict.fun | 0 in this sample | - | - | - | - | see 2026 report |
 | predicted.gg | 0 | - | - | - | - | no binary history exists |
 
@@ -217,12 +217,16 @@ and its unfiltered trades lost money in this sample (Polymarket
 3 trades, -$55.39; Opinion 9 trades, -$121.37; Kalshi 0 trades).
 That is the honest state: calibration verified, edge not proven.
 
-### 2026 live-data backtest (run and rerun 24 Dec 2026)
+### 2026 live-data backtest (24 Dec 2026, rerun 25 Dec from cleared caches)
 
 Full report: [BACKTEST-2026.md](BACKTEST-2026.md). Same band and costs,
 markets closing in calendar 2026. Polymarket top-volume favourites were
-overpriced (expected 89.95%, realised 74.51%, n=51, z=-3.67). Kalshi and
-Opinion were calibrated within noise. predict.fun, added the same day
+overpriced (expected 89.95%, realised 74.51%, n=51, z=-3.67), reproduced
+exactly on rerun. Kalshi flipped from +4.80 pp (z=+1.49, n=90) to -0.23 pp
+(z=-0.08, n=111) and Opinion's sample shrank (usable 98 -> 71, band n=17,
+realised 100%, z=+1.72) because their sampling strides over a growing
+settled set — day-to-day churn that size means none of these gaps is
+stable enough to trade on. predict.fun, added the same day
 once a free API key was connected: 240 usable DEFAULT resolved markets
 (top-volume sample, correlated neg-risk submarkets), 187 in band,
 expected 93.95%, realised 96.79%, gap +2.84 pp, z=1.63, flat $10
