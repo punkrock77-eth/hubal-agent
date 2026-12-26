@@ -55,13 +55,32 @@ python3 main.py --live --prob-band 0.88 0.98     # main favourites band only
 python3 main.py --config examples/config.example.json --live
 python3 main.py --backtest                       # sample backtest per venue
 python3 main.py --backtest-live                  # public historical data
-python3 -m unittest discover -s tests -v         # 127 tests
+python3 -m unittest discover -s tests -v         # 130 tests
 ```
 
 Optional install as a CLI: `pip install .` then `hubal-agent --live`.
 
 Demo (real recorded output from 24 Dec 2026, before the 26 Dec parameter changes; sample data): [docs/demo-transcript.txt](docs/demo-transcript.txt)
 (asciinema cast: [docs/demo.cast](docs/demo.cast), video: [docs/demo.mp4](docs/demo.mp4)).
+
+## Usage: manual, auto, functions
+
+Full guide: **[docs/USAGE.md](docs/USAGE.md)**. In short:
+
+- **Manual (recommended):** `python3 main.py --live --mode paper`
+  scans, prints candidates with model probability, suggested stake
+  and reason codes, and logs decisions; you execute by hand on your
+  venue if your forward-test log ever earns it.
+- **Auto (agentic wallet):** dedicated capped wallet, key from
+  environment only, stake/exposure/daily limits, kill switch,
+  dry-run first (`--mode auto-trade --i-understand-live-risk
+  --confirm-auto-trade`). As shipped the transport is a mock and
+  live requests refuse — no venue is connected for orders; market
+  data for Polymarket/Kalshi is live read-only.
+- **Functions:** signal scan with fundamentals/news/contrarian
+  layers, `ALERT` candidate/blackout notifications on stdout plus
+  optional HTTPS `--webhook-url`, decision log, forward-test, race
+  simulator, backtests, read-only MCP tools.
 
 ## How it works
 
@@ -489,7 +508,7 @@ mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  127 unittests (strategy, modes, security gates, MCP,
+tests/                  130 unittests (strategy, modes, security gates, MCP,
                         basket-cap sizing, race mode, correlation guard,
                         fundamentals + contrarian scenarios)
 SECURITY.md             security model in full

@@ -8,7 +8,9 @@ If you want to act on a signal, you place the trade yourself, manually,
 on a venue you chose — see [How to trade with it](#how-to-trade-with-it).
 
 Every command below was run from a fresh clone on 26 Dec 2026
-(Python 3.12) before being written here.
+(Python 3.12) before being written here. Usage guide (manual mode,
+auto mode with an agentic wallet, function list):
+[docs/USAGE.md](docs/USAGE.md).
 
 ## 1. Prerequisites
 
@@ -54,7 +56,7 @@ of `python3` everywhere below.
 python3 -m unittest discover -s tests
 ```
 
-Expected: `Ran 127 tests ... OK` (count grows over time; failures
+Expected: `Ran 130 tests ... OK` (count grows over time; failures
 are what matter).
 
 ## 4. Live scan (read-only)

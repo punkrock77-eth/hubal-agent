@@ -32,6 +32,7 @@ from agent.execution import LiveTradingDisabled, adapter_for
 from agent.ledger import append_decisions
 from agent import fundamentals as fund
 from agent.models import Market
+from agent.notify import events_from_decisions, print_alerts, send_webhook
 from agent.pipeline import run_pipeline
 
 ROOT = pathlib.Path(__file__).parent
@@ -83,6 +84,16 @@ def scan(markets, cfg, modifier=None, orientation=0, crowd=None,
             if cfg.auto_trade_dry_run else "live-requested"
         print(f"\nAuto-trade {kind}: {len(results)} order(s) processed, "
               f"logged to {cfg.order_log}")
+    events = events_from_decisions(decisions)
+    print_alerts(events)
+    if getattr(cfg, "webhook_url", None) and events:
+        try:
+            ok = send_webhook(cfg.webhook_url, events)
+            print(f"webhook: {'sent' if ok else 'non-2xx'} "
+                  f"({len(events)} event(s))")
+        except Exception as e:
+            print(f"webhook FAILED ({e}); decisions unaffected",
+                  file=sys.stderr)
     if cfg.mode == "paper":
         n = append_decisions(cfg.ledger, decisions)
         print(f"\nLogged {n} paper decisions to {cfg.ledger} (paper only, no orders placed)")
@@ -106,6 +117,7 @@ def build_config(args):
     if args.ledger:
         cfg.ledger = args.ledger
     cfg.live_risk_acknowledged = bool(args.i_understand_live_risk)
+    cfg.webhook_url = args.webhook_url
     cfg.auto_trade_confirmed = bool(args.confirm_auto_trade)
     cfg.auto_trade_dry_run = not bool(args.auto_trade_live)
     if args.order_log:
@@ -170,6 +182,9 @@ def main(argv=None):
                     help="request live execution instead of dry-run; "
                          "the shipped code has no venue order "
                          "transport and will refuse (see INSTALL.md)")
+    ap.add_argument("--webhook-url", default=None,
+                    help="optional HTTPS webhook for candidate/blackout "
+                         "alert JSON (signal fields only, no keys)")
     ap.add_argument("--order-log", default=None,
                     help="auto-trade order log path "
                          "(default logs/order_log.jsonl)")

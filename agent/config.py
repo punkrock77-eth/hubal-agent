@@ -118,6 +118,7 @@ class Config:
     auto_trade_confirmed: bool = False
     auto_trade_dry_run: bool = True
     order_log: str = "logs/order_log.jsonl"
+    webhook_url: str = None  # optional HTTPS alert webhook
 
     def validate(self):
         if self.mode not in MODES:
