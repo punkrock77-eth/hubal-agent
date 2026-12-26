@@ -23,6 +23,18 @@ class TestMPPM(unittest.TestCase):
         self.assertEqual(mppm([]), 0.0)
 
 
+class TestDrawdownStopDefault(unittest.TestCase):
+    def test_unified_five_percent_default(self):
+        from agent.config import RiskLimits
+        from agent.parameters import DRAWDOWN_STOP_PCT
+        self.assertEqual(DRAWDOWN_STOP_PCT, 0.05)
+        self.assertEqual(RaceConfig().drawdown_stop_pct, 0.05)
+        self.assertEqual(RiskLimits().drawdown_stop_pct, 0.05)
+        RiskLimits(drawdown_stop_pct=0.05).validate()
+        with self.assertRaises(ValueError):
+            RiskLimits(drawdown_stop_pct=0).validate()
+
+
 class TestRaceStake(unittest.TestCase):
     def test_fee_eats_thin_edge(self):
         cfg = RaceConfig()

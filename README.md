@@ -273,8 +273,8 @@ SEC Form 4 insider cluster buying/selling, high-impact news calendar
 FRED CSV (VIX, yield curve, dollar, HY spread; `--fundamentals-live-macro`),
 and political event risk as a size cut / blackout, never a direction
 guess. Its main job is contrarian discipline: a crowded YES priced on
-rumour plus diverging fundamentals flags a contrarian NO candidate
-("buy the rumour, sell the fact"); fundamentals agreeing with the
+rumour plus diverging fundamentals flags a contrarian NO candidate;
+fundamentals agreeing with the
 crowd means follow at half size; a fact surprise against the crowd
 means skip, not fight momentum. Hard caps: probability shift at most
 5pp (+3pp contrarian), stake multiplier at most 1.0 (1.25 only for
@@ -302,6 +302,7 @@ Unknown keys and credential-like keys in config files are rejected.
 | `max_total_exposure_pct` | 0.15 | total exposure cap |
 | `max_group_exposure_pct` | 0.04 | per event/neg-risk group cap (correlation guard) |
 | `max_daily_loss_pct` | 0.05 | enforced daily loss cap: today's realized loss + committed paper stake + new stake (worst case) may not exceed this fraction of bankroll |
+| `drawdown_stop_pct` | 0.05 | drawdown stop: halt new entries / flatten at -5% from peak equity (user-set 26 Dec 2026, tightened from -10%; same default in race mode and backtests) |
 | `min_liquidity` | 1000 | skip thinner markets |
 | `max_spread` | 0.10 | skip wider spreads |
 | `min_probability` / `max_probability` | 0 / 1 | probability band, e.g. 0.79 / 0.97 |

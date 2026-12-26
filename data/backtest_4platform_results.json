@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-26T01:06:13.637704+00:00",
+  "generated": "2026-12-26T01:08:33.769780+00:00",
   "bankroll": 10000.0,
-  "drawdown_stop_pct": 10.0,
+  "drawdown_stop_pct": 5.0,
   "costs": {
     "slippage": 0.005,
     "fee_pct": 0.01
@@ -257,70 +257,70 @@
       ],
       "runs": {
         "run1_aggressive": {
-          "equity_end": 8934.84,
-          "return_pct": -10.652,
-          "pnl": -1065.16,
-          "max_drawdown_pct": 10.652,
-          "trades": 14,
+          "equity_end": 9423.16,
+          "return_pct": -5.768,
+          "pnl": -576.84,
+          "max_drawdown_pct": 5.768,
+          "trades": 7,
           "wins": 0,
           "win_rate": 0.0,
-          "skips": 124,
-          "halted_by_drawdown_stop": 252,
-          "flat10_pnl_reference": -141.4,
+          "skips": 80,
+          "halted_by_drawdown_stop": 303,
+          "flat10_pnl_reference": -70.7,
           "top_skip_reasons": [
             [
               "DRAWDOWN_STOP",
-              252
+              303
             ],
             [
               "SKIP",
-              124
+              80
             ],
             [
               "VENUE_HAIRCUT",
-              67
+              47
             ],
             [
               "RELATIVE_SPREAD_TOO_WIDE",
-              60
+              33
             ],
             [
               "THIN_EDGE_LONGSHOT",
-              40
+              25
             ]
           ]
         },
         "run2_moderate": {
-          "equity_end": 9863.51,
-          "return_pct": -1.365,
-          "pnl": -136.49,
-          "max_drawdown_pct": 9.167,
-          "trades": 39,
-          "wins": 7,
-          "win_rate": 0.1795,
-          "skips": 351,
-          "halted_by_drawdown_stop": 0,
-          "flat10_pnl_reference": -46.09,
+          "equity_end": 9496.61,
+          "return_pct": -5.034,
+          "pnl": -503.39,
+          "max_drawdown_pct": 5.034,
+          "trades": 9,
+          "wins": 0,
+          "win_rate": 0.0,
+          "skips": 82,
+          "halted_by_drawdown_stop": 299,
+          "flat10_pnl_reference": -90.9,
           "top_skip_reasons": [
             [
-              "SKIP",
-              351
+              "DRAWDOWN_STOP",
+              299
             ],
             [
-              "EDGE_BELOW_THRESHOLD",
-              169
+              "SKIP",
+              82
             ],
             [
               "VENUE_HAIRCUT",
-              111
+              47
             ],
             [
               "RELATIVE_SPREAD_TOO_WIDE",
-              104
+              35
             ],
             [
               "THIN_EDGE_LONGSHOT",
-              78
+              25
             ]
           ]
         },

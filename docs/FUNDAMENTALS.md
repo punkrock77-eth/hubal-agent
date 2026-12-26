@@ -9,8 +9,8 @@ contrarian discipline:
 
 > When a market is crowded into YES on rumour and expectation, the
 > price has usually already paid for the good news. If fundamentals
-> point the other way, Hubal may take the opposite side ("buy the
-> rumour, sell the fact"). If fundamentals agree with the crowd, it
+> point the other way, Hubal may take the opposite side. If
+> fundamentals agree with the crowd, it
 > may follow, but at reduced size, because the entry is expensive.
 
 No edge is claimed for any of this. Nothing here has been backtested
@@ -75,8 +75,9 @@ docs/ARCHITECTURE.md):
   else REDUCE. News/rumour alone never flags contrarian.
 - **BLACKOUT** (-2h..+0.5h, high impact): SKIP, size 0. Prices gap
   and spreads lie in that window.
-- **FACT** (+0.5h..4h): in-line print (|z| ≤ 0.5) into a crowd is
-  sell-the-fact territory (candidate only with confirmation);
+- **FACT** (+0.5h..4h): in-line print (|z| ≤ 0.5) is neutral —
+  REDUCE only (`FACT_IN_LINE_NO_FADE`), never faded against the
+  crowd;
   surprise against the crowd SKIPs during price discovery; surprise
   with the crowd is FOLLOW_SMALL, never chase; a missing actual
   SKIPs rather than trading blind.
@@ -124,7 +125,7 @@ section of the JSON input; absent inputs do not contribute.
 | Crowded NO, fundamentals strongly positive | Contrarian candidate YES, mirror rules |
 | Crowded, fundamentals agree | Follow at **half size**, no extra shift — price already expensive |
 | Crowded, fundamentals neutral | Size ×0.75 for crowding risk |
-| Sell-the-fact: crowded + fact released in line with rumour | Shift against the crowd (≤3pp), candidate flagged, size ×0.75 |
+| Fact in line with rumour | Neutral: no shift, no candidate, size cut only (×0.5 crowded / ×0.75 not) |
 | Fact surprise **against** the crowd | **Skip** — do not fight fresh momentum during price discovery |
 | Fact surprise **with** the crowd | Do not chase: size ×0.50 |
 | Not crowded | No contrarian action |

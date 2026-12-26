@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T01:00:07.767874+00:00",
+  "generated": "2026-12-26T01:08:35.417146+00:00",
   "costs": {
     "slippage": 0.005,
     "fee_pct": 0.01,
@@ -8,7 +8,7 @@
   "crowding_inputs": "price extremity + 24h momentum only (no volume/OI surge, no sentiment in caches)",
   "not_tested": [
     "fundamental divergence (no historical insider/news/political join; macro not orientable across generic questions)",
-    "sell-the-fact timing (no event timestamps / intraday exits in caches)",
+    "news-event timing (no event timestamps / intraday exits in caches)",
     "predict.fun (row cache not retained, API needs a key)"
   ],
   "periods": {

@@ -19,7 +19,7 @@ What is NOT testable here, stated plainly:
   be oriented across generic questions (YES is not uniformly
   risk-on; Kalshi rows are temperature strikes). No historical
   fundamental signal is invented.
-- Sell-the-fact timing: entry is a close-24h snapshot with no event
+- News-event timing: entry is a close-24h snapshot with no event
   release timestamps or intraday exit prices in the caches.
 - Volume/OI surge and sentiment crowding inputs: caches carry total
   volume only, no surge baseline. Crowding here = price + momentum.
@@ -229,7 +229,7 @@ def main(argv=None):
            "not_tested": ["fundamental divergence (no historical "
                           "insider/news/political join; macro not "
                           "orientable across generic questions)",
-                          "sell-the-fact timing (no event timestamps / "
+                          "news-event timing (no event timestamps / "
                           "intraday exits in caches)",
                           "predict.fun (row cache not retained, API "
                           "needs a key)"],
@@ -302,7 +302,7 @@ def write_markdown(results, path=None):
         "  filter, because that part could not be tested: no clean public",
         "  historical join of insider Form 4 / news-surprise / political",
         "  timestamps to these markets, macro regime is not orientable",
-        "  across generic questions, sell-the-fact needs event timestamps",
+        "  across generic questions, news timing needs event timestamps",
         "  and intraday exits the caches do not carry, and predict.fun",
         "  rows were not retained (API needs a key). No historical",
         "  fundamental signal was invented to fill the gap.",

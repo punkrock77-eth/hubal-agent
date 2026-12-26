@@ -54,7 +54,7 @@ bought. MaxDD = max drawdown of cumulative flat PnL by close date.
   filter, because that part could not be tested: no clean public
   historical join of insider Form 4 / news-surprise / political
   timestamps to these markets, macro regime is not orientable
-  across generic questions, sell-the-fact needs event timestamps
+  across generic questions, news timing needs event timestamps
   and intraday exits the caches do not carry, and predict.fun
   rows were not retained (API needs a key). No historical
   fundamental signal was invented to fill the gap.

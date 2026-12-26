@@ -496,8 +496,8 @@ def load_modifier_file(path, now=None):
 # The point of the fundamental layer (user clarification, 26 Dec 2026):
 # when a prediction market is crowded into YES on rumour/expectation,
 # the price has usually already paid for the good news. If fundamentals
-# point the other way, Hubal may take the opposite side — "buy the
-# rumour, sell the fact" — but only inside the same hard caps. If
+# point the other way, Hubal may take the opposite side, but only
+# inside the same hard caps. If
 # fundamentals agree with the crowd, it may follow, at reduced size,
 # because the entry price is already expensive. No edge is claimed:
 # crowding is a risk flag, not a proven signal.
@@ -575,7 +575,7 @@ def crowding_signal(yes_price, price_change_24h=0.0, crowd=None):
 def news_phase(events, now=None):
     """Rumour-vs-fact phase from the nearest high-impact event:
     "rumour" (release ahead), "fact_in_line" (released, |z| <= 0.5 —
-    the fact matched the rumour, sell-the-fact territory),
+    the fact matched the rumour),
     "fact_surprise" (released, |z| > 1), or "none". Returns
     (phase, surprise_sign) where surprise_sign is the risk-on sign of
     the surprise (+1/-1/0)."""
@@ -630,9 +630,9 @@ def assess_contrarian(crowding, fundamental_score_yes, phase="none",
     - Crowded + fundamentals diverge strongly: contrarian candidate on
       the opposite side, extra shift toward it capped at
       MAX_CONTRARIAN_SHIFT, size x0.75 (brave, not reckless).
-    - Sell-the-fact: crowded + fact released in line with the rumour:
-      extra shift against the crowd (the good news was priced in),
-      size x0.75, candidate flagged.
+    - Fact in line with the rumour: neutral. An in-line print is not
+      faded; crowding risk only cuts size (x0.75), no shift, no
+      candidate.
     - Fact surprise against the crowd: do not fight fresh momentum
       blindly — skip this scan (the news blackout usually covers the
       first 30 minutes; this extends caution while price discovery is
@@ -658,14 +658,10 @@ def assess_contrarian(crowding, fundamental_score_yes, phase="none",
         return ContrarianAssessment(size_multiplier=0.5, reasons=reasons)
 
     if phase == "fact_in_line":
-        shift = -crowd_dir * MAX_CONTRARIAN_SHIFT * crowding.score
         reasons.append(
-            f"sell-the-fact: crowded {crowding.side} and the fact matched "
-            f"the rumour — priced in, shift YES {shift:+.3f}, "
-            f"contrarian candidate {opposite}, size x0.75")
-        return ContrarianAssessment(prob_shift_yes=shift,
-                                    size_multiplier=0.75,
-                                    candidate_side=opposite, reasons=reasons)
+            f"fact in line: crowded {crowding.side} and the fact matched "
+            f"the rumour — neutral, no fade, size x0.75 for crowding risk")
+        return ContrarianAssessment(size_multiplier=0.75, reasons=reasons)
 
     if divergence >= DIVERGENCE_THRESHOLD:
         shift = -crowd_dir * min(MAX_CONTRARIAN_SHIFT,
@@ -711,7 +707,7 @@ def inputs_to_context(data, now=None):
 #   PRE_NEWS   release ahead (rumour phase, crowding building)
 #   BLACKOUT   release window: no entry, full stop
 #   FACT       first hours after release: in-line / mild / surprise
-#   POST_FACT  sell-the-fact window, effect decays with a half-life
+#   POST_FACT  post-release window, effect decays with a half-life
 #   NONE       no relevant event, or the news is stale (>24h = neutral)
 #
 # Actions: SKIP / REDUCE / FOLLOW_SMALL / CONTRARIAN_CANDIDATE /
@@ -1026,30 +1022,15 @@ def decide_news(events, yes_price, price_change_24h=0.0, crowd=None,
     news_dir = 1 if news_score_yes > 0 else -1 if news_score_yes < 0 else 0
 
     if d.surprise_class == "in_line":
-        if crowd_dir:
-            support, conflict = confirmations_for(-crowd_dir)
-            if conflict:
-                return finish("SKIP", 0.0, ["SIGNAL_CONFLICT"],
-                              f"sell-the-fact vetoed by {conflict}",
-                              base_shift=base_shift)
-            if support:
-                extra = -crowd_dir * MAX_CONTRARIAN_SHIFT \
-                    * crowding.score * d.decay
-                return finish(
-                    "CONTRARIAN_CANDIDATE", 0.75,
-                    ["FACT_IN_LINE", "SELL_THE_FACT", "CROSS_CONFIRMED"],
-                    f"crowded {crowding.side} and the fact matched the "
-                    f"rumour: priced in, confirmed by {support}",
-                    base_shift=base_shift, extra_shift=extra,
-                    candidate=opposite, confirmations=support)
-            return finish(
-                "REDUCE", 0.5, ["FACT_IN_LINE", "NEWS_UNCONFIRMED"],
-                "in-line print into a crowd, but no independent "
-                "confirmation: reduce, do not flag sell-the-fact",
-                base_shift=base_shift)
-        return finish("REDUCE", 0.75, ["FACT_IN_LINE"],
-                      "fact matched consensus, no crowd to fade",
-                      base_shift=base_shift)
+        # Neutral by design (26 Dec 2026): an in-line print is not
+        # faded against the crowd. Reduce for crowding/news risk only;
+        # no contrarian candidate, no extra shift.
+        size = 0.5 if crowd_dir else 0.75
+        return finish(
+            "REDUCE", size, ["FACT_IN_LINE", "FACT_IN_LINE_NO_FADE"],
+            "fact matched consensus: neutral, reduce only, no fade "
+            "against the crowd",
+            base_shift=base_shift)
 
     if d.surprise_class == "mild":
         return finish("REDUCE", 0.75, ["FACT_MILD_SURPRISE"],

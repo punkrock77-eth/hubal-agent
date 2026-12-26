@@ -25,6 +25,9 @@ lessons the hard way:
   gamma=10 variance is punished so hard that a flat book scores 0 and
   most active books score negative. Both real races are consistent
   with that; neither proves an edge.
+- **Drawdown stop -5% from peak** by default (`drawdown_stop_pct`,
+  user-set 26 Dec 2026; same default as pipeline/backtests), checked
+  only at tick boundaries, so exits can overshoot it.
 - **Sizing is race-conservative**: quarter-Kelly, 1% of bankroll per
   position, 5% total exposure by default (`RaceConfig`). The normal
   scan sizing (half-Kelly, 2%/10%) is too hot when one tick can gap

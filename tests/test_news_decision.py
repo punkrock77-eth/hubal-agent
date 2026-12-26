@@ -79,16 +79,16 @@ class TestStateMachine(unittest.TestCase):
         self.assertEqual(d.action, "FOLLOW_SMALL")
         self.assertEqual(d.size_multiplier, 0.5)
 
-    def test_fact_in_line_sell_the_fact_confirmed(self):
+    def test_fact_in_line_neutral_no_fade(self):
         ev = cpi("2026-12-26T06:00:00Z", actual=0.32, consensus=0.3)
         d = decide_news([ev], 0.90, 0.12, crowd=CROWD,
                         macro_score=-0.6, now=NOW)
         self.assertEqual(d.state, "POST_FACT")
         self.assertEqual(d.surprise_class, "in_line")
-        self.assertEqual(d.action, "CONTRARIAN_CANDIDATE")
-        self.assertIn("SELL_THE_FACT", d.reason_codes)
-        self.assertLess(d.contrarian_shift_yes, 0)
-        self.assertGreaterEqual(d.contrarian_shift_yes, -0.03)
+        self.assertEqual(d.action, "REDUCE")
+        self.assertIn("FACT_IN_LINE_NO_FADE", d.reason_codes)
+        self.assertIsNone(d.candidate_side)
+        self.assertEqual(d.contrarian_shift_yes, 0.0)
 
     def test_fact_surprise_with_crowd_no_chase(self):
         # Soft CPI (actual below consensus) is risk-on: surprise with

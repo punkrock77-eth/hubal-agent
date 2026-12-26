@@ -5,7 +5,8 @@ Longest real historical range available per platform from local caches
 (no invented rows): Polymarket 2023-2026, Kalshi 2021-2022 + 2026,
 Opinion 2025-2026, predict.fun 2026 (240 retained rows). Rows deduped
 by market id per platform, sorted by close, one $10,000 paper bankroll
-compounding across the full range, drawdown stop -10% from peak.
+compounding across the full range, drawdown stop -5% from peak (user-set 26 Dec 2026,
+tightened from -10%).
 Entry close-24h, slippage +0.005, fee 1% of stake (same costs as
 BACKTEST-PIPELINE.md). Stake is the agent's own decision (pipeline
 Kelly + caps), never flat; flat $10 PnL is reference only.
@@ -31,12 +32,13 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agent import strategy
+from agent.parameters import DRAWDOWN_STOP_PCT
 from agent.models import Market
 from backtest_contrarian import load_rows
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BANKROLL = 10_000.0
-DD_STOP = 0.10
+DD_STOP = DRAWDOWN_STOP_PCT
 
 RUNS = {
     # run: (min_edge, max_stake_pct, kelly_fraction, kelly_edge_shrink)
@@ -142,7 +144,8 @@ def main():
         "",
         "Longest real range per platform, rows deduped by market id,",
         "one $10,000 paper bankroll compounding across the full range,",
-        "drawdown stop -10% from peak. Entry close-24h, slippage",
+        "drawdown stop -5% from peak (user-set 26 Dec 2026, "
+        "tightened from -10%). Entry close-24h, slippage",
         "+0.005, fee 1%. Stake is the agent's own pipeline decision,",
         "never flat; flat $10 PnL is reference only. Run 1 aggressive",
         "(gate 1pp, cap 3%, half-Kelly on 75%-shrunk edge) sizes every",

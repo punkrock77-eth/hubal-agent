@@ -22,6 +22,7 @@ active books score negative, which matches both real races above.
 import math
 from dataclasses import dataclass, field
 
+from .parameters import DRAWDOWN_STOP_PCT
 from .strategy import kelly
 
 
@@ -31,7 +32,7 @@ class RaceConfig:
     fee_rate: float = 0.001        # 0.1% of notional, per trade
     tick_minutes: int = 15         # stops checked only at tick boundaries
     gamma: float = 10.0            # MPPM risk aversion used by the race
-    drawdown_stop_pct: float = 0.02    # halt + flatten at -2% from peak
+    drawdown_stop_pct: float = DRAWDOWN_STOP_PCT  # halt + flatten at -5% from peak (user-set)
     max_position_pct: float = 0.01     # per position, fraction of bankroll
     max_total_exposure_pct: float = 0.05
     kelly_fraction: float = 0.25       # quarter-Kelly, race-conservative

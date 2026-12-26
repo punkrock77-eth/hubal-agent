@@ -19,6 +19,8 @@ import os
 import pathlib
 from dataclasses import dataclass, field
 
+from .parameters import DRAWDOWN_STOP_PCT
+
 MODES = ("scan", "paper", "auto-trade")
 
 # Environment variable *names* an auto-trade adapter may need. Values are
@@ -50,6 +52,7 @@ class RiskLimits:
     max_total_exposure_pct: float = 0.15
     max_group_exposure_pct: float = 0.04  # per event/neg-risk group cap
     max_daily_loss_pct: float = 0.05
+    drawdown_stop_pct: float = DRAWDOWN_STOP_PCT  # halt at -5% from peak (user-set)
     min_liquidity: float = 1000.0
     max_spread: float = 0.10
     min_probability: float = 0.0    # probability band filter, e.g. 0.79
@@ -63,7 +66,7 @@ class RiskLimits:
         if not 0.0 <= _finite("min_edge", self.min_edge) <= 0.5:
             raise ValueError("min_edge must be in [0, 0.5]")
         for name in ("max_stake_pct", "max_total_exposure_pct", "max_daily_loss_pct",
-                     "max_group_exposure_pct"):
+                     "max_group_exposure_pct", "drawdown_stop_pct"):
             if not 0.0 < _finite(name, getattr(self, name)) <= 1.0:
                 raise ValueError(f"{name} must be in (0, 1]")
         if self.max_stake_pct > self.max_total_exposure_pct:

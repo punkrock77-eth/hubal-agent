@@ -130,6 +130,13 @@ CONFIRMED_SIZE_CAP = 1.25
 CONFIRMED_MAX_STAKE_PCT = 0.03
 CONFIRMED_KELLY_EDGE_SHRINK = 0.75
 MAX_TOTAL_EXPOSURE_PCT = 0.15
+# Drawdown stop (user-set 26 Dec 2026): halt new entries / flatten at
+# -5% from peak equity, tightened from the -10% backtest stop. One
+# default everywhere: pipeline RiskLimits, race mode, backtests.
+# Note race mode previously defaulted to -2%; the unified -5% is the
+# user's explicit setting, and race sizing caps (1% position, 5%
+# total) still bind first in most paths.
+DRAWDOWN_STOP_PCT = 0.05
 
 # --- fundamental / contrarian / news caps (judgement caps) ----------
 # Shift caps are ceilings, not expected shifts: typical combined

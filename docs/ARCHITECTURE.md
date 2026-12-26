@@ -49,7 +49,7 @@ math and the same no-edge honesty, not the scan pipeline.
 |---|---|---|
 | PRE_NEWS | release in <=72h | crowded+diverging+confirmed -> CONTRARIAN_CANDIDATE; agree -> FOLLOW_SMALL; else REDUCE |
 | BLACKOUT | -2h..+0.5h high-impact | SKIP, size 0 |
-| FACT | +0.5h..4h | in-line -> sell-the-fact candidate if confirmed; surprise against crowd -> SKIP; with crowd -> FOLLOW_SMALL; missing actual -> SKIP |
+| FACT | +0.5h..4h | in-line -> REDUCE neutral, no fade; surprise against crowd -> SKIP; with crowd -> FOLLOW_SMALL; missing actual -> SKIP |
 | POST_FACT | 4h..24h, decay half-life 8h | same classification, shifts decayed |
 | NONE | no event / stale >24h | NEUTRAL |
 
@@ -77,6 +77,7 @@ forward-test audit.
 | Contrarian extra cap | 3pp | 3pp (kept) | Raw fading lost heavily; extra shift stays small |
 | Total non-price shift | uncapped sum | 8pp cap | Stages must not stack past their caps |
 | Min edge | 3pp | 1pp active gate + 0.15 thin-edge side floor; confirmed candidates 0.5pp | 3pp made 3 trades/1,034 markets; loosening without floor buys deep longshots (win 11%, worst period -10.2%); 1pp+floor = 50 trades, aggregate -$364/8 periods, worst -3.5% (BACKTEST-PIPELINE gate grid) |
+| Drawdown stop | -10% backtest / -2% race | **-5% everywhere** (`DRAWDOWN_STOP_PCT`) | User-set 26 Dec 2026; one default for pipeline, race mode, backtests |
 | Confirmed sizing | multiplier ceiling 1.0, cap 2% | strong confirmed: multiplier to 1.25, cap 3%, Kelly shrink 0.75; total exposure 10% -> 15% | Aggression follows cross-confirmation; sizing_aggressive proxy scales bleed too (worst -5.2% vs -3.5% moderate), so it is gated on confirmation, group cap 4% and stops unchanged |
 | News confirmation | none | required for contrarian flag | Raw contrarian backtest: crowd usually right |
 | Race sizing | quarter-Kelly 1%/5% | unchanged | Two real races; MPPM gamma=10 punishes variance |

@@ -34,7 +34,7 @@ class TestPipeline(unittest.TestCase):
         from agent.fundamentals import NewsDecision
         nd = NewsDecision(state="POST_FACT", action="CONTRARIAN_CANDIDATE",
                           prob_shift_yes=0.08, size_multiplier=0.75,
-                          reason_codes=["SELL_THE_FACT"])
+                          reason_codes=["POST_FACT_SURPRISE"])
         mod = combine(insider=1.0, macro=1.0)  # +5pp shift
         market = Market("x", "1", "q", 0.50, liquidity=100000,
                         spread=0.01)

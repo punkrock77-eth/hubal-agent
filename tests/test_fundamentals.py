@@ -218,12 +218,14 @@ class TestContrarian(unittest.TestCase):
         self.assertEqual(a.prob_shift_yes, 0.0)
         self.assertEqual(a.size_multiplier, 0.5)
 
-    def test_sell_the_fact_in_line(self):
+    def test_fact_in_line_is_neutral_no_fade(self):
         from agent.fundamentals import assess_contrarian
         a = assess_contrarian(self._crowded_yes(), 0.6,
                               phase="fact_in_line", surprise_sign=1)
-        self.assertEqual(a.candidate_side, "NO")
-        self.assertLess(a.prob_shift_yes, 0)
+        self.assertIsNone(a.candidate_side)
+        self.assertEqual(a.prob_shift_yes, 0.0)
+        self.assertEqual(a.size_multiplier, 0.75)
+        self.assertFalse(a.skip)
 
     def test_surprise_against_crowd_skips_with_crowd_no_chase(self):
         from agent.fundamentals import assess_contrarian
