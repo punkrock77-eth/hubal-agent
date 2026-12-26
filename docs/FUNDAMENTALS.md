@@ -126,10 +126,16 @@ labelled as such — not live readings). Sections: `insider_trades`,
 
 - **Unproven.** Insider cluster buying and macro regime are documented
   regularities in equity research; transferring them to prediction
-  markets is a hypothesis. No backtest is claimed because we do not
-  have a clean historical dataset joining Form 4 / calendar / macro
-  timestamps to resolved prediction markets. Building one is future
-  work, and until then this layer is risk discipline, not alpha.
+  markets is a hypothesis. The crowding half was backtested 26 Dec
+  2026 on real resolved markets (Kalshi 2021-22 + 2026, Polymarket
+  2023/2024/2025/2026, Opinion 2025-26; see BACKTEST-CONTRARIAN.md):
+  fading every crowded market without a fundamental filter loses
+  heavily almost everywhere — the crowded side is usually right.
+  The fundamental divergence filter itself could not be backtested:
+  no clean historical dataset joins Form 4 / calendar / political
+  timestamps to these markets, and macro is not orientable across
+  generic questions. Until that dataset exists this layer is risk
+  discipline, not alpha.
 - Crowding inputs (volume/OI surge, sentiment) depend on what the
   user supplies; the detector is only as honest as its inputs.
 - The news calendar and political events are manual inputs and can

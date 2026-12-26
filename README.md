@@ -263,8 +263,10 @@ crowd means follow at half size; a fact surprise against the crowd
 means skip, not fight momentum. Hard caps: probability shift at most
 5pp (+3pp contrarian), stake multiplier at most 1.25, all exposure
 caps still apply, orientation must be declared (`--orientation`)
-before any shift is allowed. Unproven and not backtested — risk
-discipline, not alpha. Details: [docs/FUNDAMENTALS.md](docs/FUNDAMENTALS.md),
+before any shift is allowed. Crowding backtested 26 Dec 2026
+([BACKTEST-CONTRARIAN.md](BACKTEST-CONTRARIAN.md)): fading crowded
+markets without a fundamental filter loses heavily; the divergence
+filter itself is unproven — risk discipline, not alpha. Details: [docs/FUNDAMENTALS.md](docs/FUNDAMENTALS.md),
 input example: `examples/fundamentals.example.json`.
 
 ## Configuration

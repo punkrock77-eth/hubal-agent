@@ -1,0 +1,288 @@
+{
+  "generated": "2026-12-26T00:53:52.961187+00:00",
+  "costs": {
+    "slippage": 0.005,
+    "fee_pct": 0.01,
+    "stake": 10.0
+  },
+  "crowding_inputs": "price extremity + 24h momentum only (no volume/OI surge, no sentiment in caches)",
+  "not_tested": [
+    "fundamental divergence (no historical insider/news/political join; macro not orientable across generic questions)",
+    "sell-the-fact timing (no event timestamps / intraday exits in caches)",
+    "predict.fun (row cache not retained, API needs a key)"
+  ],
+  "periods": {
+    "kalshi/2026": {
+      "rows": 239,
+      "follow_crowd": {
+        "n": 85,
+        "win_rate": 0.9529,
+        "expected": 0.9508,
+        "gap_pp": 0.21,
+        "z": 0.09,
+        "flat_pnl": -10.9,
+        "staked": 850.0,
+        "max_drawdown": 20.64
+      },
+      "contrarian": {
+        "n": 85,
+        "win_rate": 0.0471,
+        "expected": 0.0492,
+        "gap_pp": -0.21,
+        "z": -0.09,
+        "flat_pnl": -117.59,
+        "staked": 850.0,
+        "max_drawdown": 297.4
+      },
+      "favourite_band_79_97": {
+        "n": 111,
+        "win_rate": 0.8919,
+        "expected": 0.8942,
+        "gap_pp": -0.23,
+        "z": -0.08,
+        "flat_pnl": -21.37,
+        "staked": 1110.0,
+        "max_drawdown": 55.41
+      },
+      "crowded_share": 0.3556
+    },
+    "kalshi/earliest": {
+      "rows": 242,
+      "follow_crowd": {
+        "n": 28,
+        "win_rate": 0.8929,
+        "expected": 0.9284,
+        "gap_pp": -3.55,
+        "z": -0.73,
+        "flat_pnl": -15.47,
+        "staked": 280.0,
+        "max_drawdown": 28.1
+      },
+      "contrarian": {
+        "n": 28,
+        "win_rate": 0.1071,
+        "expected": 0.0716,
+        "gap_pp": 3.55,
+        "z": 0.73,
+        "flat_pnl": 23.55,
+        "staked": 280.0,
+        "max_drawdown": 111.1
+      },
+      "favourite_band_79_97": {
+        "n": 73,
+        "win_rate": 0.8767,
+        "expected": 0.8664,
+        "gap_pp": 1.03,
+        "z": 0.26,
+        "flat_pnl": -1.75,
+        "staked": 730.0,
+        "max_drawdown": 24.22
+      },
+      "crowded_share": 0.1157
+    },
+    "opinion/2026": {
+      "rows": 71,
+      "follow_crowd": {
+        "n": 2,
+        "win_rate": 1.0,
+        "expected": 0.9,
+        "gap_pp": 10.0,
+        "z": 0.47,
+        "flat_pnl": 1.9,
+        "staked": 20.0,
+        "max_drawdown": 0.0
+      },
+      "contrarian": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.1,
+        "gap_pp": -10.0,
+        "z": -0.47,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "favourite_band_79_97": {
+        "n": 17,
+        "win_rate": 1.0,
+        "expected": 0.8514,
+        "gap_pp": 14.86,
+        "z": 1.72,
+        "flat_pnl": 27.35,
+        "staked": 170.0,
+        "max_drawdown": 0.0
+      },
+      "crowded_share": 0.0282
+    },
+    "opinion/earliest": {
+      "rows": 92,
+      "follow_crowd": {
+        "n": 42,
+        "win_rate": 0.9524,
+        "expected": 0.9493,
+        "gap_pp": 0.31,
+        "z": 0.09,
+        "flat_pnl": -6.05,
+        "staked": 420.0,
+        "max_drawdown": 15.05
+      },
+      "contrarian": {
+        "n": 42,
+        "win_rate": 0.0476,
+        "expected": 0.0507,
+        "gap_pp": -0.31,
+        "z": -0.09,
+        "flat_pnl": -253.0,
+        "staked": 420.0,
+        "max_drawdown": 272.7
+      },
+      "favourite_band_79_97": {
+        "n": 34,
+        "win_rate": 0.9412,
+        "expected": 0.9094,
+        "gap_pp": 3.17,
+        "z": 0.64,
+        "flat_pnl": 6.75,
+        "staked": 340.0,
+        "max_drawdown": 10.1
+      },
+      "crowded_share": 0.4565
+    },
+    "polymarket/2024": {
+      "rows": 50,
+      "follow_crowd": {
+        "n": 30,
+        "win_rate": 1.0,
+        "expected": 0.9629,
+        "gap_pp": 3.71,
+        "z": 1.08,
+        "flat_pnl": 7.23,
+        "staked": 300.0,
+        "max_drawdown": 0.0
+      },
+      "contrarian": {
+        "n": 30,
+        "win_rate": 0.0,
+        "expected": 0.0371,
+        "gap_pp": -3.71,
+        "z": -1.08,
+        "flat_pnl": -303.0,
+        "staked": 300.0,
+        "max_drawdown": 303.0
+      },
+      "favourite_band_79_97": {
+        "n": 27,
+        "win_rate": 1.0,
+        "expected": 0.9284,
+        "gap_pp": 7.16,
+        "z": 1.44,
+        "flat_pnl": 17.17,
+        "staked": 270.0,
+        "max_drawdown": 0.0
+      },
+      "crowded_share": 0.6
+    },
+    "polymarket/2025": {
+      "rows": 50,
+      "follow_crowd": {
+        "n": 39,
+        "win_rate": 1.0,
+        "expected": 0.9724,
+        "gap_pp": 2.76,
+        "z": 1.05,
+        "flat_pnl": 5.18,
+        "staked": 390.0,
+        "max_drawdown": 0.0
+      },
+      "contrarian": {
+        "n": 39,
+        "win_rate": 0.0,
+        "expected": 0.0276,
+        "gap_pp": -2.76,
+        "z": -1.05,
+        "flat_pnl": -393.9,
+        "staked": 390.0,
+        "max_drawdown": 393.9
+      },
+      "favourite_band_79_97": {
+        "n": 15,
+        "win_rate": 1.0,
+        "expected": 0.9225,
+        "gap_pp": 7.75,
+        "z": 1.12,
+        "flat_pnl": 10.91,
+        "staked": 150.0,
+        "max_drawdown": 0.0
+      },
+      "crowded_share": 0.78
+    },
+    "polymarket/2026": {
+      "rows": 226,
+      "follow_crowd": {
+        "n": 42,
+        "win_rate": 0.8571,
+        "expected": 0.9559,
+        "gap_pp": -9.88,
+        "z": -3.12,
+        "flat_pnl": -50.21,
+        "staked": 420.0,
+        "max_drawdown": 52.79
+      },
+      "contrarian": {
+        "n": 42,
+        "win_rate": 0.1429,
+        "expected": 0.0441,
+        "gap_pp": 9.88,
+        "z": 3.12,
+        "flat_pnl": 789.13,
+        "staked": 420.0,
+        "max_drawdown": 121.2
+      },
+      "favourite_band_79_97": {
+        "n": 51,
+        "win_rate": 0.7451,
+        "expected": 0.8995,
+        "gap_pp": -15.44,
+        "z": -3.67,
+        "flat_pnl": -95.51,
+        "staked": 510.0,
+        "max_drawdown": 106.24
+      },
+      "crowded_share": 0.1858
+    },
+    "polymarket/earliest": {
+      "rows": 64,
+      "follow_crowd": {
+        "n": 34,
+        "win_rate": 1.0,
+        "expected": 0.9595,
+        "gap_pp": 4.05,
+        "z": 1.2,
+        "flat_pnl": 9.3,
+        "staked": 340.0,
+        "max_drawdown": 0.0
+      },
+      "contrarian": {
+        "n": 34,
+        "win_rate": 0.0,
+        "expected": 0.0405,
+        "gap_pp": -4.05,
+        "z": -1.2,
+        "flat_pnl": -343.4,
+        "staked": 340.0,
+        "max_drawdown": 343.4
+      },
+      "favourite_band_79_97": {
+        "n": 37,
+        "win_rate": 0.973,
+        "expected": 0.9459,
+        "gap_pp": 2.71,
+        "z": 0.73,
+        "flat_pnl": 5.4,
+        "staked": 370.0,
+        "max_drawdown": 10.1
+      },
+      "crowded_share": 0.5312
+    }
+  }
+}
