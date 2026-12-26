@@ -27,6 +27,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from agent import venues
 from agent.backtest import run_backtest
 from agent.config import Config, MODES, load_config_file
+from agent.autotrade import AutoTradeRefused
 from agent.execution import LiveTradingDisabled, adapter_for
 from agent.ledger import append_decisions
 from agent import fundamentals as fund
@@ -43,7 +44,7 @@ RISK_WARNING = (
 
 
 def load_sample(name):
-    data = json.loads((ROOT / "data" / name).read_text())
+    data = json.loads((ROOT / "agent" / "data" / name).read_text())
     markets = []
     for row in data:
         try:
@@ -63,13 +64,25 @@ def scan(markets, cfg, modifier=None, orientation=0, crowd=None,
                              news_context=news_context,
                              ledger_path=cfg.ledger)
     adapter = adapter_for(cfg)
+    # Execute every PAPER_BUY through the adapter gates, not just the
+    # printed top-N: in auto-trade mode a buy beyond --top must still
+    # hit the limits, kill switch and order log.
+    results = {}
+    for d in decisions:
+        if d.action == "PAPER_BUY":
+            results[id(d)] = adapter.execute(d)
     for d in decisions[:cfg.top]:
         print(f"[{d.venue}] {d.action:9s} {d.side:3s} implied={d.implied:.3f} "
               f"fair={d.fair:.3f} edge={d.edge:+.3f} stake={d.stake:.2f} | {d.question[:90]}")
         print("   " + " | ".join(d.reasons))
-        if d.action == "PAPER_BUY":
-            result = adapter.execute(d)  # dry-run unless auto-trade adapter implemented
+        if id(d) in results:
+            result = results[id(d)]
             print(f"   execution: {result['status']} (order_placed={result['order_placed']})")
+    if cfg.mode == "auto-trade":
+        kind = "dry-run (mock transport, nothing sent)" \
+            if cfg.auto_trade_dry_run else "live-requested"
+        print(f"\nAuto-trade {kind}: {len(results)} order(s) processed, "
+              f"logged to {cfg.order_log}")
     if cfg.mode == "paper":
         n = append_decisions(cfg.ledger, decisions)
         print(f"\nLogged {n} paper decisions to {cfg.ledger} (paper only, no orders placed)")
@@ -93,6 +106,10 @@ def build_config(args):
     if args.ledger:
         cfg.ledger = args.ledger
     cfg.live_risk_acknowledged = bool(args.i_understand_live_risk)
+    cfg.auto_trade_confirmed = bool(args.confirm_auto_trade)
+    cfg.auto_trade_dry_run = not bool(args.auto_trade_live)
+    if args.order_log:
+        cfg.order_log = args.order_log
     return cfg.validate()
 
 
@@ -145,6 +162,17 @@ def main(argv=None):
                          "cuts only, no probability shift)")
     ap.add_argument("--i-understand-live-risk", action="store_true",
                     help="required acknowledgement for --mode auto-trade")
+    ap.add_argument("--confirm-auto-trade", action="store_true",
+                    help="typed confirmation for auto-trade (or env "
+                         "HUBAL_AUTO_TRADE_CONFIRM=1); without it "
+                         "auto-trade refuses")
+    ap.add_argument("--auto-trade-live", action="store_true",
+                    help="request live execution instead of dry-run; "
+                         "the shipped code has no venue order "
+                         "transport and will refuse (see INSTALL.md)")
+    ap.add_argument("--order-log", default=None,
+                    help="auto-trade order log path "
+                         "(default logs/order_log.jsonl)")
     args = ap.parse_args(argv)
 
     try:
@@ -156,7 +184,7 @@ def main(argv=None):
         print(RISK_WARNING, file=sys.stderr)
         try:
             adapter_for(cfg).preflight()
-        except LiveTradingDisabled as e:
+        except (LiveTradingDisabled, AutoTradeRefused) as e:
             print(f"auto-trade refused: {e}", file=sys.stderr)
             return 2
 
@@ -268,7 +296,7 @@ def main(argv=None):
         scan(markets, cfg, modifier=modifier, orientation=args.orientation,
              crowd=crowd, phase=phase, surprise_sign=surprise_sign,
              news_context=news_context)
-    except LiveTradingDisabled as e:
+    except (LiveTradingDisabled, AutoTradeRefused) as e:
         print(f"auto-trade refused: {e}", file=sys.stderr)
         return 2
     return 0

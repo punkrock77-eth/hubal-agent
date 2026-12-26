@@ -112,6 +112,12 @@ class Config:
     top: int = 15
     ledger: str = "logs/paper_ledger.jsonl"
     live_risk_acknowledged: bool = False
+    # Auto-trade: OFF unless mode="auto-trade" + acknowledgement +
+    # confirmation; dry-run (mock transport, sends nothing) is the
+    # default even then. Live requests refuse in shipped code.
+    auto_trade_confirmed: bool = False
+    auto_trade_dry_run: bool = True
+    order_log: str = "logs/order_log.jsonl"
 
     def validate(self):
         if self.mode not in MODES:
@@ -142,6 +148,12 @@ def load_config_file(path):
             cfg.top = value
         elif key == "ledger":
             cfg.ledger = str(value)
+        elif key == "order_log":
+            cfg.order_log = str(value)
+        elif key in ("auto_trade_confirmed", "auto_trade_dry_run"):
+            if not isinstance(value, bool):
+                raise ValueError(f"{key} must be a bool")
+            setattr(cfg, key, value)
         elif key == "risk" and isinstance(value, dict):
             unknown = set(value) - risk_keys
             if unknown:

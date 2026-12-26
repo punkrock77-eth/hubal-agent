@@ -284,7 +284,10 @@ def fetch_fred(ids=None, timeout=20):
                + FRED_SERIES[key])
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            text = resp.read().decode("utf-8", "replace")
+            body = resp.read(5_000_001)
+            if len(body) > 5_000_000:
+                raise ValueError("FRED response too large; refusing")
+            text = body.decode("utf-8", "replace")
         obs = parse_fred_csv(text).get(FRED_SERIES[key], [])
         if not obs:
             continue

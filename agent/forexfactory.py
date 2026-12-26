@@ -26,6 +26,7 @@ import urllib.request
 from .investing import calendar_row_to_event
 
 FEED_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+MAX_RESPONSE_BYTES = 5_000_000
 USER_AGENT = "hubal-agent research (github.com/punkrock77-eth/hubal-agent)"
 DEFAULT_CACHE = pathlib.Path("logs/ff_calendar_cache.json")
 DEFAULT_TTL_SECONDS = 6 * 3600
@@ -66,7 +67,10 @@ def fetch_ff_calendar(cache_path=DEFAULT_CACHE,
     req = urllib.request.Request(FEED_URL,
                                  headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=20) as resp:
-        rows = json.loads(resp.read().decode("utf-8"))
+        body = resp.read(MAX_RESPONSE_BYTES + 1)
+        if len(body) > MAX_RESPONSE_BYTES:
+            raise ValueError("ForexFactory feed too large; refusing")
+        rows = json.loads(body.decode("utf-8"))
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(
         {"fetched_at": now, "url": FEED_URL, "rows": rows}))

@@ -42,6 +42,7 @@ RSS_FEEDS = {
     "crypto": "https://www.investing.com/rss/news_301.rss",
 }
 CALENDAR_URL = "https://www.investing.com/economic-calendar/"
+MAX_RESPONSE_BYTES = 5_000_000
 USER_AGENT = "hubal-agent research (github.com/punkrock77-eth/hubal-agent)"
 
 # Investing calendar event names -> news kinds the state machine
@@ -221,7 +222,10 @@ def fetch_investing_calendar(timeout=20):
     req = urllib.request.Request(CALENDAR_URL,
                                  headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return parse_calendar_html(resp.read().decode("utf-8", "replace"))
+        body = resp.read(MAX_RESPONSE_BYTES + 1)
+        if len(body) > MAX_RESPONSE_BYTES:
+            raise ValueError("Investing calendar response too large; refusing")
+        return parse_calendar_html(body.decode("utf-8", "replace"))
 
 
 # ------------------------------------------------------------------ RSS
@@ -260,10 +264,17 @@ def parse_rss(xml_text):
 def fetch_investing_rss(feed="economy", timeout=20):
     """Live public RSS fetch (verified HTTP 200, no login, 26 Dec
     2026). One request per call; callers cache, we do not hammer."""
-    url = RSS_FEEDS[feed] if feed in RSS_FEEDS else feed
+    if feed not in RSS_FEEDS:
+        raise ValueError(f"unknown Investing RSS feed {feed!r}; "
+                         f"choose from {sorted(RSS_FEEDS)} (fixed URLs only, "
+                         "arbitrary URLs are refused)")
+    url = RSS_FEEDS[feed]
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return parse_rss(resp.read().decode("utf-8", "replace"))
+        body = resp.read(MAX_RESPONSE_BYTES + 1)
+        if len(body) > MAX_RESPONSE_BYTES:
+            raise ValueError("Investing RSS response too large; refusing")
+        return parse_rss(body.decode("utf-8", "replace"))
 
 
 # Keyword regime scoring: deliberately crude and bounded. Risk-off

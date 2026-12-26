@@ -36,7 +36,7 @@ ROOT = pathlib.Path(__file__).parent
 
 
 def load_sample():
-    data = json.loads((ROOT / "data" / "sample_live.json").read_text())
+    data = json.loads((ROOT / "agent" / "data" / "sample_live.json").read_text())
     markets = []
     for row in data:
         try:

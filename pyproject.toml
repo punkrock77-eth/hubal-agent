@@ -17,3 +17,6 @@ hubal-agent = "main:main"
 [tool.setuptools]
 py-modules = ["main"]
 packages = ["agent"]
+
+[tool.setuptools.package-data]
+agent = ["data/*.json"]

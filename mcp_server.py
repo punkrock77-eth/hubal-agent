@@ -119,7 +119,7 @@ def _validate_args(tool, args):
 
 
 def _load_sample(name):
-    data = json.loads((ROOT / "data" / name).read_text())
+    data = json.loads((ROOT / "agent" / "data" / name).read_text())
     out = []
     for row in data:
         try:

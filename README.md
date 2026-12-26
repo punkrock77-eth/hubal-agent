@@ -29,7 +29,7 @@ You choose the mode explicitly. There is no silent escalation.
 |---|---|---|---|---|
 | **scan** (default) | `--mode scan` | Live prediction scanning only. Prints signals with reasoning. Records nothing. | none | never |
 | **paper** | `--mode paper` | Same signals, appended to a local paper ledger (`logs/paper_ledger.jsonl`) so you can audit decisions over time. | none | never |
-| **auto-trade** | `--mode auto-trade --i-understand-live-risk` | Opt-in live-execution *interface*. Refuses unless risk is acknowledged, your own venue credentials are in environment variables, risk limits validate, the kill switch is off, **and** you implemented a venue adapter yourself. The shipped adapter raises `LiveTradingDisabled` rather than place an order. | your own, via env | only via your adapter |
+| **auto-trade** | `--mode auto-trade --i-understand-live-risk --confirm-auto-trade` | Opt-in, **dry-run by default**: decisions pass stake/exposure/daily caps + kill switch and are written to `logs/order_log.jsonl`, but the shipped transport is a mock that sends nothing. `--auto-trade-live` refuses — no venue order transport ships; going live means implementing and testnet-testing your own adapter with your own keys. See [INSTALL.md](INSTALL.md#auto-trade-opt-in-dry-run-by-default). | your own, via env, only for your adapter | mock as shipped; live only via your adapter |
 
 Kill switch (halts auto-trade immediately):
 
@@ -37,11 +37,12 @@ Kill switch (halts auto-trade immediately):
 export PREDICTION_MARKET_KILL_SWITCH=1   # or: touch KILL_SWITCH
 ```
 
-## Install and run
+## Quickstart
 
-Python 3.10+, **standard library only** - nothing to install.
-Step-by-step for Linux/macOS/Windows, env vars, MCP setup and
-troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
+Python 3.10+, **standard library only** - no dependencies, no keys,
+no orders. Full numbered tutorial (install, scan/paper/race/
+forward-test, news flags, profiles, how to trade manually from the
+signals, safety audit, troubleshooting): **[INSTALL.md](INSTALL.md)**.
 
 ```bash
 git clone https://github.com/punkrock77-eth/hubal-agent
@@ -54,7 +55,7 @@ python3 main.py --live --prob-band 0.88 0.98     # main favourites band only
 python3 main.py --config examples/config.example.json --live
 python3 main.py --backtest                       # sample backtest per venue
 python3 main.py --backtest-live                  # public historical data
-python3 -m unittest discover -s tests -v         # 119 tests
+python3 -m unittest discover -s tests -v         # 127 tests
 ```
 
 Optional install as a CLI: `pip install .` then `hubal-agent --live`.
@@ -417,9 +418,10 @@ python3 main.py --live --prob-band 0.88 0.98 --min-edge 0.05 --top 10
 python3 main.py --live --mode paper
 tail -n 5 logs/paper_ledger.jsonl
 
-# Auto-trade: refuses safely until you implement an adapter
-python3 main.py --live --mode auto-trade --i-understand-live-risk
-# -> auto-trade refused: no venue credentials in environment ...
+# Auto-trade dry-run (mock transport, orders logged, nothing sent)
+python3 main.py --live --mode auto-trade --i-understand-live-risk --confirm-auto-trade
+tail -n 5 logs/order_log.jsonl
+# Emergency stop: export PREDICTION_MARKET_KILL_SWITCH=1  (or: touch KILL_SWITCH)
 ```
 
 Custom adapter skeleton: [examples/custom_adapter.py](examples/custom_adapter.py).
@@ -430,7 +432,7 @@ Custom adapter skeleton: [examples/custom_adapter.py](examples/custom_adapter.py
 Cursor, any stdio MCP client): `hubal_scan`, `hubal_paper_scan`,
 `hubal_backtest`, `hubal_modes`. Standard library only, no listener
 socket, and deliberately **no auto-trade tool**. Config examples and
-a manual JSON-RPC test: [docs/INSTALL.md](docs/INSTALL.md#mcp-server-claude-desktop-cursor-other-mcp-clients).
+a manual JSON-RPC test: [INSTALL.md](INSTALL.md#mcp-server-optional).
 
 ## Security model
 
@@ -477,15 +479,17 @@ agent/x_noise.py        X FOMO/noise structured snapshot (no scraping)
 agent/backtest.py       per-venue PnL / win rate / Brier / drawdown
 agent/ledger.py         append-only paper ledger (JSONL)
 examples/               config example, custom adapter skeleton
-data/                   labelled synthetic sample markets
-docs/                   INSTALL.md, PAPER-SCORING-LEDGER.md, RACE-MODE.md,
+agent/data/             labelled synthetic sample markets (packaged)
+data/                   backtest caches and machine reports
+INSTALL.md              install + usage tutorial, safety audit
+docs/                   PAPER-SCORING-LEDGER.md, RACE-MODE.md,
                         SIZING-AND-BASKET-CAP.md, FUNDAMENTALS.md, ARCHITECTURE.md,
                         demo transcript + cast + video
 mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  119 unittests (strategy, modes, security gates, MCP,
+tests/                  127 unittests (strategy, modes, security gates, MCP,
                         basket-cap sizing, race mode, correlation guard,
                         fundamentals + contrarian scenarios)
 SECURITY.md             security model in full

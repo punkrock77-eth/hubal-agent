@@ -12,6 +12,7 @@ from agent.execution import DryRunAdapter, LiveTradingAdapter, LiveTradingDisabl
 from agent.models import Market
 from agent.strategy import decide
 from agent.venues import _get
+from agent.investing import fetch_investing_rss
 
 
 class TestInputValidation(unittest.TestCase):
@@ -102,6 +103,13 @@ class TestVenueAllowlist(unittest.TestCase):
                     "file:///etc/passwd"):
             with self.assertRaises(ValueError):
                 _get(url)
+
+
+class TestInvestingFeedAllowlist(unittest.TestCase):
+    def test_refuses_arbitrary_urls(self):
+        for feed in ("https://evil.example.com/feed", "file:///etc/passwd"):
+            with self.assertRaises(ValueError):
+                fetch_investing_rss(feed)
 
 
 if __name__ == "__main__":

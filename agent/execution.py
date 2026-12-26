@@ -74,5 +74,6 @@ class LiveTradingAdapter:
 
 def adapter_for(config):
     if config.mode == "auto-trade":
-        return LiveTradingAdapter(config)
+        from .autotrade import AutoTrader
+        return AutoTrader(config)
     return DryRunAdapter()

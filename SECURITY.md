@@ -7,21 +7,23 @@ markets and prints signals (`--mode scan`), or records them to a local
 paper ledger (`--mode paper`). No order-placement code ships in this
 repository.
 
-`--mode auto-trade` is an opt-in interface, not a feature that trades
-for you. It refuses to run unless **all** of these hold:
+`--mode auto-trade` is opt-in and **dry-run by default**: the shipped
+transport is a mock that records order intents to a local order log
+and sends nothing. It refuses to run unless **all** of these hold:
 
-1. `--mode auto-trade` and `--i-understand-live-risk` are passed explicitly
-2. the user's **own** venue credentials exist in environment variables
-   (`PREDICTION_MARKET_API_KEY`, `PREDICTION_MARKET_API_SECRET`,
-   `PREDICTION_MARKET_PRIVATE_KEY`) — presence is checked, values are
-   never read into logs, config files, or this repo
-3. risk limits validate (per-market stake cap, total exposure cap,
-   daily-loss cap, liquidity/spread floors, probability band)
-4. the kill switch is not engaged
-   (`PREDICTION_MARKET_KILL_SWITCH=1` or a `KILL_SWITCH` file in cwd)
-5. the user has implemented a venue adapter subclass themselves
-   (see `examples/custom_adapter.py`) — the shipped adapter raises
-   `LiveTradingDisabled` instead of placing orders
+1. `--mode auto-trade`, `--i-understand-live-risk` and
+   `--confirm-auto-trade` (or `HUBAL_AUTO_TRADE_CONFIRM=1`) are
+   passed explicitly
+2. risk limits validate and bind on every order (per-trade stake
+   cap, session total-exposure cap, daily committed cap)
+3. the kill switch is not engaged
+   (`PREDICTION_MARKET_KILL_SWITCH=1` or a `KILL_SWITCH` file in cwd),
+   rechecked per order
+4. for live execution, the user has implemented a venue transport
+   themselves (see `examples/custom_adapter.py`) with their **own**
+   credentials in environment variables — values are never read into
+   logs, config files, or this repo (tested). As shipped,
+   `--auto-trade-live` refuses: no venue is connected for orders.
 
 ## What is protected
 
@@ -29,8 +31,9 @@ for you. It refuses to run unless **all** of these hold:
   `*.pem`, `*secret*`, credential JSON and the kill-switch file.
   `.env.example` contains variable names only. Config files that
   contain credential-like keys are rejected at load time.
-- **No order path.** Strategy code produces decisions; execution is a
-  dry-run adapter unless a user writes their own live adapter.
+- **No shipped order path.** Strategy code produces decisions;
+  execution is dry-run/mock unless a user writes their own live
+  transport. Every auto-trade order or refusal is order-logged.
 - **Untrusted market data.** Public API responses are treated as
   hostile input: HTTPS-only fixed host allowlist, 5 MB response cap,
   request timeout, per-host rate limiting (0.5 s minimum interval),
