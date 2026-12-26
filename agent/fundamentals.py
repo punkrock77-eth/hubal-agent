@@ -454,7 +454,9 @@ def modifier_from_inputs(data, now=None):
     if not isinstance(data, dict):
         raise ValueError("fundamentals input must be a JSON object")
     unknown = set(data) - {"insider_trades", "news_events", "macro",
-                           "political_events", "crowd"}
+                           "political_events", "crowd",
+                           "investing_calendar", "investing_headlines",
+                           "x_noise"}
     if unknown:
         raise ValueError(f"unknown fundamentals sections: {sorted(unknown)}")
     reasons = []
@@ -850,7 +852,7 @@ def _nearest_news_event(events, now):
 
 def decide_news(events, yes_price, price_change_24h=0.0, crowd=None,
                 orientation=1, insider_score=0.0, insider_cluster=False,
-                macro_score=0.0, now=None):
+                macro_score=0.0, headline_score=0.0, fomo=0.0, now=None):
     """News execution decision for one market.
 
     insider_score / macro_score are risk-on-signed component scores
@@ -863,6 +865,20 @@ def decide_news(events, yes_price, price_change_24h=0.0, crowd=None,
         raise ValueError("orientation must be -1, 0 or 1")
     now = _parse_dt(now) if now else datetime.now(timezone.utc)
     crowding = crowding_signal(yes_price, price_change_24h, crowd)
+    # X FOMO aligned with the crowded side is more crowd, measured:
+    # it raises the crowding score (fuel for a contrarian candidate
+    # when fundamentals diverge + confirm) but never confirms one.
+    fomo_dir = 1 if fomo > 0 else -1 if fomo < 0 else 0
+    price_dir = 1 if yes_price >= 0.5 else -1
+    if fomo_dir and fomo_dir == price_dir:
+        crowding.score = round(_clamp(
+            crowding.score + 0.25 * abs(fomo), 0.0, 1.0), 4)
+        if crowding.side is None and \
+                crowding.score >= CROWDED_THRESHOLD:
+            crowding.side = "YES" if price_dir > 0 else "NO"
+        crowding.reasons.append(
+            f"x fomo {fomo:+.2f} aligned with price side: "
+            f"crowding score raised to {crowding.score:.2f}")
     d = NewsDecision(crowding_side=crowding.side,
                      crowding_score=crowding.score,
                      timestamp=now.isoformat())
@@ -871,6 +887,14 @@ def decide_news(events, yes_price, price_change_24h=0.0, crowd=None,
     if ev is None:
         stale = any(0 < (now - _parse_dt(e.release_at)).total_seconds()
                     / 3600.0 for e in events if e.impact != "low")
+        if abs(fomo) >= 0.75:
+            d.action = "REDUCE"
+            d.size_multiplier = 0.5
+            d.reason_codes.append("X_FOMO_NOISE")
+            d.reasons.append(
+                f"news decision: NONE/REDUCE extreme x fomo {fomo:+.2f} "
+                "with no news/fundamental event: noise alone cuts size")
+            return d
         d.reason_codes.append("NEWS_STALE" if stale else "NO_NEWS_EVENT")
         d.reasons.append("news decision: NONE/NEUTRAL ("
                          + ("last release is stale, effect decayed to "
@@ -896,6 +920,7 @@ def decide_news(events, yes_price, price_change_24h=0.0, crowd=None,
     # Directional scores in YES terms (0 when orientation unknown).
     insider_yes = orientation * insider_score
     macro_yes = orientation * macro_score
+    headline_yes = orientation * headline_score
     crowd_dir = {"YES": 1, "NO": -1}.get(crowding.side, 0)
     opposite = "NO" if crowding.side == "YES" else "YES"
 
@@ -910,6 +935,9 @@ def decide_news(events, yes_price, price_change_24h=0.0, crowd=None,
         if abs(macro_yes) >= CONFIRM_SCORE:
             (support if direction * macro_yes > 0 else conflict) \
                 .append("macro_regime")
+        if abs(headline_yes) >= CONFIRM_SCORE:
+            (support if direction * headline_yes > 0 else conflict) \
+                .append("investing_headlines")
         if crowd_dir and direction == -crowd_dir \
                 and crowding.score >= EXTREME_CROWDING:
             support.append("extreme_crowding")
@@ -918,7 +946,9 @@ def decide_news(events, yes_price, price_change_24h=0.0, crowd=None,
                            if (c == "insider_cluster"
                                and abs(insider_yes) >= CONFLICT_SCORE)
                            or (c == "macro_regime"
-                               and abs(macro_yes) >= CONFLICT_SCORE)]
+                               and abs(macro_yes) >= CONFLICT_SCORE)
+                           or (c == "investing_headlines"
+                               and abs(headline_yes) >= CONFLICT_SCORE)]
         return support, strong_conflict
 
     def finish(action, size, codes, note, base_shift=0.0, extra_shift=0.0,
@@ -1114,7 +1144,9 @@ def news_context_from_inputs(data, now=None):
     if not isinstance(data, dict):
         raise ValueError("fundamentals input must be a JSON object")
     unknown = set(data) - {"insider_trades", "news_events", "macro",
-                           "political_events", "crowd"}
+                           "political_events", "crowd",
+                           "investing_calendar", "investing_headlines",
+                           "x_noise"}
     if unknown:
         raise ValueError(f"unknown fundamentals sections: {sorted(unknown)}")
     insider_score, insider_cluster = 0.0, False
@@ -1133,8 +1165,23 @@ def news_context_from_inputs(data, now=None):
         snapshot = {k: (float(v[0]), float(v[1]))
                     for k, v in data["macro"].items()}
         macro_score, _ = macro_signal(snapshot)
+    events = [NewsEvent(**row) for row in data.get("news_events", [])]
+    headline_score, fomo = 0.0, 0.0
+    if data.get("investing_calendar"):
+        from .investing import parse_calendar_rows
+        events += parse_calendar_rows(data["investing_calendar"])
+    if data.get("investing_headlines"):
+        from .investing import Headline, headline_signal
+        headline_score, _ = headline_signal(
+            [Headline(**row) for row in data["investing_headlines"]],
+            now=now)
+    if data.get("x_noise"):
+        from .x_noise import XNoiseSnapshot, fomo_signal
+        fomo, _ = fomo_signal(XNoiseSnapshot(**data["x_noise"]), now=now)
     return {
-        "events": [NewsEvent(**row) for row in data.get("news_events", [])],
+        "events": events,
+        "headline_score": headline_score,
+        "fomo": fomo,
         "crowd": CrowdSnapshot(**data["crowd"]) if data.get("crowd")
                  else CrowdSnapshot(),
         "insider_score": insider_score,
@@ -1150,4 +1197,6 @@ def news_decision_from_context(context, yes_price, price_change_24h=0.0,
                        crowd=context["crowd"], orientation=orientation,
                        insider_score=context["insider_score"],
                        insider_cluster=context["insider_cluster"],
-                       macro_score=context["macro_score"], now=now)
+                       macro_score=context["macro_score"],
+                       headline_score=context.get("headline_score", 0.0),
+                       fomo=context.get("fomo", 0.0), now=now)

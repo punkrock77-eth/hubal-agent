@@ -301,6 +301,16 @@ before any shift is allowed. Crowding backtested 26 Dec 2026
 markets without a fundamental filter loses heavily; the divergence
 filter itself is unproven — risk discipline, not alpha. Details: [docs/FUNDAMENTALS.md](docs/FUNDAMENTALS.md),
 input example: `examples/fundamentals.example.json`.
+Investing.com macro headlines enter live via public RSS
+(`--investing-news`, verified no-login 26 Dec 2026) as regime
+context that may cross-confirm a news decision; the Investing
+economic calendar blocks this machine (403), so calendar events
+enter as pasted/exported JSON/CSV/HTML input
+(`--investing-calendar FILE`) feeding the same state machine.
+X FOMO/noise is structured snapshot input only (`--x-noise FILE`):
+nothing logs into or scrapes X and no account is used; extreme
+FOMO raises crowding, noise without fundamentals cuts size.
+Details and honest access limits: [docs/INVESTING-NEWS.md](docs/INVESTING-NEWS.md).
 
 ## Configuration
 
@@ -392,6 +402,9 @@ agent/parameters.py     central parameters, backtest-justified
 agent/pipeline.py       one scan pipeline (CLI + MCP)
 agent/fundamentals.py   insider/news/macro/politics modifier + contrarian
                         + news decision state machine
+agent/investing.py      Investing.com RSS headlines (live) + calendar
+                        input adapter (JSON/CSV/saved HTML)
+agent/x_noise.py        X FOMO/noise structured snapshot (no scraping)
 agent/backtest.py       per-venue PnL / win rate / Brier / drawdown
 agent/ledger.py         append-only paper ledger (JSONL)
 examples/               config example, custom adapter skeleton
@@ -403,7 +416,7 @@ mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  95 unittests (strategy, modes, security gates, MCP,
+tests/                  114 unittests (strategy, modes, security gates, MCP,
                         basket-cap sizing, race mode, correlation guard,
                         fundamentals + contrarian scenarios)
 SECURITY.md             security model in full

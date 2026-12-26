@@ -121,6 +121,18 @@ def main(argv=None):
                          "macro, political_events); see docs/FUNDAMENTALS.md")
     ap.add_argument("--fundamentals-live-macro", action="store_true",
                     help="fetch macro regime live from keyless FRED CSV")
+    ap.add_argument("--investing-news", action="store_true",
+                    help="fetch Investing.com economy RSS headlines live "
+                         "(public, no login) as macro regime context")
+    ap.add_argument("--investing-calendar", metavar="FILE",
+                    help="Investing economic-calendar input file "
+                         "(.json/.csv rows or saved .html page); the live "
+                         "calendar page blocks this machine (403), so "
+                         "calendar data enters as pasted/exported input")
+    ap.add_argument("--x-noise", metavar="FILE",
+                    help="X FOMO/noise snapshot JSON (mentions, sentiment, "
+                         "influencer posts); structured input only, "
+                         "never scraped, no account used")
     ap.add_argument("--orientation", type=int, choices=(-1, 0, 1), default=0,
                     help="fundamental score orientation: +1 YES=risk-on, "
                          "-1 YES=risk-off, 0 unknown (default; blackout/size "
@@ -194,6 +206,25 @@ def main(argv=None):
         inputs = {}
         if args.fundamentals:
             inputs = json.loads(pathlib.Path(args.fundamentals).read_text())
+        if args.investing_news:
+            from agent.investing import fetch_investing_rss
+            headlines = fetch_investing_rss("economy")
+            inputs["investing_headlines"] = [
+                {"title": h.title, "published_at": h.published_at,
+                 "link": h.link} for h in headlines]
+            print(f"investing headlines live: {len(headlines)}")
+        if args.investing_calendar:
+            from agent.investing import load_calendar_file
+            cal = load_calendar_file(args.investing_calendar)
+            inputs.setdefault("investing_calendar", []).extend(
+                {"event": e.kind, "release_at": e.release_at,
+                 "impact": e.impact, "actual": e.actual,
+                 "forecast": e.consensus} for e in cal)
+            print(f"investing calendar input: {len(cal)} events")
+        if args.x_noise:
+            inputs["x_noise"] = json.loads(
+                pathlib.Path(args.x_noise).read_text())
+            print("x noise snapshot loaded (structured input)")
         if args.fundamentals_live_macro:
             snapshot = fund.fetch_fred()
             inputs.setdefault("macro", {}).update(
