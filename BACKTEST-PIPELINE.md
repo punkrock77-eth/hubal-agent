@@ -57,6 +57,50 @@ rows were not retained; its band numbers stay in BACKTEST-2026.md.
 | run2_conservative | 0 | — | $+0.00 |
 | run3_no_calibration | 0 | — | $+0.00 |
 
+## Agent-decision mode (primary)
+
+Bankroll $10,000 paper, compounding, stake from the
+pipeline itself (half-Kelly on half-shrunk edge, caps,
+size multipliers), drawdown stop at -10% from peak.
+Fundamental/news modifiers absent historically (no
+timestamp join), multiplier 1.0, stated not invented.
+Flat $10 above is reference only.
+
+| Venue/period | Variant | Equity end | Return | MaxDD | Trades | Win rate | Skips |
+|---|---|---:|---:|---:|---:|---:|---:|
+| kalshi/2026 | baseline_old | $10,000.00 | +0.000% | 0.00% | 0 | — | 239 |
+| kalshi/2026 | run1_restructured | $10,000.00 | +0.000% | 0.00% | 0 | — | 239 |
+| kalshi/2026 | run2_conservative | $10,000.00 | +0.000% | 0.00% | 0 | — | 239 |
+| kalshi/2026 | run3_no_calibration | $10,000.00 | +0.000% | 0.00% | 0 | — | 239 |
+| kalshi/earliest | baseline_old | $10,000.00 | +0.000% | 0.00% | 0 | — | 242 |
+| kalshi/earliest | run1_restructured | $10,000.00 | +0.000% | 0.00% | 0 | — | 242 |
+| kalshi/earliest | run2_conservative | $10,000.00 | +0.000% | 0.00% | 0 | — | 242 |
+| kalshi/earliest | run3_no_calibration | $10,000.00 | +0.000% | 0.00% | 0 | — | 242 |
+| opinion/2026 | baseline_old | $9,600.08 | -3.999% | 4.00% | 2 | 0.0% | 69 |
+| opinion/2026 | run1_restructured | $10,000.00 | +0.000% | 0.00% | 0 | — | 71 |
+| opinion/2026 | run2_conservative | $10,000.00 | +0.000% | 0.00% | 0 | — | 71 |
+| opinion/2026 | run3_no_calibration | $10,000.00 | +0.000% | 0.00% | 0 | — | 71 |
+| opinion/earliest | baseline_old | $9,152.35 | -8.477% | 11.26% | 7 | 14.3% | 45 |
+| opinion/earliest | run1_restructured | $10,000.00 | +0.000% | 0.00% | 0 | — | 92 |
+| opinion/earliest | run2_conservative | $10,000.00 | +0.000% | 0.00% | 0 | — | 92 |
+| opinion/earliest | run3_no_calibration | $10,000.00 | +0.000% | 0.00% | 0 | — | 92 |
+| polymarket/2024 | baseline_old | $9,435.67 | -5.643% | 5.64% | 3 | 0.0% | 47 |
+| polymarket/2024 | run1_restructured | $10,000.00 | +0.000% | 0.00% | 0 | — | 50 |
+| polymarket/2024 | run2_conservative | $10,000.00 | +0.000% | 0.00% | 0 | — | 50 |
+| polymarket/2024 | run3_no_calibration | $10,000.00 | +0.000% | 0.00% | 0 | — | 50 |
+| polymarket/2025 | baseline_old | $9,641.10 | -3.589% | 3.59% | 2 | 0.0% | 48 |
+| polymarket/2025 | run1_restructured | $10,000.00 | +0.000% | 0.00% | 0 | — | 50 |
+| polymarket/2025 | run2_conservative | $10,000.00 | +0.000% | 0.00% | 0 | — | 50 |
+| polymarket/2025 | run3_no_calibration | $10,000.00 | +0.000% | 0.00% | 0 | — | 50 |
+| polymarket/2026 | baseline_old | $9,692.42 | -3.076% | 9.65% | 6 | 16.7% | 220 |
+| polymarket/2026 | run1_restructured | $10,253.28 | +2.533% | 0.98% | 2 | 50.0% | 224 |
+| polymarket/2026 | run2_conservative | $10,000.00 | +0.000% | 0.00% | 0 | — | 226 |
+| polymarket/2026 | run3_no_calibration | $10,000.00 | +0.000% | 0.00% | 0 | — | 226 |
+| polymarket/earliest | baseline_old | $9,446.16 | -5.538% | 5.54% | 3 | 0.0% | 61 |
+| polymarket/earliest | run1_restructured | $9,916.20 | -0.838% | 0.84% | 1 | 0.0% | 63 |
+| polymarket/earliest | run2_conservative | $10,000.00 | +0.000% | 0.00% | 0 | — | 64 |
+| polymarket/earliest | run3_no_calibration | $10,000.00 | +0.000% | 0.00% | 0 | — | 64 |
+
 Reading honestly: agent trade counts are small because the
 3pp min-edge gate rejects most markets, which is the design.
 Differences between variants on n this small are noise unless

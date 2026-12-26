@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T01:00:06.178163+00:00",
+  "generated": "2026-12-26T01:01:04.959609+00:00",
   "costs": {
     "slippage": 0.005,
     "fee_pct": 0.01,
@@ -17,14 +17,79 @@
       "baseline_old": {
         "n": 0
       },
+      "baseline_old_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 181,
+          "SKIP": 239,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
+      },
       "run1_restructured": {
         "n": 0
+      },
+      "run1_restructured_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 181,
+          "SKIP": 239,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
       },
       "run2_conservative": {
         "n": 0
       },
+      "run2_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 171,
+          "SKIP": 182,
+          "RELATIVE_SPREAD_TOO_WIDE": 11,
+          "EXTREME_CROWDING_SKIP": 57
+        }
+      },
       "run3_no_calibration": {
         "n": 0
+      },
+      "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 181,
+          "SKIP": 239,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
       }
     },
     "kalshi/earliest": {
@@ -32,14 +97,87 @@
       "baseline_old": {
         "n": 0
       },
+      "baseline_old_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 175,
+          "SKIP": 242,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
+      },
       "run1_restructured": {
         "n": 0
+      },
+      "run1_restructured_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 175,
+          "SKIP": 242,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
       },
       "run2_conservative": {
         "n": 0
       },
+      "run2_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 175,
+          "SKIP": 231,
+          "EXTREME_CROWDING_SKIP": 11,
+          "RELATIVE_SPREAD_TOO_WIDE": 26,
+          "SPREAD_TOO_WIDE": 8,
+          "LOW_LIQUIDITY": 22
+        }
+      },
       "run3_no_calibration": {
         "n": 0
+      },
+      "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 175,
+          "SKIP": 242,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
       }
     },
     "opinion/2026": {
@@ -54,14 +192,81 @@
         "staked": 20.0,
         "max_drawdown": 20.2
       },
+      "baseline_old_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9600.08,
+        "return_pct": -3.999,
+        "max_drawdown_pct": 3.999,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 69,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 35,
+          "SKIP": 69,
+          "PAPER_BUY": 2,
+          "LOW_LIQUIDITY": 34
+        }
+      },
       "run1_restructured": {
         "n": 0
+      },
+      "run1_restructured_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 71,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 37,
+          "SKIP": 71,
+          "VENUE_HAIRCUT": 17,
+          "LOW_LIQUIDITY": 34
+        }
       },
       "run2_conservative": {
         "n": 0
       },
+      "run2_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 71,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 37,
+          "SKIP": 71,
+          "VENUE_HAIRCUT": 17,
+          "LOW_LIQUIDITY": 34
+        }
+      },
       "run3_no_calibration": {
         "n": 0
+      },
+      "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 71,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 37,
+          "SKIP": 71,
+          "LOW_LIQUIDITY": 34
+        }
       }
     },
     "opinion/earliest": {
@@ -76,14 +281,87 @@
         "staked": 90.0,
         "max_drawdown": 70.7
       },
+      "baseline_old_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9152.35,
+        "return_pct": -8.477,
+        "max_drawdown_pct": 11.258,
+        "trades": 7,
+        "wins": 1,
+        "win_rate": 0.1429,
+        "skips": 45,
+        "halted_by_drawdown_stop": 40,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 22,
+          "SKIP": 45,
+          "EDGE_BELOW_THRESHOLD": 22,
+          "LOW_LIQUIDITY": 1,
+          "PAPER_BUY": 7,
+          "DRAWDOWN_STOP": 40
+        }
+      },
       "run1_restructured": {
         "n": 0
+      },
+      "run1_restructured_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 92,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 92,
+          "VENUE_HAIRCUT": 34,
+          "EDGE_BELOW_THRESHOLD": 66,
+          "LOW_LIQUIDITY": 1
+        }
       },
       "run2_conservative": {
         "n": 0
       },
+      "run2_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 92,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EXTREME_CROWDING_SKIP": 19,
+          "VENUE_HAIRCUT": 24,
+          "RELATIVE_SPREAD_TOO_WIDE": 13,
+          "SKIP": 73,
+          "EDGE_BELOW_THRESHOLD": 59,
+          "LOW_LIQUIDITY": 1
+        }
+      },
       "run3_no_calibration": {
         "n": 0
+      },
+      "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 92,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 92,
+          "EDGE_BELOW_THRESHOLD": 66,
+          "LOW_LIQUIDITY": 1
+        }
       }
     },
     "polymarket/2024": {
@@ -98,14 +376,82 @@
         "staked": 30.0,
         "max_drawdown": 30.3
       },
+      "baseline_old_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9435.67,
+        "return_pct": -5.643,
+        "max_drawdown_pct": 5.643,
+        "trades": 3,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 47,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 26,
+          "SKIP": 47,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "PAPER_BUY": 3
+        }
+      },
       "run1_restructured": {
         "n": 0
+      },
+      "run1_restructured_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 50,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 27,
+          "EDGE_BELOW_THRESHOLD": 29,
+          "SKIP": 50,
+          "RELATIVE_SPREAD_TOO_WIDE": 21
+        }
       },
       "run2_conservative": {
         "n": 0
       },
+      "run2_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 50,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 25,
+          "EDGE_BELOW_THRESHOLD": 27,
+          "SKIP": 42,
+          "EXTREME_CROWDING_SKIP": 8,
+          "RELATIVE_SPREAD_TOO_WIDE": 15
+        }
+      },
       "run3_no_calibration": {
         "n": 0
+      },
+      "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 50,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 29,
+          "SKIP": 50,
+          "RELATIVE_SPREAD_TOO_WIDE": 21
+        }
       }
     },
     "polymarket/2025": {
@@ -120,14 +466,82 @@
         "staked": 20.0,
         "max_drawdown": 20.2
       },
+      "baseline_old_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9641.1,
+        "return_pct": -3.589,
+        "max_drawdown_pct": 3.589,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 48,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 48,
+          "EDGE_BELOW_THRESHOLD": 13,
+          "PAPER_BUY": 2
+        }
+      },
       "run1_restructured": {
         "n": 0
+      },
+      "run1_restructured_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 50,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 50,
+          "VENUE_HAIRCUT": 15,
+          "EDGE_BELOW_THRESHOLD": 15
+        }
       },
       "run2_conservative": {
         "n": 0
       },
+      "run2_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 50,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 31,
+          "SKIP": 44,
+          "VENUE_HAIRCUT": 12,
+          "EDGE_BELOW_THRESHOLD": 13,
+          "EXTREME_CROWDING_SKIP": 6
+        }
+      },
       "run3_no_calibration": {
         "n": 0
+      },
+      "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 50,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 50,
+          "EDGE_BELOW_THRESHOLD": 15
+        }
       }
     },
     "polymarket/2026": {
@@ -142,6 +556,23 @@
         "staked": 60.0,
         "max_drawdown": 50.5
       },
+      "baseline_old_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9692.42,
+        "return_pct": -3.076,
+        "max_drawdown_pct": 9.655,
+        "trades": 6,
+        "wins": 1,
+        "win_rate": 0.1667,
+        "skips": 220,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 195,
+          "SKIP": 220,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "PAPER_BUY": 6
+        }
+      },
       "run1_restructured": {
         "n": 2,
         "win_rate": 0.5,
@@ -152,11 +583,63 @@
         "staked": 20.0,
         "max_drawdown": 10.1
       },
+      "run1_restructured_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10253.28,
+        "return_pct": 2.533,
+        "max_drawdown_pct": 0.981,
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 0.5,
+        "skips": 224,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 51,
+          "EDGE_BELOW_THRESHOLD": 199,
+          "SKIP": 224,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "PAPER_BUY": 2
+        }
+      },
       "run2_conservative": {
         "n": 0
       },
+      "run2_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 226,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 44,
+          "EDGE_BELOW_THRESHOLD": 197,
+          "SKIP": 218,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EXTREME_CROWDING_SKIP": 8
+        }
+      },
       "run3_no_calibration": {
         "n": 0
+      },
+      "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 226,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 201,
+          "SKIP": 226,
+          "RELATIVE_SPREAD_TOO_WIDE": 25
+        }
       }
     },
     "polymarket/earliest": {
@@ -171,6 +654,23 @@
         "staked": 30.0,
         "max_drawdown": 30.3
       },
+      "baseline_old_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9446.16,
+        "return_pct": -5.538,
+        "max_drawdown_pct": 5.538,
+        "trades": 3,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 61,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 38,
+          "SKIP": 61,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "PAPER_BUY": 3
+        }
+      },
       "run1_restructured": {
         "n": 1,
         "win_rate": 0.0,
@@ -181,11 +681,63 @@
         "staked": 10.0,
         "max_drawdown": 10.1
       },
+      "run1_restructured_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9916.2,
+        "return_pct": -0.838,
+        "max_drawdown_pct": 0.838,
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 63,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 40,
+          "SKIP": 63,
+          "VENUE_HAIRCUT": 37,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "PAPER_BUY": 1
+        }
+      },
       "run2_conservative": {
         "n": 0
       },
+      "run2_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 64,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 37,
+          "SKIP": 49,
+          "VENUE_HAIRCUT": 23,
+          "RELATIVE_SPREAD_TOO_WIDE": 12,
+          "EXTREME_CROWDING_SKIP": 15
+        }
+      },
       "run3_no_calibration": {
         "n": 0
+      },
+      "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 64,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 41,
+          "SKIP": 64,
+          "RELATIVE_SPREAD_TOO_WIDE": 23
+        }
       }
     }
   },
