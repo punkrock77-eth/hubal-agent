@@ -1,6 +1,6 @@
 # Paper race mode
 
-`agent/race.py` simulates predicted.gg-style paper races. It exists
+`agent/race.py` simulates paper trading races. It exists
 because we ran two real ones (make.fun bounties, 22-23 Dec 2026,
 $100k paper per fresh agent, no deposit) and both taught the same
 lessons the hard way:

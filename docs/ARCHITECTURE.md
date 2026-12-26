@@ -39,7 +39,7 @@ scan price
 Per scan (`agent/pipeline.py: run_pipeline`, used by CLI and MCP —
 one copy, no drift): sort by edge, then correlation-group cap 4%,
 basket cap 10%, daily-loss cap 5%. Race mode (`agent/race.py`) is a
-separate paper simulator for predicted.gg format (0.1% fee, tick
+separate paper race simulator (0.1% fee, tick
 stops, MPPM gamma=10, quarter-Kelly 1%/5% caps); it shares Kelly
 math and the same no-edge honesty, not the scan pipeline.
 

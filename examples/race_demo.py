@@ -1,6 +1,6 @@
 """Paper race demo: deterministic ticks, no network, no orders.
 
-Replays the shapes from the real predicted.gg paper races (Dec 2026):
+Replays the shapes from two real paper races (Dec 2026):
 a bad tick gapping down (no drawdown stop and no profit target in
 Hubal, user-set 26 Dec 2026 — the position rides, max drawdown is
 reported observed), and a quiet book whose MPPM is dragged by fees

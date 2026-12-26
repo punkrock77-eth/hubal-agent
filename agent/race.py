@@ -1,7 +1,7 @@
-"""Paper race mode: predicted.gg-style races, simulated honestly.
+"""Paper race mode: paper trading races, simulated honestly.
 
 Lessons encoded here come from two real paper races run 22-23 Dec 2026
-(make.fun predicted.gg bounties, $100k paper per fresh agent):
+(paper race bounties, $100k paper per fresh agent):
 
 - Tidewater (crypto): hit the race venue's drawdown stop and finished flat at
   $99,208 (-0.79%, MPPM -2.958). The stop was only checked once per

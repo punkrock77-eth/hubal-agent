@@ -38,7 +38,6 @@ The 2026 sample is a separate report: [BACKTEST-2026.md](BACKTEST-2026.md).
 | Kalshi | historical markets + candlesticks | 242 | Closes 2021-08-07 to 2022-02-02, one series: KXHIGHNY (NYC daily high temperature), paginated to the end of 9,862 settled markets; oldest is `HIGHNY-21AUG06-T86`. Same-day strikes are correlated, so the effective sample is smaller than 242. |
 | Opinion Labs | `openapi.opinion.trade/openapi` | 92 | Launch era, markets created from Oct 2025, closes 2025-10-31 to 2026-12-31 (some long-dated). Public endpoint answered without an API key. Hourly price history is only valid with `start_at`/`end_at`; without them the API returns a flat backfill. |
 | predict.fun | `api.predict.fun` mainnet | 0 in this report | Mainnet history needs a free developer-console API key. A key was connected on 24 Dec 2026 and the 2026 sample is in [BACKTEST-2026.md](BACKTEST-2026.md); an earliest-history sample for this venue has not been run, so no number is claimed here. Testnet prices are not real-money history. |
-| predicted.gg | public feed / status / leaderboard | 0 | Checked 24 Dec 2026: the prediction class is closed (`not_licensed`), prediction feeds have `intake_open: false`, and the public prediction feed contains zero events. There is no binary price-plus-resolution history to backtest. n=0 is a data fact, not a result. (predict.gg is a domain for sale, not a venue.) |
 
 ## Calibration in the 79–97% band
 
@@ -49,7 +48,6 @@ The 2026 sample is a separate report: [BACKTEST-2026.md](BACKTEST-2026.md).
 | Opinion Labs | 92 | 34 | 90.94% | 94.12% | +3.17 pp | 4.92 pp | +0.64 | $+6.75 on $340 | 0.1150 |
 
 | predict.fun | 0 in this report | 0 | — | — | — | — | — | — | — |
-| predicted.gg | 0 | 0 | — | — | — | — | — | — | — |
 
 Reading: in all three venues with data, the market price in this band already
 equals the realised win rate within noise (|z| < 1). Gaps of +1.0 to +3.2

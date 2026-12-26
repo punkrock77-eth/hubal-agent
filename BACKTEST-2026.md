@@ -40,7 +40,6 @@ Earliest-history sample: [BACKTEST-REAL.md](BACKTEST-REAL.md).
 | Kalshi | KXHIGHNY series, stride-sampled across 2026 | 239 | 2026-01-01 to 2026-11-02 | One weather series; same-day strikes correlated. November–December candidates produced no usable historical-candle entries, so the sample stops in October. |
 | Opinion Labs | Resolved binary pages stride-sampled, duration ≥ 48h | 71 | 2026-02-14 to 2026-05-02 | Concentrated Jan–May; later Opinion markets are mostly short-duration. Some same-title submarkets correlate. Future-dated backfill points are dropped. |
 | predict.fun | DEFAULT variant, RESOLVED, sorted by total volume, first 15 pages, up to 20 usable/month, duration ≥ 48h | 240 | 2026-01-01 to 2026-12-20 | Liquid-market bias and correlated neg-risk submarkets (one category split into many strikes/teams). The API has no trading-close field; close is proxied by the `PRICE_PROPOSED` status-log timestamp. |
-| predicted.gg | — | 0 | — | Prediction class closed (`not_licensed`), zero prediction events in the public feed, checked 24 Dec 2026. Nothing to backtest; n=0 is stated, not filled in. |
 
 ## Calibration in the 79–97% band
 
@@ -51,7 +50,6 @@ Earliest-history sample: [BACKTEST-REAL.md](BACKTEST-REAL.md).
 | Opinion Labs | 71 | 17 | 85.14% | 100.00% | +14.86 pp | 8.63 pp | +1.72 | $+27.35 on $170 | 0.1900 |
 | predict.fun | 240 | 187 | 93.95% | 96.79% | +2.84 pp | 1.74 pp | +1.63 | $+27.91 on $1,870 | 0.0653 |
 
-| predicted.gg | 0 | 0 | — | — | — | — | — | — | — |
 
 Reading, venue by venue:
 

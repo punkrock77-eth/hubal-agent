@@ -233,12 +233,6 @@ def main():
     for name in ["polymarket", "kalshi", "opinion"]:
         out[name] = {"meta": data[name]["meta"], "band_stats": band_stats(data[name]["rows"]),
                      **analyse(data[name]["rows"])}
-    # predicted.gg: prediction class closed (not_licensed), zero public
-    # prediction events, checked 24 Dec 2026. n=0 is a data fact.
-    out["predicted_gg"] = {"usable_markets": 0,
-                           "note": "prediction class closed (not_licensed); "
-                                   "zero prediction events in public feed; "
-                                   "checked 24 Dec 2026"}
     print(json.dumps(out, indent=1))
     json.dump(out, open(os.path.join(os.path.dirname(__file__), "data",
                                      "backtest_2026_results.json"), "w"), indent=1)

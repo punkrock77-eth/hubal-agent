@@ -364,9 +364,5 @@
    "final_equity": 1000.0,
    "max_drawdown_pct": 0.0
   }
- },
- "predicted_gg": {
-  "usable_markets": 0,
-  "note": "prediction class closed (not_licensed); zero prediction events in public feed; checked 24 Dec 2026"
  }
 }

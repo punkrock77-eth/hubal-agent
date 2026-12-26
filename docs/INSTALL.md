@@ -171,9 +171,9 @@ No environment variables are needed for scan/paper tools.
   data and says so. Wait a minute and retry; do not hammer the API
   (the client already rate-limits itself to one request per 0.5 s
   per host).
-- **Everything is `SKIP`** — normal. Edge threshold is 3 probability
-  points and markets are usually well calibrated. Lower it only to
-  see mechanics: `--min-edge 0.01`. A signal is not proof of edge.
+- **Everything is `SKIP`** — normal. Edge threshold is 1 probability
+  point (0.5 for cross-confirmed candidates) and markets are usually
+  well calibrated. A signal is not proof of edge.
 - **`auto-trade refused: ...`** — working as designed. Read the
   refusal: it names the exact gate (acknowledgement, credentials,
   kill switch, missing adapter). See SECURITY.md.

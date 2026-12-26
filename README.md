@@ -54,12 +54,12 @@ python3 main.py --live --prob-band 0.79 0.97     # favourites band only
 python3 main.py --config examples/config.example.json --live
 python3 main.py --backtest                       # sample backtest per venue
 python3 main.py --backtest-live                  # public historical data
-python3 -m unittest discover -s tests -v         # 50 tests
+python3 -m unittest discover -s tests -v         # 118 tests
 ```
 
 Optional install as a CLI: `pip install .` then `hubal-agent --live`.
 
-Demo (real recorded output, sample data): [docs/demo-transcript.txt](docs/demo-transcript.txt)
+Demo (real recorded output from 24 Dec 2026, before the 26 Dec parameter changes; sample data): [docs/demo-transcript.txt](docs/demo-transcript.txt)
 (asciinema cast: [docs/demo.cast](docs/demo.cast), video: [docs/demo.mp4](docs/demo.mp4)).
 
 ## How it works
@@ -74,15 +74,15 @@ Demo (real recorded output, sample data): [docs/demo-transcript.txt](docs/demo-t
      (`backtest_predict_fun.py`, key via `PREDICT_FUN_API_KEY` env).
      Its testnet API is public without a key; testnet prices are not
      real-money history and are never backtested as such.
-     predicted.gg is a different site (paper stock/crypto races); its
-     prediction class is closed and it has no binary history, n=0.
 2. **Estimate fair probability** from the implied probability with
    small capped adjustments (below). Every adjustment is logged.
-3. **Flag mispricing** only when edge ≥ `--min-edge` (default 3
-   probability points), liquidity/spread pass risk limits, and the
-   implied probability is inside the configured band.
-4. **Size** with half-Kelly, capped at 2% of bankroll per market and
-   10% total exposure.
+3. **Flag mispricing** only when edge ≥ `--min-edge` (default 1
+   probability point; 0.5 points for cross-confirmed candidates),
+   liquidity/spread pass risk limits, and the implied probability is
+   inside the configured band.
+4. **Size** with half-Kelly on shrunk edge, capped at 2% of bankroll
+   per market (3% for strong cross-confirmed candidates), 4% per
+   correlated group and 15% total exposure (aggressive default).
 5. **Execute** via dry-run adapter (scan/paper) or refuse (auto-trade
    without a user adapter).
 
@@ -96,8 +96,8 @@ markets are usually well calibrated — and applies three small, capped,
 logged adjustments:
 
 ```
-momentum_adj  = clamp(0.25 * price_change_24h, -0.03, +0.03)
-shrink_adj    = 0.04 * (0.5 - p)                      # favourite-longshot shrinkage
+momentum_adj  = clamp(0.10 * price_change_24h, -0.01, +0.01)
+shrink_adj    = 0.02 * (0.5 - p)                      # favourite-longshot shrinkage
 spread_adj    = shrink toward 0.5 when spread > 0.05, capped at 0.02
 fair          = clamp(p + momentum_adj + shrink_adj + spread_adj, 0.01, 0.99)
 edge          = fair - p                              # per side (YES and NO both checked)
@@ -123,7 +123,7 @@ For a binary contract, full Kelly fraction of bankroll is
 ```
 b = (1 - p) / p          # net odds
 f = (q*b - (1 - q)) / b  # q = fair probability of the side bought
-stake = min(bankroll * f / 2, bankroll * 0.02)   # half-Kelly, 2% cap
+stake = min(bankroll * f / 2, bankroll * 0.02)   # half-Kelly, 2% cap (3% strong-confirmed)
 ```
 
 Half-Kelly with a hard cap is deliberate: Kelly assumes `q` is known,
@@ -178,65 +178,62 @@ Labelled synthetic data in `data/`, 120 markets/venue, paper bankroll 1,000:
 These numbers are **not** evidence of profitability. They exist so a
 fresh clone can verify the pipeline end to end.
 
-### Real-data backtest (24 Dec 2026, rerun 25 Dec from cleared cache)
-
-Full report with per-bucket calibration tables: [BACKTEST-REAL.md](BACKTEST-REAL.md)
-(reproduce with `python3 real_backtest.py`; raw cache in `data/real_cache.json`).
+### Real-data band calibration (rerun 25 Dec 2026 from cleared caches)
 
 Method, same for every venue: entry snapshot = last public price at or
 before close - 24h; band = favourite-side probability 0.79-0.97;
 costs stated up front (slippage +0.005 on entry, 1% fee on stake);
 expected win rate = mean market probability, realised = actual
-favourite win rate.
+favourite win rate. Two samples, kept separate because they answer
+different questions and their gaps do not agree.
 
-Earliest history that could actually be retrieved: Polymarket entry
-prices start 2023-01-03 (2020-2022 markets exist but their price
-history is empty/retired; 64 usable markets, 37 in band). Kalshi
-2021-08-07 to 2022-02-02, one NYC temperature series, strikes on the
-same day are correlated (242 usable, 73 in band). Opinion Labs
-(launch era, Oct 2025 onward; 92 usable, 34 in band on the 25 Dec rerun). predict.fun is not in
-this earliest-history sample; its 2026 row is below. predicted.gg has no
-binary history at all (prediction class closed, zero public prediction
-events, checked 24 Dec 2026), so its row is n=0 - a data fact, not a result.
+**2026 sample** (markets closing in calendar 2026; full report
+[BACKTEST-2026.md](BACKTEST-2026.md)):
+
+| Venue | Usable | n in band | Expected WR | Realised WR | Gap | z | Flat $10 favourite PnL after costs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Polymarket | 226 | 51 | 89.95% | 74.51% | -15.44 pp | -3.67 | -$95.51 on $510 |
+| Kalshi | 239 | 111 | 89.42% | 89.19% | -0.23 pp | -0.08 | -$21.37 on $1,110 |
+| Opinion Labs | 71 | 17 | 85.14% | 100.00% | +14.86 pp | +1.72 | +$27.35 on $170 |
+| predict.fun | 240 | 187 | 93.95% | 96.79% | +2.84 pp | +1.63 | +$27.91 on $1,870 |
+
+Polymarket top-volume 2026 favourites were overpriced in this
+liquid, geopolitics-heavy sample, reproduced exactly on rerun.
+Kalshi flipped from +4.80 pp (24 Dec, n=90) to -0.23 pp (25 Dec,
+n=111) and Opinion's band shrank to n=17 at 100% realised because
+their sampling strides over a growing settled set — churn that size
+means none of these gaps is stable enough to trade on. predict.fun
+(top-volume DEFAULT resolved markets, correlated neg-risk
+submarkets, so effective sample < n) was slightly cheap, within
+noise.
+
+**Earliest-history sample** (oldest retrievable data per venue;
+full report [BACKTEST-REAL.md](BACKTEST-REAL.md), reproduce with
+`python3 real_backtest.py`): Polymarket entry prices start
+2023-01-03 (64 usable); Kalshi 2021-08-07 to 2022-02-02, one NYC
+temperature series, same-day strikes correlated (242 usable);
+Opinion Labs launch era from Oct 2025 (92 usable). predict.fun has
+no earliest-history sample run; its row is the 2026 sample above.
 
 | Venue | n in band | Expected WR | Realised WR | Gap | z | Flat $10 favourite PnL after costs |
 |---|---:|---:|---:|---:|---:|---:|
 | Polymarket | 37 | 94.59% | 97.30% | +2.71 pp | 0.73 | +$5.40 on $370 |
 | Kalshi | 73 | 86.64% | 87.67% | +1.03 pp | 0.26 | -$1.75 on $730 |
-| Opinion | 34 | 90.94% | 94.12% | +3.17 pp | 0.64 | +$6.75 on $340 |
-| predict.fun | 0 in this sample | - | - | - | - | see 2026 report |
-| predicted.gg | 0 | - | - | - | - | no binary history exists |
+| Opinion Labs | 34 | 90.94% | 94.12% | +3.17 pp | 0.64 | +$6.75 on $340 |
 
-Plain reading: in the 79-97% band the market price already equals the
-realised win rate within statistical noise (|z| < 1 everywhere). No
-systematic mispricing showed up. After costs, flat-betting favourites
-in this band was roughly zero to slightly negative, except the small
-Polymarket sample. The agent heuristic itself never traded inside the
-band (favourite-longshot shrinkage pushes favourite edge negative)
-and its unfiltered trades lost money in this sample (Polymarket
+Plain reading: in the earliest sample the market price already
+equals the realised win rate within statistical noise (|z| < 1
+everywhere); in the 2026 sample the gaps disagree by venue and
+churn day to day. No systematic mispricing showed up. The agent
+heuristic itself never traded inside the band in either sample
+(favourite-longshot shrinkage pushes favourite edge negative) and
+its unfiltered trades lost money in the earliest sample (Polymarket
 3 trades, -$55.39; Opinion 9 trades, -$121.37; Kalshi 0 trades).
 That is the honest state: calibration verified, edge not proven.
 
-### 2026 live-data backtest (24 Dec 2026, rerun 25 Dec from cleared caches)
-
-Full report: [BACKTEST-2026.md](BACKTEST-2026.md). Same band and costs,
-markets closing in calendar 2026. Polymarket top-volume favourites were
-overpriced (expected 89.95%, realised 74.51%, n=51, z=-3.67), reproduced
-exactly on rerun. Kalshi flipped from +4.80 pp (z=+1.49, n=90) to -0.23 pp
-(z=-0.08, n=111) and Opinion's sample shrank (usable 98 -> 71, band n=17,
-realised 100%, z=+1.72) because their sampling strides over a growing
-settled set — day-to-day churn that size means none of these gaps is
-stable enough to trade on. predict.fun, added the same day
-once a free API key was connected: 240 usable DEFAULT resolved markets
-(top-volume sample, correlated neg-risk submarkets), 187 in band,
-expected 93.95%, realised 96.79%, gap +2.84 pp, z=1.63, flat $10
-favourite +$27.91 on $1,870 after costs. Slightly cheap, still within
-noise, and the effective sample is smaller than n because submarkets
-correlate. The agent heuristic again never traded inside the band.
-
 ## Paper race mode + correlation guard (25 Dec 2026)
 
-Two real predicted.gg paper races ($100k paper, 22-23 Dec 2026) fed
+Two real paper races ($100k paper, 22-23 Dec 2026) fed
 `agent/race.py`: 0.1% fee per trade, tick-boundary pricing,
 MPPM gamma=10 scoring, no drawdown stop, no profit target. Sizing now defaults
 to the aggressive profile (below). Tidewater finished -0.79%
@@ -425,7 +422,7 @@ mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  114 unittests (strategy, modes, security gates, MCP,
+tests/                  118 unittests (strategy, modes, security gates, MCP,
                         basket-cap sizing, race mode, correlation guard,
                         fundamentals + contrarian scenarios)
 SECURITY.md             security model in full
