@@ -25,3 +25,5 @@ htmlcov/
 build/
 dist/
 .DS_Store
+
+logs/ff_calendar_cache.json

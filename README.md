@@ -307,6 +307,11 @@ context that may cross-confirm a news decision; the Investing
 economic calendar blocks this machine (403), so calendar events
 enter as pasted/exported JSON/CSV/HTML input
 (`--investing-calendar FILE`) feeding the same state machine.
+The ForexFactory calendar feed is live instead
+(`--forexfactory-calendar`, public thisweek JSON, cached 6h;
+no `actual` field, so live rows drive blackout timing and
+post-release no-actual SKIP, never an invented surprise):
+[docs/FOREXFACTORY-CALENDAR.md](docs/FOREXFACTORY-CALENDAR.md).
 X FOMO/noise is structured snapshot input only (`--x-noise FILE`):
 nothing logs into or scrapes X and no account is used; extreme
 FOMO raises crowding, noise without fundamentals cuts size.
@@ -404,6 +409,7 @@ agent/fundamentals.py   insider/news/macro/politics modifier + contrarian
                         + news decision state machine
 agent/investing.py      Investing.com RSS headlines (live) + calendar
                         input adapter (JSON/CSV/saved HTML)
+agent/forexfactory.py   ForexFactory calendar feed (live, cached)
 agent/x_noise.py        X FOMO/noise structured snapshot (no scraping)
 agent/backtest.py       per-venue PnL / win rate / Brier / drawdown
 agent/ledger.py         append-only paper ledger (JSONL)

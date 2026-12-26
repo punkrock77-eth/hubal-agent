@@ -456,7 +456,7 @@ def modifier_from_inputs(data, now=None):
     unknown = set(data) - {"insider_trades", "news_events", "macro",
                            "political_events", "crowd",
                            "investing_calendar", "investing_headlines",
-                           "x_noise"}
+                           "forexfactory_calendar", "x_noise"}
     if unknown:
         raise ValueError(f"unknown fundamentals sections: {sorted(unknown)}")
     reasons = []
@@ -1146,7 +1146,7 @@ def news_context_from_inputs(data, now=None):
     unknown = set(data) - {"insider_trades", "news_events", "macro",
                            "political_events", "crowd",
                            "investing_calendar", "investing_headlines",
-                           "x_noise"}
+                           "forexfactory_calendar", "x_noise"}
     if unknown:
         raise ValueError(f"unknown fundamentals sections: {sorted(unknown)}")
     insider_score, insider_cluster = 0.0, False
@@ -1170,6 +1170,9 @@ def news_context_from_inputs(data, now=None):
     if data.get("investing_calendar"):
         from .investing import parse_calendar_rows
         events += parse_calendar_rows(data["investing_calendar"])
+    if data.get("forexfactory_calendar"):
+        from .forexfactory import parse_ff_rows
+        events += parse_ff_rows(data["forexfactory_calendar"])
     if data.get("investing_headlines"):
         from .investing import Headline, headline_signal
         headline_score, _ = headline_signal(

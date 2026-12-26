@@ -129,6 +129,12 @@ def main(argv=None):
                          "(.json/.csv rows or saved .html page); the live "
                          "calendar page blocks this machine (403), so "
                          "calendar data enters as pasted/exported input")
+    ap.add_argument("--forexfactory-calendar", metavar="live|FILE",
+                    nargs="?", const="live", default=None,
+                    help="ForexFactory economic calendar: 'live' "
+                         "(default when flag present) fetches the "
+                         "public nfs.faireconomy.media thisweek JSON "
+                         "feed, cached 6h; or a saved feed JSON file")
     ap.add_argument("--x-noise", metavar="FILE",
                     help="X FOMO/noise snapshot JSON (mentions, sentiment, "
                          "influencer posts); structured input only, "
@@ -221,6 +227,17 @@ def main(argv=None):
                  "impact": e.impact, "actual": e.actual,
                  "forecast": e.consensus} for e in cal)
             print(f"investing calendar input: {len(cal)} events")
+        if args.forexfactory_calendar:
+            from agent.forexfactory import fetch_ff_calendar, load_ff_file
+            if args.forexfactory_calendar == "live":
+                cal, src = fetch_ff_calendar()
+            else:
+                cal, src = load_ff_file(args.forexfactory_calendar), "file"
+            inputs.setdefault("forexfactory_calendar", []).extend(
+                {"title": e.kind, "date": e.release_at,
+                 "impact": e.impact, "actual": e.actual,
+                 "forecast": e.consensus} for e in cal)
+            print(f"forexfactory calendar {src}: {len(cal)} events")
         if args.x_noise:
             inputs["x_noise"] = json.loads(
                 pathlib.Path(args.x_noise).read_text())
