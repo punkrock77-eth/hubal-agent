@@ -115,3 +115,17 @@ key ([FORWARD-TEST.md](FORWARD-TEST.md)). Judge the agent by
 that log — how many cross-confirmed contrarian candidates
 appear live and their realised win rate — not by another
 rerun of the same caches.
+
+## Main band moved to 88-98% (26 Dec 2026)
+
+The display/calibration main band is now 88-98% favourite side, with
+realised win rate as the headline number; the old 79-97% band stays as
+a labelled comparison. Same caches, same method, machine report in
+`BACKTEST-BAND-88-98.md`. 2026 sample: Polymarket n=55 realised
+83.64% vs expected 94.69% (gap -11.05 pp, flat -$73.02); Kalshi n=89
+realised 95.51% vs 94.78% (+0.72 pp, -$6.30); Opinion n=4 realised
+100.00% vs 92.10% (too small to read); predict.fun n=163 realised
+98.16% vs 95.47% (+2.69 pp, +$20.78). Conclusion unchanged: heavy
+Polymarket favourites overpriced in that sample, the rest within
+noise, edge not proven. Venue haircuts were measured in the 79-97%
+band and are unchanged.

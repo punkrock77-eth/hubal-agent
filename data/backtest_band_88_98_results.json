@@ -1,0 +1,167 @@
+{
+ "2026": {
+  "polymarket": {
+   "usable": 226,
+   "band_88_98": {
+    "n": 55,
+    "realised_win_rate": 0.8364,
+    "expected_win_rate": 0.9469,
+    "gap_pp": -11.05,
+    "se_pp": 3.02,
+    "z": -3.66,
+    "flat_10_pnl_with_costs": -73.02,
+    "staked": 550
+   },
+   "band_79_97": {
+    "n": 51,
+    "realised_win_rate": 0.7451,
+    "expected_win_rate": 0.8995,
+    "gap_pp": -15.44,
+    "se_pp": 4.21,
+    "z": -3.67,
+    "flat_10_pnl_with_costs": -95.51,
+    "staked": 510
+   }
+  },
+  "kalshi": {
+   "usable": 239,
+   "band_88_98": {
+    "n": 89,
+    "realised_win_rate": 0.9551,
+    "expected_win_rate": 0.9478,
+    "gap_pp": 0.72,
+    "se_pp": 2.36,
+    "z": 0.31,
+    "flat_10_pnl_with_costs": -6.3,
+    "staked": 890
+   },
+   "band_79_97": {
+    "n": 111,
+    "realised_win_rate": 0.8919,
+    "expected_win_rate": 0.8942,
+    "gap_pp": -0.23,
+    "se_pp": 2.92,
+    "z": -0.08,
+    "flat_10_pnl_with_costs": -21.37,
+    "staked": 1110
+   }
+  },
+  "opinion": {
+   "usable": 71,
+   "band_88_98": {
+    "n": 4,
+    "realised_win_rate": 1.0,
+    "expected_win_rate": 0.921,
+    "gap_pp": 7.9,
+    "se_pp": 13.49,
+    "z": 0.59,
+    "flat_10_pnl_with_costs": 2.82,
+    "staked": 40
+   },
+   "band_79_97": {
+    "n": 17,
+    "realised_win_rate": 1.0,
+    "expected_win_rate": 0.8514,
+    "gap_pp": 14.86,
+    "se_pp": 8.63,
+    "z": 1.72,
+    "flat_10_pnl_with_costs": 27.35,
+    "staked": 170
+   }
+  },
+  "predict.fun": {
+   "usable": 240,
+   "band_88_98": {
+    "n": 163,
+    "realised_win_rate": 0.9816,
+    "expected_win_rate": 0.9547,
+    "gap_pp": 2.69,
+    "se_pp": 1.63,
+    "z": 1.65,
+    "flat_10_pnl_with_costs": 20.78,
+    "staked": 1630
+   },
+   "band_79_97": {
+    "n": 187,
+    "realised_win_rate": 0.9679,
+    "expected_win_rate": 0.9395,
+    "gap_pp": 2.84,
+    "se_pp": 1.74,
+    "z": 1.63,
+    "flat_10_pnl_with_costs": 27.91,
+    "staked": 1870
+   }
+  }
+ },
+ "earliest": {
+  "polymarket": {
+   "usable": 64,
+   "band_88_98": {
+    "n": 40,
+    "realised_win_rate": 0.975,
+    "expected_win_rate": 0.9548,
+    "gap_pp": 2.02,
+    "se_pp": 3.28,
+    "z": 0.61,
+    "flat_10_pnl_with_costs": 2.42,
+    "staked": 400
+   },
+   "band_79_97": {
+    "n": 37,
+    "realised_win_rate": 0.973,
+    "expected_win_rate": 0.9459,
+    "gap_pp": 2.71,
+    "se_pp": 3.72,
+    "z": 0.73,
+    "flat_10_pnl_with_costs": 5.4,
+    "staked": 370
+   }
+  },
+  "kalshi": {
+   "usable": 242,
+   "band_88_98": {
+    "n": 33,
+    "realised_win_rate": 0.9091,
+    "expected_win_rate": 0.9217,
+    "gap_pp": -1.26,
+    "se_pp": 4.68,
+    "z": -0.27,
+    "flat_10_pnl_with_costs": -9.73,
+    "staked": 330
+   },
+   "band_79_97": {
+    "n": 73,
+    "realised_win_rate": 0.8767,
+    "expected_win_rate": 0.8664,
+    "gap_pp": 1.03,
+    "se_pp": 3.98,
+    "z": 0.26,
+    "flat_10_pnl_with_costs": -1.75,
+    "staked": 730
+   }
+  },
+  "opinion": {
+   "usable": 92,
+   "band_88_98": {
+    "n": 43,
+    "realised_win_rate": 0.9767,
+    "expected_win_rate": 0.9536,
+    "gap_pp": 2.32,
+    "se_pp": 3.21,
+    "z": 0.72,
+    "flat_10_pnl_with_costs": 3.77,
+    "staked": 430
+   },
+   "band_79_97": {
+    "n": 34,
+    "realised_win_rate": 0.9412,
+    "expected_win_rate": 0.9094,
+    "gap_pp": 3.17,
+    "se_pp": 4.92,
+    "z": 0.64,
+    "flat_10_pnl_with_costs": 6.75,
+    "staked": 340
+   }
+  }
+ }
+}
