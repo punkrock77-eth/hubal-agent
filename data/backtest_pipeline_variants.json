@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T01:04:48.721006+00:00",
+  "generated": "2026-12-26T01:15:08.723084+00:00",
   "costs": {
     "slippage": 0.005,
     "fee_pct": 0.01,
@@ -791,22 +791,21 @@
       },
       "baseline_old_agent": {
         "bankroll_start": 10000.0,
-        "equity_end": 9152.35,
-        "return_pct": -8.477,
-        "max_drawdown_pct": 11.258,
-        "trades": 7,
+        "equity_end": 8786.32,
+        "return_pct": -12.137,
+        "max_drawdown_pct": 14.807,
+        "trades": 9,
         "wins": 1,
-        "win_rate": 0.1429,
-        "skips": 45,
-        "halted_by_drawdown_stop": 40,
+        "win_rate": 0.1111,
+        "skips": 83,
+        "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "RELATIVE_SPREAD_TOO_WIDE": 22,
-          "SKIP": 45,
-          "THIN_EDGE_LONGSHOT": 2,
-          "EDGE_BELOW_THRESHOLD": 20,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 83,
+          "THIN_EDGE_LONGSHOT": 10,
+          "EDGE_BELOW_THRESHOLD": 47,
           "LOW_LIQUIDITY": 1,
-          "PAPER_BUY": 7,
-          "DRAWDOWN_STOP": 40
+          "PAPER_BUY": 9
         }
       },
       "run1_restructured": {

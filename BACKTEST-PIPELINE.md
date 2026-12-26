@@ -129,7 +129,8 @@ rows were not retained; its band numbers stay in BACKTEST-2026.md.
 
 Bankroll $10,000 paper, compounding, stake from the
 pipeline itself (half-Kelly on half-shrunk edge, caps,
-size multipliers), drawdown stop at -10% from peak.
+size multipliers), no drawdown stop and no profit target
+(user-set 26 Dec 2026; maxDD observed only).
 Fundamental/news modifiers absent historically (no
 timestamp join), multiplier 1.0, stated not invented.
 Flat $10 above is reference only.
@@ -169,7 +170,7 @@ Flat $10 above is reference only.
 | opinion/2026 | sizing_conservative | $9,953.16 | -0.468% | 0.47% | 2 | 0.0% | 69 |
 | opinion/2026 | sizing_moderate | $9,906.42 | -0.936% | 0.94% | 2 | 0.0% | 69 |
 | opinion/2026 | sizing_aggressive | $9,859.80 | -1.402% | 1.40% | 2 | 0.0% | 69 |
-| opinion/earliest | baseline_old | $9,152.35 | -8.477% | 11.26% | 7 | 14.3% | 45 |
+| opinion/earliest | baseline_old | $8,786.32 | -12.137% | 14.81% | 9 | 11.1% | 83 |
 | opinion/earliest | run1_restructured | $9,834.21 | -1.658% | 2.42% | 9 | 22.2% | 83 |
 | opinion/earliest | run2_conservative | $10,000.00 | +0.000% | 0.00% | 0 | — | 92 |
 | opinion/earliest | run3_no_calibration | $9,803.98 | -1.960% | 2.72% | 9 | 22.2% | 83 |
@@ -227,7 +228,7 @@ Flat $10 above is reference only.
 
 Reading honestly: the old 3pp gate made 3 trades from 1,034
 markets. Loosening without the thin-edge floor buys deep
-longshots (win ~11%, worst period at the -10% drawdown stop).
+longshots (win ~11%, worst period -10.2% under the old stop).
 The shipped 1pp gate + 0.15 floor trades tens of times with
 controlled drawdown and near-breakeven aggregate after costs;
 that is an activity/risk trade-off for forward-testing, not

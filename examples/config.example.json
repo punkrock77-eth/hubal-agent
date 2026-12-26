@@ -10,7 +10,6 @@
     "min_liquidity": 1000,
     "max_spread": 0.10,
     "min_probability": 0.79,
-    "max_probability": 0.97,
-    "drawdown_stop_pct": 0.05
+    "max_probability": 0.97
   }
 }

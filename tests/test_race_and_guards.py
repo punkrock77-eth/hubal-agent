@@ -23,26 +23,26 @@ class TestMPPM(unittest.TestCase):
         self.assertEqual(mppm([]), 0.0)
 
 
-class TestDrawdownStopDefault(unittest.TestCase):
-    def test_aggressive_default_ten_percent_stop_five_profit(self):
+class TestAggressiveDefaultNoStopNoTarget(unittest.TestCase):
+    def test_aggressive_default_no_drawdown_stop_no_profit_target(self):
         from agent.config import RiskLimits
-        from agent.parameters import (DEFAULT_PROFILE, DRAWDOWN_STOP_PCT,
-                                      PROFIT_TARGET_PCT)
+        import agent.parameters as params
+        from agent.parameters import DEFAULT_PROFILE
         self.assertEqual(DEFAULT_PROFILE, "aggressive")
-        self.assertEqual(DRAWDOWN_STOP_PCT, 0.10)
-        self.assertEqual(PROFIT_TARGET_PCT, 0.05)
+        self.assertFalse(hasattr(params, "DRAWDOWN_STOP_PCT"))
+        self.assertFalse(hasattr(params, "PROFIT_TARGET_PCT"))
         race, risk = RaceConfig(), RiskLimits()
-        self.assertEqual((race.profile, race.drawdown_stop_pct,
-                          race.profit_target_pct, race.max_position_pct,
+        self.assertEqual((race.profile, race.max_position_pct,
                           race.max_total_exposure_pct, race.kelly_fraction),
-                         ("aggressive", 0.10, 0.05, 0.03, 0.15, 0.5))
-        self.assertEqual((risk.profile, risk.drawdown_stop_pct,
-                          risk.profit_target_pct, risk.min_edge,
-                          risk.max_total_exposure_pct),
-                         ("aggressive", 0.10, 0.05, 0.01, 0.15))
-        RiskLimits(drawdown_stop_pct=0.10).validate()
-        with self.assertRaises(ValueError):
-            RiskLimits(drawdown_stop_pct=0).validate()
+                         ("aggressive", 0.03, 0.15, 0.5))
+        self.assertEqual((risk.profile, risk.min_edge,
+                          risk.max_total_exposure_pct,
+                          risk.max_daily_loss_pct),
+                         ("aggressive", 0.01, 0.15, 0.05))
+        for obj in (race, risk):
+            self.assertFalse(hasattr(obj, "drawdown_stop_pct"))
+            self.assertFalse(hasattr(obj, "profit_target_pct"))
+        risk.validate()
 
     def test_moderate_conservative_profiles_still_available(self):
         from agent.config import RiskLimits
@@ -59,33 +59,22 @@ class TestDrawdownStopDefault(unittest.TestCase):
             RaceConfig.from_profile("yolo")
 
 
-class TestProfitTarget(unittest.TestCase):
-    def test_take_profit_due_threshold(self):
-        from agent.exits import take_profit_due, unrealised_profit_pct
-        self.assertTrue(take_profit_due(0.90, 0.95))    # +5.56% of stake
-        self.assertFalse(take_profit_due(0.90, 0.94))   # +4.44%
-        self.assertIsNone(unrealised_profit_pct(0, 0.9))
-        self.assertFalse(take_profit_due(0.9, float("nan")))
-
-    def test_race_take_profit_closes_at_tick(self):
+class TestNoExitRules(unittest.TestCase):
+    def test_winner_not_capped_by_profit_target(self):
+        # +6% then collapse: no take-profit closes it, rides to end.
         r = simulate_race(RaceConfig(),
                           [{"X": 100.0}, {"X": 106.0}, {"X": 50.0}],
                           [(0, "X", 1000.0)])
-        self.assertEqual(r.take_profits, 1)
-        self.assertGreater(r.final_equity, 100_000.0)
-        self.assertEqual([t["side"] for t in r.trades],
-                         ["buy", "take_profit"])
+        self.assertEqual([t["side"] for t in r.trades], ["buy"])
+        self.assertLess(r.final_equity, 100_000.0)
 
-    def test_pipeline_check_take_profits(self):
-        from agent.config import RiskLimits
-        from agent.pipeline import check_take_profits
-        exits = check_take_profits(
-            [{"symbol": "A", "entry_price": 0.90, "stake": 100},
-             {"symbol": "B", "entry_price": 0.90, "stake": 100},
-             {"symbol": "C", "entry_price": 0.90, "stake": 100}],
-            {"A": 0.95, "B": 0.92}, RiskLimits())
-        self.assertEqual([e["symbol"] for e in exits], ["A"])
-        self.assertEqual(exits[0]["reason_codes"], ["PROFIT_TARGET"])
+    def test_deep_drawdown_does_not_halt_entries(self):
+        ticks = [{"X": 100.0}, {"X": 50.0}, {"X": 200.0}]
+        r = simulate_race(RaceConfig(), ticks,
+                          [(0, "X", 5000.0), (2, "X", 5000.0)])
+        buys = [t for t in r.trades if t["side"] == "buy"]
+        self.assertEqual(len(buys), 2)
+        self.assertGreater(r.max_drawdown_pct, 2.0)  # observed only
 
 
 class TestRaceStake(unittest.TestCase):
@@ -106,30 +95,12 @@ class TestRaceStake(unittest.TestCase):
 
 
 class TestSimulateRace(unittest.TestCase):
-    def test_fees_charged_entry_and_stop_exit(self):
-        cfg = RaceConfig(drawdown_stop_pct=0.004)
-        ticks = [{"X": 100.0}, {"X": 90.0}]  # -10% in one tick: overshoot
+    def test_fees_charged_on_entry_only_no_stop_exit(self):
+        cfg = RaceConfig()
+        ticks = [{"X": 100.0}, {"X": 90.0}]
         r = simulate_race(cfg, ticks, [(0, "X", 5000.0)])
-        self.assertTrue(r.stopped_out)
-        self.assertEqual(r.stop_tick, 1)
-        # entry fee 5.00 + exit fee 0.1% of 4500 = 4.50
-        self.assertAlmostEqual(r.fees_paid, 9.50, places=2)
+        self.assertAlmostEqual(r.fees_paid, 5.0, places=2)  # entry only
         self.assertLess(r.final_equity, cfg.bankroll - 500.0)
-
-    def test_stop_only_at_tick_boundary(self):
-        # Price dips inside the tick list is invisible: only tick
-        # boundary prices exist, so a recovery by next tick = no stop.
-        cfg = RaceConfig(drawdown_stop_pct=0.02)
-        ticks = [{"X": 100.0}, {"X": 99.0}, {"X": 101.0}]
-        r = simulate_race(cfg, ticks, [(0, "X", 1000.0)])
-        self.assertFalse(r.stopped_out)
-
-    def test_no_entries_after_stop(self):
-        cfg = RaceConfig(drawdown_stop_pct=0.01)
-        ticks = [{"X": 100.0}, {"X": 50.0}, {"X": 200.0}]
-        r = simulate_race(cfg, ticks, [(0, "X", 5000.0), (2, "X", 5000.0)])
-        buys = [t for t in r.trades if t["side"] == "buy"]
-        self.assertEqual(len(buys), 1)
 
     def test_flat_race_mppm_near_zero_minus_fees(self):
         cfg = RaceConfig()

@@ -19,8 +19,7 @@ import os
 import pathlib
 from dataclasses import dataclass, field
 
-from .parameters import (DEFAULT_PROFILE, DRAWDOWN_STOP_PCT,
-                         PROFIT_TARGET_PCT, PROFILES)
+from .parameters import DEFAULT_PROFILE, PROFILES
 
 MODES = ("scan", "paper", "auto-trade")
 
@@ -56,8 +55,9 @@ class RiskLimits:
     max_total_exposure_pct: float = 0.15
     max_group_exposure_pct: float = 0.04  # per event/neg-risk group cap
     max_daily_loss_pct: float = 0.05
-    drawdown_stop_pct: float = DRAWDOWN_STOP_PCT  # halt at -10% from peak (user-set)
-    profit_target_pct: float = PROFIT_TARGET_PCT  # take-profit at +5% of stake per trade (user-set)
+    # No drawdown stop, no profit target (user-set 26 Dec 2026).
+    # max_daily_loss_pct above stays: a daily entry budget, not a
+    # peak-to-trough halt.
     min_liquidity: float = 1000.0
     max_spread: float = 0.10
     min_probability: float = 0.0    # probability band filter, e.g. 0.79
@@ -71,9 +71,7 @@ class RiskLimits:
         prof = PROFILES[name]
         kw = {"profile": name, "min_edge": prof["min_edge"],
               "max_stake_pct": prof["max_stake_pct"],
-              "max_total_exposure_pct": prof["max_total_exposure_pct"],
-              "drawdown_stop_pct": prof["drawdown_stop_pct"],
-              "profit_target_pct": prof["profit_target_pct"]}
+              "max_total_exposure_pct": prof["max_total_exposure_pct"]}
         kw.update(overrides)
         return cls(**kw).validate()
 
@@ -87,7 +85,7 @@ class RiskLimits:
         if not 0.0 <= _finite("min_edge", self.min_edge) <= 0.5:
             raise ValueError("min_edge must be in [0, 0.5]")
         for name in ("max_stake_pct", "max_total_exposure_pct", "max_daily_loss_pct",
-                     "max_group_exposure_pct", "drawdown_stop_pct", "profit_target_pct"):
+                     "max_group_exposure_pct"):
             if not 0.0 < _finite(name, getattr(self, name)) <= 1.0:
                 raise ValueError(f"{name} must be in (0, 1]")
         if self.max_stake_pct > self.max_total_exposure_pct:

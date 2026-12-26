@@ -3,16 +3,16 @@
 Lessons encoded here come from two real paper races run 22-23 Dec 2026
 (make.fun predicted.gg bounties, $100k paper per fresh agent):
 
-- Tidewater (crypto): hit its drawdown stop and finished flat at
+- Tidewater (crypto): hit the race venue's drawdown stop and finished flat at
   $99,208 (-0.79%, MPPM -2.958). The stop was only checked once per
   15-minute tick, so the exit price overshot the stop level.
 - Harborlight (stocks): finished ~$100,076 (+0.076%, MPPM positive),
   outside the paid top 25 at last check; official result pending.
 
 Race rules modelled: venue fee 0.1% of notional per trade (entry AND
-exit), stops evaluated only at tick boundaries (intra-tick breaches do
-not exit; the exit fills at the tick price, which can be far past the
-stop), scoring by MPPM with gamma=10, paid places only when MPPM > 0.
+exit), tick-boundary pricing (intra-tick moves are invisible), scoring
+by MPPM with gamma=10, paid places only when MPPM > 0. Hubal itself
+runs no drawdown stop and no profit target (user-set 26 Dec 2026).
 
 This module is paper simulation only. It places no orders, holds no
 keys, and touches no wallet. It also proves no edge: with gamma=10,
@@ -22,27 +22,23 @@ active books score negative, which matches both real races above.
 import math
 from dataclasses import dataclass, field
 
-from .exits import take_profit_due
-from .parameters import (DEFAULT_PROFILE, DRAWDOWN_STOP_PCT,
-                         PROFIT_TARGET_PCT, PROFILES)
+from .parameters import DEFAULT_PROFILE, PROFILES
 from .strategy import kelly
 
 
 @dataclass
 class RaceConfig:
     # Aggressive profile is the default (user-set 26 Dec 2026):
-    # 3% per position, 15% total, half-Kelly, -10% drawdown stop,
-    # +5% profit target per trade. Moderate/conservative remain
-    # available via RaceConfig.from_profile(name). Honest risk:
-    # aggressive sizing hit the drawdown stop in the Polymarket
-    # backtest; MPPM gamma=10 punishes this variance hard.
+    # 3% per position, 15% total, half-Kelly, no drawdown stop and
+    # no profit target. Moderate/conservative remain available via
+    # RaceConfig.from_profile(name). Honest risk: without a stop a
+    # bad regime bleeds untruncated, and MPPM gamma=10 punishes
+    # this variance hard.
     profile: str = DEFAULT_PROFILE
     bankroll: float = 100_000.0
     fee_rate: float = 0.001        # 0.1% of notional, per trade
     tick_minutes: int = 15         # stops checked only at tick boundaries
     gamma: float = 10.0            # MPPM risk aversion used by the race
-    drawdown_stop_pct: float = DRAWDOWN_STOP_PCT  # halt + flatten at -10% from peak (user-set)
-    profit_target_pct: float = PROFIT_TARGET_PCT  # take-profit per position at +5% of stake (user-set)
     max_position_pct: float = 0.03     # aggressive default, fraction of bankroll
     max_total_exposure_pct: float = 0.15
     kelly_fraction: float = 0.5        # half-Kelly, aggressive default
@@ -56,9 +52,7 @@ class RaceConfig:
         kw = {"profile": name,
               "max_position_pct": prof["confirmed_max_stake_pct"],
               "max_total_exposure_pct": prof["max_total_exposure_pct"],
-              "kelly_fraction": prof["kelly_fraction"],
-              "drawdown_stop_pct": prof["drawdown_stop_pct"],
-              "profit_target_pct": prof["profit_target_pct"]}
+              "kelly_fraction": prof["kelly_fraction"]}
         kw.update(overrides)
         return cls(**kw).validate()
 
@@ -74,7 +68,7 @@ class RaceConfig:
             raise ValueError("bankroll must be > 0")
         if not isinstance(self.tick_minutes, int) or self.tick_minutes <= 0:
             raise ValueError("tick_minutes must be a positive integer")
-        for name in ("drawdown_stop_pct", "profit_target_pct", "max_position_pct",
+        for name in ("max_position_pct",
                      "max_total_exposure_pct", "kelly_fraction"):
             v = getattr(self, name)
             if isinstance(v, bool) or not isinstance(v, (int, float)) \
@@ -143,10 +137,7 @@ class RaceResult:
     total_return_pct: float
     mppm: float
     fees_paid: float
-    stopped_out: bool
-    stop_tick: object          # int tick index or None
-    max_drawdown_pct: float
-    take_profits: int = 0      # positions closed at the profit target
+    max_drawdown_pct: float    # observed peak-to-trough, no stop acts on it
     equity_curve: list = field(default_factory=list)
     trades: list = field(default_factory=list)
 
@@ -160,12 +151,10 @@ def simulate_race(cfg, ticks, entries):
     tick price, overshoot included.
     entries: list of (tick_index, symbol, stake) paper buys executed at
     that tick's price, fee charged on notional. Positions still open
-    after the last tick are marked (not sold, no exit fee) at the last
-    price. A position whose unrealised profit reaches
-    +profit_target_pct of its stake at a tick boundary is closed
-    there (take-profit, exit fee charged, fill may overshoot). If equity at a tick boundary is at/below
-    peak*(1-drawdown_stop_pct), everything is flattened at that tick's
-    prices (exit fees charged) and no further entries are taken.
+    after the last tick are marked (not sold, no exit fee) at the
+    last price. No drawdown stop and no profit target (user-set
+    26 Dec 2026): positions ride to the last tick, max drawdown is
+    reported observed only.
     """
     cfg.validate()
     if not ticks:
@@ -177,9 +166,6 @@ def simulate_race(cfg, ticks, entries):
     equity_curve = []
     peak = cfg.bankroll
     max_dd = 0.0
-    stopped_out = False
-    stop_tick = None
-    take_profits = 0
     by_tick = {}
     for tick_idx, symbol, stake in entries:
         if not isinstance(tick_idx, int) or not 0 <= tick_idx < len(ticks):
@@ -195,7 +181,7 @@ def simulate_race(cfg, ticks, entries):
         for symbol, price in prices.items():
             if not math.isfinite(price) or price <= 0:
                 raise ValueError(f"tick {i} price for {symbol!r} must be > 0")
-        if not stopped_out:
+        if True:
             for symbol, stake in by_tick.get(i, []):
                 if symbol not in prices:
                     raise ValueError(f"tick {i} has no price for {symbol!r}")
@@ -218,44 +204,10 @@ def simulate_race(cfg, ticks, entries):
                 trades.append({"tick": i, "symbol": symbol, "side": "buy",
                                "stake": round(stake, 2), "fee": round(fee, 4),
                                "price": prices[symbol]})
-        if not stopped_out:
-            # Profit target, checked at the tick boundary like the
-            # stop: close a position whose unrealised profit reached
-            # +profit_target_pct of its stake (fill may overshoot).
-            for symbol, pos in list(positions.items()):
-                if symbol in prices and take_profit_due(
-                        pos.entry_price, prices[symbol],
-                        cfg.profit_target_pct):
-                    proceeds = pos.units * prices[symbol]
-                    fee = proceeds * cfg.fee_rate
-                    cash += proceeds - fee
-                    fees += fee
-                    take_profits += 1
-                    trades.append({"tick": i, "symbol": symbol,
-                                   "side": "take_profit",
-                                   "proceeds": round(proceeds, 2),
-                                   "fee": round(fee, 4),
-                                   "price": prices[symbol]})
-                    del positions[symbol]
         eq = equity(prices)
         peak = max(peak, eq)
         dd = (peak - eq) / peak if peak > 0 else 0.0
         max_dd = max(max_dd, dd)
-        if not stopped_out and positions and dd >= cfg.drawdown_stop_pct:
-            # Stop evaluated only here, at the tick boundary: the exit
-            # price is this tick's price however far past the stop it is.
-            for symbol, pos in list(positions.items()):
-                proceeds = pos.units * prices[symbol]
-                fee = proceeds * cfg.fee_rate
-                cash += proceeds - fee
-                fees += fee
-                trades.append({"tick": i, "symbol": symbol, "side": "stop_exit",
-                               "proceeds": round(proceeds, 2),
-                               "fee": round(fee, 4), "price": prices[symbol]})
-            positions.clear()
-            stopped_out = True
-            stop_tick = i
-            eq = cash
         equity_curve.append(round(eq, 2))
 
     returns = []
@@ -269,9 +221,6 @@ def simulate_race(cfg, ticks, entries):
         total_return_pct=round((final / cfg.bankroll - 1.0) * 100.0, 4),
         mppm=mppm(returns, gamma=cfg.gamma),
         fees_paid=round(fees, 2),
-        stopped_out=stopped_out,
-        stop_tick=stop_tick,
-        take_profits=take_profits,
         max_drawdown_pct=round(max_dd * 100.0, 4),
         equity_curve=equity_curve,
         trades=trades,

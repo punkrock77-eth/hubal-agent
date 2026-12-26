@@ -75,10 +75,11 @@ docs/ARCHITECTURE.md):
   else REDUCE. News/rumour alone never flags contrarian.
 - **BLACKOUT** (-2h..+0.5h, high impact): SKIP, size 0. Prices gap
   and spreads lie in that window.
-- **FACT** (+0.5h..4h): in-line print (|z| ≤ 0.5) is neutral —
-  REDUCE only (`FACT_IN_LINE_NO_FADE`), never faded against the
-  crowd;
-  surprise against the crowd SKIPs during price discovery; surprise
+- **FACT** (+0.5h..4h): in-line print (|z| ≤ 0.5) into a crowded
+  market is sell-the-fact territory — a contrarian candidate
+  against the crowd (`SELL_THE_FACT`) only with cross-confirmation,
+  otherwise REDUCE; surprise against the crowd SKIPs during price
+  discovery; surprise
   with the crowd is FOLLOW_SMALL, never chase; a missing actual
   SKIPs rather than trading blind.
 - **POST_FACT** (4h..24h): same classification, shifts decay with an

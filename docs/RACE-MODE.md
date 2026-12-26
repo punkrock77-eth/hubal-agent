@@ -7,7 +7,7 @@ lessons the hard way:
 
 | Race | Result | Lesson |
 |---|---|---|
-| Tidewater (crypto) | flat $99,208, -0.79%, MPPM -2.958, 885/899 | drawdown stop only checked per 15-min tick; exit overshot the stop |
+| Tidewater (crypto) | flat $99,208, -0.79%, MPPM -2.958, 885/899 | the race venue's stop only checked per 15-min tick; exit overshot it |
 | Harborlight (stocks) | ~$100,076, +0.076%, MPPM positive, outside paid top 25 at last check; official result pending | quiet book, still outside paid top 25 |
 
 ## Rules modelled
@@ -16,30 +16,24 @@ lessons the hard way:
   contract that is ~0.11 probability points of edge needed just for
   the entry fee; `race_stake` refuses stakes whose edge does not
   clear it.
-- **Stops checked only at tick boundaries** (15 minutes). A breach
-  inside a tick does nothing; the exit fills at the next tick price,
-  however far past the stop that is. Size for the overshoot, not for
-  the stop level.
+- **Tick-boundary pricing** (15 minutes). Intra-tick moves are
+  invisible to the simulator; positions are marked at tick prices.
 - **Scoring is MPPM, gamma=10** (Manipulation-Proof Performance
   Measure, Goetzmann et al.), paid places only when MPPM > 0. With
   gamma=10 variance is punished so hard that a flat book scores 0 and
   most active books score negative. Both real races are consistent
   with that; neither proves an edge.
-- **Drawdown stop -10% from peak** by default (`drawdown_stop_pct`,
-  user-set 26 Dec 2026, reset from -5% the same day; same default as
-  pipeline/backtests), checked only at tick boundaries, so exits can
-  overshoot it.
-- **Profit target +5% per trade** by default (`profit_target_pct`,
-  user-set 26 Dec 2026): a position whose unrealised profit reaches
-  +5% of its stake at a tick boundary is closed there (exit fee
-  charged, fill may overshoot).
+- **No drawdown stop, no profit target** (user-set 26 Dec 2026,
+  reverting the same-day -10% stop / +5% target): positions ride
+  to the last tick, winners are never capped, and max drawdown is
+  reported observed only. Risk: a bad regime bleeds untruncated.
 - **Aggressive profile is the default** (user-set 26 Dec 2026):
   half-Kelly, 3% of bankroll per position, 15% total exposure
   (`RaceConfig`). Moderate (2%/10%) and conservative (quarter-Kelly
   1%/5%) remain via `RaceConfig.from_profile`. Honest risk: MPPM
-  gamma=10 punishes this variance hard, one tick can gap through
-  the stop, and the aggressive backtest run hit the drawdown stop
-  on Polymarket (-10.65%) where moderate lost -1.37%.
+  gamma=10 punishes this variance hard, and with no stop the
+  aggressive Polymarket backtest reached -13.45% observed max
+  drawdown before recovering to -2.22%, where moderate lost -1.37%.
 
 ## Correlation guard (scan/paper)
 

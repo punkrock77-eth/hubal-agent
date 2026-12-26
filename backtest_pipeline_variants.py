@@ -119,14 +119,14 @@ VARIANTS = tuple(VARIANT_CONFIG)
 
 
 AGENT_BANKROLL = 10_000.0
-from agent.parameters import DRAWDOWN_STOP_PCT  # -10% from peak (user-set)
 
 
 def run_agent_variant(rows, variant):
     """Agent-decision mode: stake comes from the pipeline itself
     (model probability -> half-Kelly on half-shrunk edge -> per-market
     cap -> size multipliers), bankroll compounds trade by trade in
-    close order, drawdown stop halts new entries. Fundamental/news
+    close order, no drawdown stop and no profit target (user-set
+    26 Dec 2026; max drawdown reported observed). Fundamental/news
     modifiers are absent historically (no timestamp join), so their
     multiplier is 1.0 here and that limit is stated, not filled in.
     Costs identical to flat mode: slippage +0.005, fee 1% of stake.
@@ -139,10 +139,6 @@ def run_agent_variant(rows, variant):
         trades = wins = skips = halted = 0
         codes = {}
         for r in sorted(rows, key=lambda x: x["close"]):
-            if peak > 0 and (peak - equity) / peak >= DRAWDOWN_STOP_PCT:
-                halted += 1
-                codes["DRAWDOWN_STOP"] = codes.get("DRAWDOWN_STOP", 0) + 1
-                continue
             if skip_extreme:
                 crowd = crowding_signal(r["entry_yes"],
                                         r.get("chg24") or 0.0)
@@ -287,7 +283,8 @@ def write_markdown(results, totals):
     lines += ["", "## Agent-decision mode (primary)", "",
               "Bankroll $10,000 paper, compounding, stake from the",
               "pipeline itself (half-Kelly on half-shrunk edge, caps,",
-              "size multipliers), drawdown stop at -10% from peak (user-set).",
+              "size multipliers), no drawdown stop and no profit target",
+              "(user-set 26 Dec 2026; maxDD observed only).",
               "Fundamental/news modifiers absent historically (no",
               "timestamp join), multiplier 1.0, stated not invented.",
               "Flat $10 above is reference only.", "",
@@ -305,7 +302,7 @@ def write_markdown(results, totals):
         "",
         "Reading honestly: the old 3pp gate made 3 trades from 1,034",
         "markets. Loosening without the thin-edge floor buys deep",
-        "longshots (win ~11%, worst period at the -10% drawdown stop).",
+        "longshots (win ~11%, worst period -10.2% under the old stop).",
         "The shipped 1pp gate + 0.15 floor trades tens of times with",
         "controlled drawdown and near-breakeven aggregate after costs;",
         "that is an activity/risk trade-off for forward-testing, not",
