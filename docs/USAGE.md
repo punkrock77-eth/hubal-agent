@@ -149,8 +149,10 @@ that already bind.
 - **Backtests**: flat $10 calibration reports and non-flat
   agent-stake reports, kept separate in the README; both
   negative-to-breakeven after costs so far. No slop.
-- **MCP server** (`mcp_server.py`): read-only scan/paper tools for
-  MCP clients; deliberately no auto-trade tool.
+- **MCP server** (`mcp_server.py`): read-only tools for MCP clients
+  (`hubal_scan`, `hubal_paper_scan`, `hubal_backtest`, `hubal_modes`);
+  deliberately no auto-trade/order tool. Install + client JSON config:
+  [../INSTALL.md](../INSTALL.md#mcp-server-optional).
 - **Safety gates**: default OFF auto-trade, typed confirmation,
   dry-run first, stake/exposure/daily caps, kill switch, order log,
   host-allowlisted HTTPS data feeds, zero dependencies, no

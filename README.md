@@ -60,6 +60,10 @@ python3 -m unittest discover -s tests -v         # 132 tests
 
 Optional install as a CLI: `pip install .` then `hubal-agent --live`.
 
+Verification record (fresh-clone install, agentic-wallet dry-run,
+security audit, MCP check — 26 Dec 2026, commit `55053d1`):
+[docs/VERIFICATION.md](docs/VERIFICATION.md).
+
 Demo (real recorded output from 24 Dec 2026, before the 26 Dec parameter changes; sample data): [docs/demo-transcript.txt](docs/demo-transcript.txt)
 (asciinema cast: [docs/demo.cast](docs/demo.cast), video: [docs/demo.mp4](docs/demo.mp4)).
 
@@ -508,7 +512,7 @@ mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  130 unittests (strategy, modes, security gates, MCP,
+tests/                  132 unittests (strategy, modes, security gates, MCP,
                         basket-cap sizing, race mode, correlation guard,
                         fundamentals + contrarian scenarios)
 SECURITY.md             security model in full

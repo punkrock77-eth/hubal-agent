@@ -61,3 +61,10 @@ and sends nothing. It refuses to run unless **all** of these hold:
 Found a security issue? Open a GitHub issue without exploit details
 against live venues, or contact the maintainer via the repo profile.
 Never post credentials, private keys, or live order payloads.
+
+## Verification record
+
+Fresh-clone install, agentic-wallet dry-run connect (no order sent,
+no funds moved), the 26 Dec 2026 security audit (132/132 tests), and
+the MCP server check are recorded in
+[docs/VERIFICATION.md](docs/VERIFICATION.md).

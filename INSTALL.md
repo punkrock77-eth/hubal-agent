@@ -335,18 +335,49 @@ Found a security issue? See [SECURITY.md](SECURITY.md).
 ## MCP server (optional)
 
 `mcp_server.py` exposes read-only scan/paper tools to MCP clients
-(Claude Desktop, Cursor). There is deliberately no auto-trade tool.
-Test it by hand:
+(Claude Desktop, Cursor, any stdio MCP client). Standard library
+only, no listener socket, no keys. There is deliberately **no
+auto-trade/order tool**: an MCP client cannot place orders through
+this server. The exact tools are:
+
+| Tool | What it does |
+|---|---|
+| `hubal_scan` | Scan sample (`live=false`) or live public Polymarket+Kalshi markets; signals only, no orders |
+| `hubal_paper_scan` | Same scan, decisions recorded to the local paper ledger |
+| `hubal_backtest` | Sample backtest per venue on labelled synthetic data |
+| `hubal_modes` | Explain scan / paper / auto-trade modes and safety gates |
+
+Test it by hand from the repo root:
 
 ```bash
 printf '%s\n' \
-  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"manual-test","version":"0"}}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
   | python3 mcp_server.py
 ```
 
-Then point your client at the absolute path of `mcp_server.py` with
-command `python3` (Windows: `py`).
+Expected: an `initialize` result naming server `hubal-agent`, then a
+`tools/list` result with exactly the four tools above.
+
+Client config example (Claude Desktop `claude_desktop_config.json`,
+Cursor `mcp.json`, or any client using the same `mcpServers` shape).
+Replace the path with the absolute path of your clone; on Windows use
+command `py` and a Windows path:
+
+```json
+{
+  "mcpServers": {
+    "hubal-agent": {
+      "command": "python3",
+      "args": ["/absolute/path/to/hubal-agent/mcp_server.py"]
+    }
+  }
+}
+```
+
+Restart the client after editing its config, then ask it to list the
+hubal-agent tools. No environment variables or API keys are needed.
 
 ## Troubleshooting
 
