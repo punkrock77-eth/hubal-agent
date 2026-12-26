@@ -280,6 +280,9 @@ Four-platform three-run backtest over the longest cached range per
 platform (Polymarket 2023-2026, Kalshi 2021-2026, Opinion 2025-2026,
 predict.fun 2026), one compounding bankroll per platform:
 [BACKTEST-4PLATFORM.md](BACKTEST-4PLATFORM.md).
+Plain-language evaluation of all 26 Dec 2026 backtests —
+what held, what failed, what was never tested, edge not
+proven: [docs/EVALUATION-2026-12-26.md](docs/EVALUATION-2026-12-26.md).
 
 ## Fundamental modifier + contrarian layer (26 Dec 2026)
 
