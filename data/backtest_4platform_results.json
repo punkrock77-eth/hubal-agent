@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T01:30:03.292369+00:00",
+  "generated": "2026-12-26T01:38:22.041251+00:00",
   "bankroll": 10000.0,
   "drawdown_stop_pct": null,
   "profit_target_pct": null,
@@ -270,10 +270,10 @@
       "runs": {
         "run1_aggressive": {
           "no_dd_no_tp": {
-            "equity_end": 9751.42,
-            "return_pct": -2.486,
-            "pnl": -248.58,
-            "max_drawdown_pct": 3.619,
+            "equity_end": 9706.41,
+            "return_pct": -2.936,
+            "pnl": -293.59,
+            "max_drawdown_pct": 4.064,
             "trades": 9,
             "wins": 2,
             "win_rate": 0.2222,
@@ -288,11 +288,11 @@
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                55
+                54
               ],
               [
                 "VENUE_HAIRCUT",
-                37
+                43
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -305,10 +305,10 @@
             ]
           },
           "prev_dd10_tp_bound": {
-            "equity_end": 9547.63,
-            "return_pct": -4.524,
-            "pnl": -452.37,
-            "max_drawdown_pct": 4.56,
+            "equity_end": 9503.54,
+            "return_pct": -4.965,
+            "pnl": -496.46,
+            "max_drawdown_pct": 5.0,
             "trades": 9,
             "wins": 2,
             "win_rate": 0.2222,
@@ -323,11 +323,11 @@
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                55
+                54
               ],
               [
                 "VENUE_HAIRCUT",
-                37
+                43
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -342,10 +342,10 @@
         },
         "run2_moderate": {
           "no_dd_no_tp": {
-            "equity_end": 9834.21,
-            "return_pct": -1.658,
-            "pnl": -165.79,
-            "max_drawdown_pct": 2.423,
+            "equity_end": 9803.98,
+            "return_pct": -1.96,
+            "pnl": -196.02,
+            "max_drawdown_pct": 2.722,
             "trades": 9,
             "wins": 2,
             "win_rate": 0.2222,
@@ -360,11 +360,11 @@
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                55
+                54
               ],
               [
                 "VENUE_HAIRCUT",
-                37
+                43
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -377,10 +377,10 @@
             ]
           },
           "prev_dd10_tp_bound": {
-            "equity_end": 9696.43,
-            "return_pct": -3.036,
-            "pnl": -303.57,
-            "max_drawdown_pct": 3.06,
+            "equity_end": 9666.63,
+            "return_pct": -3.334,
+            "pnl": -333.37,
+            "max_drawdown_pct": 3.358,
             "trades": 9,
             "wins": 2,
             "win_rate": 0.2222,
@@ -395,11 +395,11 @@
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                55
+                54
               ],
               [
                 "VENUE_HAIRCUT",
-                37
+                43
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -414,10 +414,10 @@
         },
         "run3_conservative": {
           "no_dd_no_tp": {
-            "equity_end": 9917.08,
-            "return_pct": -0.829,
-            "pnl": -82.92,
-            "max_drawdown_pct": 1.216,
+            "equity_end": 9901.83,
+            "return_pct": -0.982,
+            "pnl": -98.17,
+            "max_drawdown_pct": 1.368,
             "trades": 9,
             "wins": 2,
             "win_rate": 0.2222,
@@ -432,11 +432,11 @@
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                55
+                54
               ],
               [
                 "VENUE_HAIRCUT",
-                37
+                43
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -449,10 +449,10 @@
             ]
           },
           "prev_dd10_tp_bound": {
-            "equity_end": 9847.23,
-            "return_pct": -1.528,
-            "pnl": -152.77,
-            "max_drawdown_pct": 1.54,
+            "equity_end": 9832.13,
+            "return_pct": -1.679,
+            "pnl": -167.87,
+            "max_drawdown_pct": 1.691,
             "trades": 9,
             "wins": 2,
             "win_rate": 0.2222,
@@ -467,11 +467,11 @@
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                55
+                54
               ],
               [
                 "VENUE_HAIRCUT",
-                37
+                43
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -495,29 +495,29 @@
       "runs": {
         "run1_aggressive": {
           "no_dd_no_tp": {
-            "equity_end": 9777.88,
-            "return_pct": -2.221,
-            "pnl": -222.12,
-            "max_drawdown_pct": 13.449,
-            "trades": 39,
-            "wins": 7,
-            "win_rate": 0.1795,
-            "skips": 351,
+            "equity_end": 9230.61,
+            "return_pct": -7.694,
+            "pnl": -769.39,
+            "max_drawdown_pct": 8.823,
+            "trades": 23,
+            "wins": 3,
+            "win_rate": 0.1304,
+            "skips": 367,
             "halted_by_drawdown_stop": 0,
             "tp_capped_trades": 0,
-            "flat10_pnl_reference": -46.09,
+            "flat10_pnl_reference": -114.3,
             "top_skip_reasons": [
               [
                 "SKIP",
-                351
+                367
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                169
+                189
               ],
               [
                 "VENUE_HAIRCUT",
-                111
+                176
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -525,71 +525,71 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                78
+                74
               ]
             ]
           },
           "prev_dd10_tp_bound": {
-            "equity_end": 8934.84,
-            "return_pct": -10.652,
-            "pnl": -1065.16,
-            "max_drawdown_pct": 10.652,
-            "trades": 14,
-            "wins": 0,
-            "win_rate": 0.0,
-            "skips": 124,
-            "halted_by_drawdown_stop": 252,
-            "tp_capped_trades": 0,
-            "flat10_pnl_reference": -141.4,
+            "equity_end": 8955.47,
+            "return_pct": -10.445,
+            "pnl": -1044.53,
+            "max_drawdown_pct": 10.445,
+            "trades": 17,
+            "wins": 1,
+            "win_rate": 0.0588,
+            "skips": 249,
+            "halted_by_drawdown_stop": 124,
+            "tp_capped_trades": 1,
+            "flat10_pnl_reference": -125.19,
             "top_skip_reasons": [
               [
-                "DRAWDOWN_STOP",
-                252
-              ],
-              [
                 "SKIP",
-                124
+                249
               ],
               [
                 "VENUE_HAIRCUT",
-                67
+                156
+              ],
+              [
+                "DRAWDOWN_STOP",
+                124
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
-                60
+                95
               ],
               [
-                "THIN_EDGE_LONGSHOT",
-                40
+                "EDGE_BELOW_THRESHOLD",
+                91
               ]
             ]
           }
         },
         "run2_moderate": {
           "no_dd_no_tp": {
-            "equity_end": 9863.51,
-            "return_pct": -1.365,
-            "pnl": -136.49,
-            "max_drawdown_pct": 9.167,
-            "trades": 39,
-            "wins": 7,
-            "win_rate": 0.1795,
-            "skips": 351,
+            "equity_end": 9482.55,
+            "return_pct": -5.175,
+            "pnl": -517.45,
+            "max_drawdown_pct": 5.951,
+            "trades": 23,
+            "wins": 3,
+            "win_rate": 0.1304,
+            "skips": 367,
             "halted_by_drawdown_stop": 0,
             "tp_capped_trades": 0,
-            "flat10_pnl_reference": -46.09,
+            "flat10_pnl_reference": -114.3,
             "top_skip_reasons": [
               [
                 "SKIP",
-                351
+                367
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                169
+                189
               ],
               [
                 "VENUE_HAIRCUT",
-                111
+                176
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -597,71 +597,71 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                78
+                74
               ]
             ]
           },
           "prev_dd10_tp_bound": {
-            "equity_end": 8961.07,
-            "return_pct": -10.389,
-            "pnl": -1038.93,
-            "max_drawdown_pct": 10.389,
-            "trades": 22,
-            "wins": 1,
-            "win_rate": 0.0455,
-            "skips": 206,
-            "halted_by_drawdown_stop": 162,
-            "tp_capped_trades": 1,
-            "flat10_pnl_reference": -175.69,
+            "equity_end": 9133.67,
+            "return_pct": -8.663,
+            "pnl": -866.33,
+            "max_drawdown_pct": 8.681,
+            "trades": 23,
+            "wins": 3,
+            "win_rate": 0.1304,
+            "skips": 367,
+            "halted_by_drawdown_stop": 0,
+            "tp_capped_trades": 3,
+            "flat10_pnl_reference": -114.3,
             "top_skip_reasons": [
               [
                 "SKIP",
-                206
-              ],
-              [
-                "DRAWDOWN_STOP",
-                162
-              ],
-              [
-                "RELATIVE_SPREAD_TOO_WIDE",
-                90
-              ],
-              [
-                "VENUE_HAIRCUT",
-                85
+                367
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                60
+                189
+              ],
+              [
+                "VENUE_HAIRCUT",
+                176
+              ],
+              [
+                "RELATIVE_SPREAD_TOO_WIDE",
+                104
+              ],
+              [
+                "THIN_EDGE_LONGSHOT",
+                74
               ]
             ]
           }
         },
         "run3_conservative": {
           "no_dd_no_tp": {
-            "equity_end": 9937.74,
-            "return_pct": -0.623,
-            "pnl": -62.26,
-            "max_drawdown_pct": 4.687,
-            "trades": 39,
-            "wins": 7,
-            "win_rate": 0.1795,
-            "skips": 351,
+            "equity_end": 9739.0,
+            "return_pct": -2.61,
+            "pnl": -261.0,
+            "max_drawdown_pct": 3.011,
+            "trades": 23,
+            "wins": 3,
+            "win_rate": 0.1304,
+            "skips": 367,
             "halted_by_drawdown_stop": 0,
             "tp_capped_trades": 0,
-            "flat10_pnl_reference": -46.09,
+            "flat10_pnl_reference": -114.3,
             "top_skip_reasons": [
               [
                 "SKIP",
-                351
+                367
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                169
+                189
               ],
               [
                 "VENUE_HAIRCUT",
-                111
+                176
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -669,34 +669,34 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                78
+                74
               ]
             ]
           },
           "prev_dd10_tp_bound": {
-            "equity_end": 9199.09,
-            "return_pct": -8.009,
-            "pnl": -800.91,
-            "max_drawdown_pct": 8.009,
-            "trades": 39,
-            "wins": 7,
-            "win_rate": 0.1795,
-            "skips": 351,
+            "equity_end": 9557.5,
+            "return_pct": -4.425,
+            "pnl": -442.5,
+            "max_drawdown_pct": 4.434,
+            "trades": 23,
+            "wins": 3,
+            "win_rate": 0.1304,
+            "skips": 367,
             "halted_by_drawdown_stop": 0,
-            "tp_capped_trades": 7,
-            "flat10_pnl_reference": -46.09,
+            "tp_capped_trades": 3,
+            "flat10_pnl_reference": -114.3,
             "top_skip_reasons": [
               [
                 "SKIP",
-                351
+                367
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                169
+                189
               ],
               [
                 "VENUE_HAIRCUT",
-                111
+                176
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -704,7 +704,7 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                78
+                74
               ]
             ]
           }
@@ -720,29 +720,29 @@
       "runs": {
         "run1_aggressive": {
           "no_dd_no_tp": {
-            "equity_end": 10037.68,
-            "return_pct": 0.377,
-            "pnl": 37.68,
-            "max_drawdown_pct": 4.676,
-            "trades": 22,
-            "wins": 18,
-            "win_rate": 0.8182,
-            "skips": 218,
+            "equity_end": 10574.96,
+            "return_pct": 5.75,
+            "pnl": 574.96,
+            "max_drawdown_pct": 0.757,
+            "trades": 15,
+            "wins": 13,
+            "win_rate": 0.8667,
+            "skips": 225,
             "halted_by_drawdown_stop": 0,
             "tp_capped_trades": 0,
-            "flat10_pnl_reference": 3.97,
+            "flat10_pnl_reference": 61.32,
             "top_skip_reasons": [
               [
                 "SKIP",
-                218
+                225
               ],
               [
                 "VENUE_HAIRCUT",
-                169
+                153
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                119
+                93
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -750,34 +750,34 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                16
+                49
               ]
             ]
           },
           "prev_dd10_tp_bound": {
-            "equity_end": 9599.95,
-            "return_pct": -4.001,
-            "pnl": -400.05,
-            "max_drawdown_pct": 4.971,
-            "trades": 22,
-            "wins": 18,
-            "win_rate": 0.8182,
-            "skips": 218,
+            "equity_end": 10000.69,
+            "return_pct": 0.007,
+            "pnl": 0.69,
+            "max_drawdown_pct": 0.918,
+            "trades": 15,
+            "wins": 13,
+            "win_rate": 0.8667,
+            "skips": 225,
             "halted_by_drawdown_stop": 0,
-            "tp_capped_trades": 15,
-            "flat10_pnl_reference": 3.97,
+            "tp_capped_trades": 11,
+            "flat10_pnl_reference": 61.32,
             "top_skip_reasons": [
               [
                 "SKIP",
-                218
+                225
               ],
               [
                 "VENUE_HAIRCUT",
-                169
+                153
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                119
+                93
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -785,36 +785,36 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                16
+                49
               ]
             ]
           }
         },
         "run2_moderate": {
           "no_dd_no_tp": {
-            "equity_end": 10026.95,
-            "return_pct": 0.27,
-            "pnl": 26.95,
-            "max_drawdown_pct": 3.129,
-            "trades": 22,
-            "wins": 18,
-            "win_rate": 0.8182,
-            "skips": 218,
+            "equity_end": 10381.13,
+            "return_pct": 3.811,
+            "pnl": 381.13,
+            "max_drawdown_pct": 0.505,
+            "trades": 15,
+            "wins": 13,
+            "win_rate": 0.8667,
+            "skips": 225,
             "halted_by_drawdown_stop": 0,
             "tp_capped_trades": 0,
-            "flat10_pnl_reference": 3.97,
+            "flat10_pnl_reference": 61.32,
             "top_skip_reasons": [
               [
                 "SKIP",
-                218
+                225
               ],
               [
                 "VENUE_HAIRCUT",
-                169
+                153
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                119
+                93
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -822,34 +822,34 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                16
+                49
               ]
             ]
           },
           "prev_dd10_tp_bound": {
-            "equity_end": 9732.88,
-            "return_pct": -2.671,
-            "pnl": -267.12,
-            "max_drawdown_pct": 3.329,
-            "trades": 22,
-            "wins": 18,
-            "win_rate": 0.8182,
-            "skips": 218,
+            "equity_end": 10000.6,
+            "return_pct": 0.006,
+            "pnl": 0.6,
+            "max_drawdown_pct": 0.612,
+            "trades": 15,
+            "wins": 13,
+            "win_rate": 0.8667,
+            "skips": 225,
             "halted_by_drawdown_stop": 0,
-            "tp_capped_trades": 15,
-            "flat10_pnl_reference": 3.97,
+            "tp_capped_trades": 11,
+            "flat10_pnl_reference": 61.32,
             "top_skip_reasons": [
               [
                 "SKIP",
-                218
+                225
               ],
               [
                 "VENUE_HAIRCUT",
-                169
+                153
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                119
+                93
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -857,36 +857,36 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                16
+                49
               ]
             ]
           }
         },
         "run3_conservative": {
           "no_dd_no_tp": {
-            "equity_end": 10001.36,
-            "return_pct": 0.014,
-            "pnl": 1.36,
-            "max_drawdown_pct": 1.121,
-            "trades": 22,
-            "wins": 18,
-            "win_rate": 0.8182,
-            "skips": 218,
+            "equity_end": 10151.84,
+            "return_pct": 1.518,
+            "pnl": 151.84,
+            "max_drawdown_pct": 0.253,
+            "trades": 15,
+            "wins": 13,
+            "win_rate": 0.8667,
+            "skips": 225,
             "halted_by_drawdown_stop": 0,
             "tp_capped_trades": 0,
-            "flat10_pnl_reference": 3.97,
+            "flat10_pnl_reference": 61.32,
             "top_skip_reasons": [
               [
                 "SKIP",
-                218
+                225
               ],
               [
                 "VENUE_HAIRCUT",
-                169
+                153
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                119
+                93
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -894,34 +894,34 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                16
+                49
               ]
             ]
           },
           "prev_dd10_tp_bound": {
-            "equity_end": 9888.83,
-            "return_pct": -1.112,
-            "pnl": -111.17,
-            "max_drawdown_pct": 1.217,
-            "trades": 22,
-            "wins": 18,
-            "win_rate": 0.8182,
-            "skips": 218,
+            "equity_end": 9976.71,
+            "return_pct": -0.233,
+            "pnl": -23.29,
+            "max_drawdown_pct": 0.399,
+            "trades": 15,
+            "wins": 13,
+            "win_rate": 0.8667,
+            "skips": 225,
             "halted_by_drawdown_stop": 0,
-            "tp_capped_trades": 15,
-            "flat10_pnl_reference": 3.97,
+            "tp_capped_trades": 11,
+            "flat10_pnl_reference": 61.32,
             "top_skip_reasons": [
               [
                 "SKIP",
-                218
+                225
               ],
               [
                 "VENUE_HAIRCUT",
-                169
+                153
               ],
               [
                 "EDGE_BELOW_THRESHOLD",
-                119
+                93
               ],
               [
                 "RELATIVE_SPREAD_TOO_WIDE",
@@ -929,7 +929,7 @@
               ],
               [
                 "THIN_EDGE_LONGSHOT",
-                16
+                49
               ]
             ]
           }

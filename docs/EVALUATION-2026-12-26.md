@@ -129,3 +129,18 @@ realised 95.51% vs 94.78% (+0.72 pp, -$6.30); Opinion n=4 realised
 Polymarket favourites overpriced in that sample, the rest within
 noise, edge not proven. Venue haircuts were measured in the 79-97%
 band and are unchanged.
+
+## Full rerun with 88-98% pipeline haircuts (26 Dec 2026)
+
+Haircuts recalibrated in the 88-98% band, same shrink rules:
+Polymarket -0.7pp (pooled gap -1.31pp, n=176, sign flip), Kalshi 0
+(+0.19pp, n=122), Opinion +0.5pp cap (+2.32pp, n=43), predict.fun
++0.9pp (+2.69pp, n=163, correlated). Flat $10 report is the band
+table above. Non-flat agent-stake rerun, 3 runs x 4 platforms,
+$10,000 compounding (`BACKTEST-4PLATFORM.md`): Polymarket 23 trades
+win 13.0%, aggressive -7.694% / moderate -5.175% / conservative
+-2.610%; Kalshi 0 trades; Opinion 9 trades win 22.2%, -2.936% /
+-1.960% / -0.982%; predict.fun 15 trades win 86.7%, +5.750% /
++3.811% / +1.518%. The predict.fun gain is in-sample (haircut
+measured on the rows it traded, correlated submarkets) and
+Polymarket got worse, not better. Edge still not proven.

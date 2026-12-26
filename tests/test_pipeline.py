@@ -10,8 +10,8 @@ from agent.strategy import decide, estimate_fair
 
 class TestVenueHaircut(unittest.TestCase):
     def test_haircut_only_inside_measured_band(self):
-        self.assertEqual(venue_haircut("polymarket", 0.90), -0.015)
-        self.assertEqual(venue_haircut("polymarket", 0.10), 0.015)
+        self.assertEqual(venue_haircut("polymarket", 0.90), -0.007)
+        self.assertEqual(venue_haircut("polymarket", 0.10), 0.007)
         self.assertEqual(venue_haircut("polymarket", 0.60), 0.0)
         self.assertEqual(venue_haircut("polymarket", 0.99), 0.0)
         self.assertEqual(venue_haircut("kalshi", 0.90), 0.0)

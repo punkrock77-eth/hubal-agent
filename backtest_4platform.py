@@ -167,7 +167,8 @@ def main():
         "",
         "Longest real range per platform, rows deduped by market id,",
         "one $10,000 paper bankroll compounding across the full range,",
-        "aggressive profile default, buy-the-rumour/sell-the-fact "
+        "aggressive profile default, 88-98% band haircuts, "
+        "buy-the-rumour/sell-the-fact "
         "logic, NO drawdown stop and NO profit target (user-set "
         "26 Dec 2026). Entry close-24h, slippage",
         "+0.005, fee 1%. Stake is the agent's own pipeline decision,",

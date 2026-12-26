@@ -228,10 +228,11 @@ All earliest-history gaps sit within statistical noise (|z| < 1).
 | Opinion Labs | 17 | **100.00%** | 85.14% | +14.86 pp | +1.72 | +$27.35 on $170 |
 | predict.fun | 187 | **96.79%** | 93.95% | +2.84 pp | +1.63 | +$27.91 on $1,870 |
 
-Venue haircuts in `agent/parameters.py` were measured in the old
-79-97% band and are not changed by this display-band move;
-recalibrating them needs its own evidence. That is the honest state:
-calibration verified, edge not proven.
+Venue haircuts in `agent/parameters.py` were recalibrated in the
+88-98% band on 26 Dec 2026 with the same shrink rules (Polymarket
+-0.7pp, Kalshi 0, Opinion +0.5pp cap, predict.fun +0.9pp) and the
+full backtest was rerun; see Report 2 below. That is the honest
+state: calibration verified, edge not proven.
 
 ## Two real-data reports, kept separate
 
@@ -272,21 +273,25 @@ no historical timestamp join exists in the caches.
 
 | Platform (range) | Run | Trades | Win rate | Return | PnL | MaxDD observed |
 |---|---|---:|---:|---:|---:|---:|
-| Polymarket (2023-01-04..2026-12-09) | aggressive | 39 | 17.9% | -2.221% | -$222.12 | 13.45% |
-| Polymarket | moderate | 39 | 17.9% | -1.365% | -$136.49 | 9.17% |
-| Polymarket | conservative | 39 | 17.9% | -0.623% | -$62.26 | 4.69% |
-| Kalshi (2021-08-07..2026-11-02) | all three | 0 | — | 0.000% | $0.00 | 0.00% |
-| Opinion Labs (2025-10-31..2026-12-31) | aggressive | 9 | 22.2% | -2.486% | -$248.58 | 3.62% |
-| Opinion Labs | moderate | 9 | 22.2% | -1.658% | -$165.79 | 2.42% |
-| Opinion Labs | conservative | 9 | 22.2% | -0.829% | -$82.92 | 1.22% |
-| predict.fun (2026-01-01..2026-12-20) | aggressive | 22 | 81.8% | +0.377% | +$37.68 | 4.68% |
-| predict.fun | moderate | 22 | 81.8% | +0.270% | +$26.95 | 3.13% |
-| predict.fun | conservative | 22 | 81.8% | +0.014% | +$1.36 | 1.12% |
+| Polymarket (2023-01-04..2026-12-09) | aggressive | 23 | 13.0% | -7.694% | $-769.39 | 8.82% |
+| Polymarket | moderate | 23 | 13.0% | -5.175% | $-517.45 | 5.95% |
+| Polymarket | conservative | 23 | 13.0% | -2.610% | $-261.00 | 3.01% |
+| Kalshi (2021-08-07..2026-11-02) | all three | 0 | — | +0.000% | $+0.00 | 0.00% |
+| Opinion Labs (2025-10-31..2026-12-31) | aggressive | 9 | 22.2% | -2.936% | $-293.59 | 4.06% |
+| Opinion Labs | moderate | 9 | 22.2% | -1.960% | $-196.02 | 2.72% |
+| Opinion Labs | conservative | 9 | 22.2% | -0.982% | $-98.17 | 1.37% |
+| predict.fun (2026-01-01..2026-12-20) | aggressive | 15 | 86.7% | +5.750% | $+574.96 | 0.76% |
+| predict.fun | moderate | 15 | 86.7% | +3.811% | $+381.13 | 0.51% |
+| predict.fun | conservative | 15 | 86.7% | +1.518% | $+151.84 | 0.25% |
 
-Reading both honestly: flat favourites were roughly breakeven to
-negative after costs except small/correlated samples, and the
-agent's own sizing lost on three of four platforms in every run.
-Edge not proven either way.
+Reading both honestly: flat 88-98% favourites lost on Polymarket
+and Kalshi in the 2026 sample and gained on predict.fun; the agent's
+own sizing (rerun 26 Dec 2026 with 88-98% haircuts) lost on
+Polymarket and Opinion, made nothing on Kalshi (0 trades), and
+gained on predict.fun in every run (+5.750% aggressive, 15 trades,
+win 86.7%). That predict.fun gain rests on correlated neg-risk
+submarkets and a haircut measured on the same rows it then traded:
+in-sample, not proof. Edge not proven either way.
 
 ## Paper race mode + correlation guard (25 Dec 2026)
 
@@ -306,8 +311,9 @@ logic. Moderate (cap 2%, total
 10%) and conservative (cap 1%, total 5%, quarter-Kelly) remain
 available via `RiskLimits.from_profile` / `RaceConfig.from_profile`.
 Honest risk: without a drawdown stop a bad regime bleeds
-untruncated — aggressive Polymarket reached -13.45% observed
-max drawdown before recovering to -2.22% (39 trades, win 17.9%)
+untruncated — aggressive Polymarket reached -8.82% observed
+max drawdown and finished -7.69% (23 trades, win 13.0%, rerun
+26 Dec 2026 with 88-98% haircuts)
 in the four-platform backtest, where moderate lost -1.37% and
 conservative -0.62%. The removed +5% profit target had made
 every platform worse as a settlement cap (binary winners pay

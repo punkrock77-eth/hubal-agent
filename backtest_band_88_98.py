@@ -115,9 +115,9 @@ def main():
         "shrinks to n=4, too small to read; predict.fun favourites were",
         "slightly cheap within noise on correlated neg-risk submarkets.",
         "Earliest-history gaps all sit within noise. Venue haircuts in",
-        "`agent/parameters.py` were measured in the 79-97% band and are",
-        "not changed by this display-band move; recalibrating them needs",
-        "its own evidence. Edge not proven.",
+        "`agent/parameters.py` were recalibrated in this 88-98% band on",
+        "26 Dec 2026 (same shrink rules) and the full backtest rerun.",
+        "Edge not proven.",
         "",
     ]
     open(os.path.join(HERE, "BACKTEST-BAND-88-98.md"), "w").write("\n".join(lines))

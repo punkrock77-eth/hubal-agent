@@ -6,28 +6,25 @@ parameter is either (a) measured in a backtest in this repo, (b) a
 hard risk cap chosen conservative and labelled as judgement, or
 (c) removed. docs/ARCHITECTURE.md carries the old-vs-new table.
 
-Calibration evidence (79-97% favourite band, gap = realised minus
-expected win rate; BACKTEST-2026.md, BACKTEST-REAL.md,
-BACKTEST-CONTRARIAN.md):
+Calibration evidence (88-98% favourite band, main band set
+26 Dec 2026; gap = realised minus expected win rate;
+BACKTEST-BAND-88-98.md, pooled across deduped cached rows):
 
-- Polymarket: 2026 gap -15.44pp (n=51, z=-3.67) but 2024 +7.16pp
-  (n=27), 2025 +7.75pp (n=15), earliest +2.71pp (n=37). Pooled
-  n-weighted gap -2.9pp with a sign flip across regimes: favourites
-  were overpriced in the latest sample, cheap before. Haircut is the
-  pooled gap shrunk by half for the sign flip, capped at 3pp: -1.5pp.
-- Kalshi: 2026 -0.23pp (n=111), earliest +1.03pp (n=73), and the gap
-  flipped sign between two samples a day apart. Pooled +0.3pp, inside
-  noise either way: haircut 0. A venue whose gap will not sit still
-  earns no adjustment.
-- Opinion Labs: 2026 +14.86pp on n=17 at 100% realised (small-sample
-  artefact), earliest +3.17pp (n=34). Pooled +7.1pp is not credible
-  at this n; haircut capped at +0.5pp until the sample grows.
-- predict.fun: +2.84pp (n=187, z=+1.63) but most band points are
+- Polymarket: pooled gap -1.31pp (n=176, z=-0.85) with a sign flip
+  across regimes: 2026 -11.05pp (n=55, z=-3.66), 2024 +4.31pp
+  (n=39), 2025 +3.06pp (n=42), earliest +2.02pp (n=40). Haircut is
+  the pooled gap shrunk by half for the sign flip: -0.65pp, rounded
+  -0.7pp. (Old 79-97% band: pooled -2.9pp, haircut -1.5pp.)
+- Kalshi: pooled +0.19pp (n=122), 2026 +0.72pp (n=89), earliest
+  -1.26pp (n=33), sign flip, inside noise either way: haircut 0.
+- Opinion Labs: pooled +2.32pp (n=43 deduped; 2026 band n=4 too
+  small to read). Not credible at this n; haircut capped +0.5pp.
+- predict.fun: +2.69pp (n=163, z=+1.65) but most band points are
   correlated No-side neg-risk submarkets, so effective n is far
-  smaller and z is optimistic. Haircut +1.0pp (about a third of the
+  smaller and z is optimistic. Haircut +0.9pp (about a third of the
   measured gap).
 
-Haircuts apply only inside the 79-97% band they were measured in,
+Haircuts apply only inside the 88-98% band they were measured in,
 to the favourite side. Outside the band there is no measurement, so
 there is no adjustment.
 """
@@ -49,27 +46,27 @@ LONGSHOT_SHRINK = 0.02
 SPREAD_SHRINK_CAP = 0.02
 
 # --- venue calibration haircuts (favourite side, band only) ---------
-BAND_LO, BAND_HI = 0.79, 0.97
+BAND_LO, BAND_HI = 0.88, 0.98
 VENUE_HAIRCUTS = {
-    "polymarket": -0.015,
+    "polymarket": -0.007,
     "kalshi": 0.0,
     "opinion": 0.005,
     "opinionlabs": 0.005,
-    "predict.fun": 0.010,
-    "predictfun": 0.010,
+    "predict.fun": 0.009,
+    "predictfun": 0.009,
 }
 # Source stats behind the haircuts, for audit and docs generation.
 VENUE_CALIBRATION = {
-    "polymarket": {"pooled_gap_pp": -2.9, "n": 130, "sign_flip": True,
-                   "latest_gap_pp": -15.44, "latest_n": 51,
-                   "latest_z": -3.67},
-    "kalshi": {"pooled_gap_pp": 0.3, "n": 184, "sign_flip": True,
-               "latest_gap_pp": -0.23, "latest_n": 111, "latest_z": -0.08},
-    "opinion": {"pooled_gap_pp": 7.1, "n": 51, "sign_flip": False,
-                "latest_gap_pp": 14.86, "latest_n": 17, "latest_z": 1.72},
-    "predict.fun": {"pooled_gap_pp": 2.84, "n": 187, "sign_flip": False,
-                    "latest_gap_pp": 2.84, "latest_n": 187,
-                    "latest_z": 1.63},
+    "polymarket": {"pooled_gap_pp": -1.31, "n": 176, "sign_flip": True,
+                   "latest_gap_pp": -11.05, "latest_n": 55,
+                   "latest_z": -3.66},
+    "kalshi": {"pooled_gap_pp": 0.19, "n": 122, "sign_flip": True,
+               "latest_gap_pp": 0.72, "latest_n": 89, "latest_z": 0.31},
+    "opinion": {"pooled_gap_pp": 2.32, "n": 43, "sign_flip": False,
+                "latest_gap_pp": 7.90, "latest_n": 4, "latest_z": 0.59},
+    "predict.fun": {"pooled_gap_pp": 2.69, "n": 163, "sign_flip": False,
+                    "latest_gap_pp": 2.69, "latest_n": 163,
+                    "latest_z": 1.65},
 }
 
 
@@ -77,7 +74,7 @@ def venue_haircut(venue, yes_price):
     """Probability adjustment to YES fair from venue calibration.
 
     Nonzero only when the favourite side sits in the measured
-    79-97% band. Sign: a negative haircut means favourites were
+    88-98% band. Sign: a negative haircut means favourites were
     overpriced, so YES fair falls when YES is the favourite and
     rises when NO is.
     """
