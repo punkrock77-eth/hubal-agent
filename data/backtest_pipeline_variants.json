@@ -1,0 +1,218 @@
+{
+  "generated": "2026-12-26T01:00:06.178163+00:00",
+  "costs": {
+    "slippage": 0.005,
+    "fee_pct": 0.01,
+    "stake": 10
+  },
+  "variants": [
+    "baseline_old",
+    "run1_restructured",
+    "run2_conservative",
+    "run3_no_calibration"
+  ],
+  "periods": {
+    "kalshi/2026": {
+      "rows": 239,
+      "baseline_old": {
+        "n": 0
+      },
+      "run1_restructured": {
+        "n": 0
+      },
+      "run2_conservative": {
+        "n": 0
+      },
+      "run3_no_calibration": {
+        "n": 0
+      }
+    },
+    "kalshi/earliest": {
+      "rows": 242,
+      "baseline_old": {
+        "n": 0
+      },
+      "run1_restructured": {
+        "n": 0
+      },
+      "run2_conservative": {
+        "n": 0
+      },
+      "run3_no_calibration": {
+        "n": 0
+      }
+    },
+    "opinion/2026": {
+      "rows": 71,
+      "baseline_old": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.299,
+        "gap_pp": -29.9,
+        "z": -0.92,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "run1_restructured": {
+        "n": 0
+      },
+      "run2_conservative": {
+        "n": 0
+      },
+      "run3_no_calibration": {
+        "n": 0
+      }
+    },
+    "opinion/earliest": {
+      "rows": 92,
+      "baseline_old": {
+        "n": 9,
+        "win_rate": 0.1111,
+        "expected": 0.2901,
+        "gap_pp": -17.9,
+        "z": -1.18,
+        "flat_pnl": -65.13,
+        "staked": 90.0,
+        "max_drawdown": 70.7
+      },
+      "run1_restructured": {
+        "n": 0
+      },
+      "run2_conservative": {
+        "n": 0
+      },
+      "run3_no_calibration": {
+        "n": 0
+      }
+    },
+    "polymarket/2024": {
+      "rows": 50,
+      "baseline_old": {
+        "n": 3,
+        "win_rate": 0.0,
+        "expected": 0.223,
+        "gap_pp": -22.3,
+        "z": -0.93,
+        "flat_pnl": -30.3,
+        "staked": 30.0,
+        "max_drawdown": 30.3
+      },
+      "run1_restructured": {
+        "n": 0
+      },
+      "run2_conservative": {
+        "n": 0
+      },
+      "run3_no_calibration": {
+        "n": 0
+      }
+    },
+    "polymarket/2025": {
+      "rows": 50,
+      "baseline_old": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.2558,
+        "gap_pp": -25.58,
+        "z": -0.83,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "run1_restructured": {
+        "n": 0
+      },
+      "run2_conservative": {
+        "n": 0
+      },
+      "run3_no_calibration": {
+        "n": 0
+      }
+    },
+    "polymarket/2026": {
+      "rows": 226,
+      "baseline_old": {
+        "n": 6,
+        "win_rate": 0.1667,
+        "expected": 0.2607,
+        "gap_pp": -9.4,
+        "z": -0.52,
+        "flat_pnl": -14.09,
+        "staked": 60.0,
+        "max_drawdown": 50.5
+      },
+      "run1_restructured": {
+        "n": 2,
+        "win_rate": 0.5,
+        "expected": 0.2075,
+        "gap_pp": 29.25,
+        "z": 1.02,
+        "flat_pnl": 26.31,
+        "staked": 20.0,
+        "max_drawdown": 10.1
+      },
+      "run2_conservative": {
+        "n": 0
+      },
+      "run3_no_calibration": {
+        "n": 0
+      }
+    },
+    "polymarket/earliest": {
+      "rows": 64,
+      "baseline_old": {
+        "n": 3,
+        "win_rate": 0.0,
+        "expected": 0.2267,
+        "gap_pp": -22.67,
+        "z": -0.94,
+        "flat_pnl": -30.3,
+        "staked": 30.0,
+        "max_drawdown": 30.3
+      },
+      "run1_restructured": {
+        "n": 1,
+        "win_rate": 0.0,
+        "expected": 0.09,
+        "gap_pp": -9.0,
+        "z": -0.31,
+        "flat_pnl": -10.1,
+        "staked": 10.0,
+        "max_drawdown": 10.1
+      },
+      "run2_conservative": {
+        "n": 0
+      },
+      "run3_no_calibration": {
+        "n": 0
+      }
+    }
+  },
+  "totals": {
+    "baseline_old": {
+      "n": 25,
+      "flat_pnl": -180.22,
+      "win_rate": 0.08
+    },
+    "run1_restructured": {
+      "n": 3,
+      "flat_pnl": 16.21,
+      "win_rate": 0.3333
+    },
+    "run2_conservative": {
+      "n": 0,
+      "flat_pnl": 0,
+      "win_rate": null
+    },
+    "run3_no_calibration": {
+      "n": 0,
+      "flat_pnl": 0,
+      "win_rate": null
+    }
+  },
+  "not_tested": [
+    "fundamental/news layers (no historical timestamp join in caches)",
+    "predict.fun (rows not retained)"
+  ]
+}

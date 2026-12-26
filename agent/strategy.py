@@ -1,30 +1,69 @@
+"""Unified decision pipeline (restructured 26 Dec 2026).
+
+One market flows through fixed stages, each appending reasons and
+auditable reason codes; no stage reaches around another:
+
+  1. scan price      implied probability + capped heuristic adjustments
+                     (momentum, longshot shrink, spread shrink)
+  2. venue calibration  favourite-band haircut from backtest gaps
+                     (agent/parameters.py, measured per venue)
+  3. crowding        crowded-trade detection (price/momentum/volume)
+  4. fundamentals    insider/news/macro/politics modifier, oriented,
+                     shift capped at 5pp, size never raised above base
+  5. news state      PRE_NEWS/BLACKOUT/FACT/POST_FACT execution state
+                     machine with cross-confirmation (decide_news);
+                     when active it supersedes the legacy contrarian
+                     assessment so shifts are never double-counted
+  6. contrarian      legacy divergence assessment (only when no news
+                     decision is supplied), extra shift capped at 3pp
+  7. model probability  fair = clamp(price + all shifts), total
+                     non-price shift capped at 8pp
+  8. sizing          half-Kelly on a half-shrunk edge, per-market cap,
+                     size multipliers clamped to [0, 1]
+  9. guards          blackout, probability band, liquidity, spread
+                     (absolute + relative), min edge; basket /
+                     correlation / daily-loss caps run afterwards in
+                     agent/pipeline.py over the whole scan
+
+Paper only. Nothing here places orders or claims a proven edge; the
+backtests say price is usually calibrated within noise, so SKIP is
+the expected output.
+"""
 import math
 from .models import Market, Decision
+from .parameters import (KELLY_EDGE_SHRINK, KELLY_FRACTION, LONGSHOT_SHRINK,
+                         MAX_SIZE_MULTIPLIER, MAX_TOTAL_SHIFT,
+                         MOMENTUM_CAP, MOMENTUM_WEIGHT, SPREAD_SHRINK_CAP,
+                         venue_haircut)
 
 def clamp(x, lo=0.01, hi=0.99): return max(lo, min(hi, x))
 
 def estimate_fair(m: Market):
-    """Transparent heuristic, NOT a proven edge.
+    """Stages 1-2: price heuristic + venue calibration haircut.
 
     Starts from market implied probability (markets are usually well
-    calibrated) and applies small, capped adjustments:
-    - momentum: 24h price change, damped (trend continuation is weak)
-    - favourite-longshot shrinkage: pull extremes slightly to 0.5
-    - spread penalty: wide spread = less trustworthy price, shrink more
-    Every adjustment is returned in reasons for audit.
+    calibrated) and applies small, capped adjustments from
+    agent/parameters.py: damped momentum, favourite-longshot
+    shrinkage, wide-spread shrinkage, and the measured venue
+    favourite-band haircut. Every adjustment is logged.
     """
     p = clamp(m.yes_price)
     reasons = [f"implied={p:.3f}"]
-    mom = max(-0.03, min(0.03, 0.25 * m.price_change_24h))
+    mom = max(-MOMENTUM_CAP, min(MOMENTUM_CAP,
+                                 MOMENTUM_WEIGHT * m.price_change_24h))
     if abs(mom) > 0.001:
-        reasons.append(f"momentum_adj={mom:+.3f} (24h change {m.price_change_24h:+.3f}, damped x0.25, capped 0.03)")
-    shrink = 0.04 * (0.5 - p)
+        reasons.append(f"momentum_adj={mom:+.3f} (24h change {m.price_change_24h:+.3f}, damped x{MOMENTUM_WEIGHT}, capped {MOMENTUM_CAP})")
+    shrink = LONGSHOT_SHRINK * (0.5 - p)
     reasons.append(f"longshot_shrink={shrink:+.3f}")
     spread_pen = 0.0
     if m.spread is not None and m.spread > 0.05:
-        spread_pen = max(-0.02, min(0.02, -(m.spread - 0.05) * (p - 0.5)))  # shrink to 0.5, capped
+        spread_pen = max(-SPREAD_SHRINK_CAP,
+                         min(SPREAD_SHRINK_CAP, -(m.spread - 0.05) * (p - 0.5)))
         reasons.append(f"wide_spread={m.spread:.3f} shrink_adj={spread_pen:+.3f}")
-    fair = clamp(p + mom + shrink + spread_pen)
+    haircut = venue_haircut(m.venue, p)
+    if haircut:
+        reasons.append(f"venue_haircut={haircut:+.3f} ({m.venue} favourite-band calibration, parameters.py)")
+    fair = clamp(p + mom + shrink + spread_pen + haircut)
     reasons.append(f"fair={fair:.3f}")
     return fair, reasons
 
@@ -39,40 +78,81 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
            max_stake_pct=0.02, min_liquidity=1000.0, max_spread=0.10,
            min_probability=0.0, max_probability=1.0,
            fundamentals=None, orientation=1, crowd=None,
-           phase="none", surprise_sign=0) -> Decision:
-    """fundamentals: optional agent.fundamentals.FundamentalModifier.
-    orientation: +1 if YES is the risk-on outcome the fundamental score
-    is signed for, -1 if YES is risk-off, 0 if unknown (then only the
-    blackout/size-cut parts apply, never a probability shift)."""
+           phase="none", surprise_sign=0, news_decision=None) -> Decision:
+    """Run one market through the pipeline stages above.
+
+    fundamentals: optional FundamentalModifier (insider/macro/politics;
+    when a news_decision is supplied the caller strips news_events
+    from the modifier so the news shift is counted once, here).
+    orientation: +1 YES=risk-on, -1 YES=risk-off, 0 unknown (blackout
+    and size cuts only, never a shift). news_decision: optional
+    NewsDecision from agent.fundamentals.decide_news; supersedes the
+    legacy crowd/phase contrarian assessment.
+    """
     if orientation not in (-1, 0, 1):
         raise ValueError("orientation must be -1, 0 or 1")
     fair, reasons = estimate_fair(m)
+    codes = []
+    if venue_haircut(m.venue, clamp(m.yes_price)):
+        codes.append("VENUE_HAIRCUT")
     size_multiplier = 1.0
+    total_shift = 0.0
+
+    def apply_shift(shift, label):
+        """Apply a non-price shift inside the 8pp total cap."""
+        nonlocal fair, total_shift
+        allowed = max(-MAX_TOTAL_SHIFT, min(MAX_TOTAL_SHIFT,
+                                            total_shift + shift)) - total_shift
+        if allowed != shift:
+            codes.append("TOTAL_SHIFT_CAPPED")
+            reasons.append(f"{label} capped: {shift:+.3f} -> {allowed:+.3f} "
+                           f"(total non-price shift cap {MAX_TOTAL_SHIFT})")
+        total_shift += allowed
+        fair = clamp(fair + allowed)
+        reasons.append(f"{label}={allowed:+.3f} fair={fair:.3f}")
+        return allowed
+
+    # Stage 4: fundamental modifier.
     if fundamentals is not None:
         reasons += fundamentals.reasons
-        if orientation:
-            shift = fundamentals.prob_shift * orientation
-            fair = clamp(fair + shift)
-            reasons.append(f"fundamental_shift={shift:+.3f} fair={fair:.3f}")
+        if orientation and fundamentals.prob_shift:
+            apply_shift(fundamentals.prob_shift * orientation,
+                        "fundamental_shift")
+            codes.append("FUNDAMENTAL_SHIFT")
         size_multiplier = fundamentals.size_multiplier
-    contrarian_skip = False
-    if crowd is not None and fundamentals is not None and orientation:
-        # Contrarian layer: crowded price vs fundamental direction.
-        # Needs a known orientation; with orientation 0 we cannot sign
-        # the fundamental score in YES terms, so no contrarian action.
+        if fundamentals.blackout:
+            codes.append("FUNDAMENTAL_BLACKOUT")
+
+    # Stages 3+5+6: crowding, news state, contrarian.
+    guard_skip = None
+    if news_decision is not None:
+        reasons += news_decision.reasons
+        codes += news_decision.reason_codes
+        if news_decision.prob_shift_yes:
+            apply_shift(news_decision.prob_shift_yes, "news_shift")
+        size_multiplier *= news_decision.size_multiplier
+        if news_decision.skip:
+            guard_skip = (f"skip: news decision {news_decision.state}/SKIP "
+                          f"[{','.join(news_decision.reason_codes)}]")
+    elif crowd is not None and fundamentals is not None and orientation:
         from .fundamentals import crowding_signal, assess_contrarian
         crowding = crowding_signal(m.yes_price, m.price_change_24h, crowd)
         assess = assess_contrarian(
             crowding, fundamentals.score * orientation,
             phase=phase, surprise_sign=surprise_sign * orientation)
         reasons += assess.reasons
+        if assess.candidate_side:
+            codes.append("CONTRARIAN_CANDIDATE")
         if assess.prob_shift_yes:
-            fair = clamp(fair + assess.prob_shift_yes)
-            reasons.append(f"contrarian_shift={assess.prob_shift_yes:+.3f} "
-                           f"fair={fair:.3f}")
+            apply_shift(assess.prob_shift_yes, "contrarian_shift")
         size_multiplier *= assess.size_multiplier
-        contrarian_skip = assess.skip
-    # Evaluate both sides, take larger edge
+        if assess.skip:
+            guard_skip = ("skip: contrarian guard (fact surprise against "
+                          "the crowd, price discovery in progress)")
+            codes.append("SURPRISE_AGAINST_CROWD")
+    size_multiplier = max(0.0, min(MAX_SIZE_MULTIPLIER, size_multiplier))
+
+    # Stage 7: model probability vs price, both sides.
     yes_edge = fair - m.yes_price
     no_fair = 1.0 - fair
     no_edge = no_fair - (m.no_price if m.no_price is not None else 1-m.yes_price)
@@ -84,19 +164,23 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
     if 0 < implied < 1:
         ev = fair_side * (1.0 / implied - 1.0) - (1.0 - fair_side)
         reasons.append(f"ev_per_unit={ev:+.4f} (fair {fair_side:.3f} vs price {implied:.3f})")
+
+    # Stages 8-9: guards, then sizing.
     action, stake, kf = "SKIP", 0.0, 0.0
-    if contrarian_skip:
-        reasons.append("skip: contrarian guard (fact surprise against "
-                       "the crowd, price discovery in progress)")
+    if guard_skip:
+        reasons.append(guard_skip)
     elif fundamentals is not None and fundamentals.blackout:
         reasons.append("skip: fundamental blackout (high-impact news or "
                        "unresolved severe political event)")
     elif not (min_probability <= implied <= max_probability):
+        codes.append("OUTSIDE_PROBABILITY_BAND")
         reasons.append(f"skip: implied {implied:.3f} outside probability band "
                        f"[{min_probability:.2f}, {max_probability:.2f}]")
     elif m.liquidity < min_liquidity:
+        codes.append("LOW_LIQUIDITY")
         reasons.append(f"skip: liquidity {m.liquidity:.0f} < {min_liquidity:.0f}")
     elif m.spread is not None and m.spread > max_spread:
+        codes.append("SPREAD_TOO_WIDE")
         reasons.append(f"skip: spread {m.spread:.3f} > {max_spread}")
     elif m.spread is not None and 0 < implied < 1 and \
             m.spread > 0.25 * min(implied, 1.0 - implied):
@@ -104,36 +188,40 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
         # 0.95 favourite (the whole upside is 0.05). If crossing the
         # spread costs more than a quarter of the smaller side's value,
         # the quoted price is not trustworthy enough to size on.
+        codes.append("RELATIVE_SPREAD_TOO_WIDE")
         reasons.append(f"skip: spread {m.spread:.3f} > 25% of smaller side "
                        f"{min(implied, 1.0 - implied):.3f} (thin book)")
     elif edge < min_edge:
+        codes.append("EDGE_BELOW_THRESHOLD")
         reasons.append("skip: edge below threshold (no proven mispricing)")
     else:
-        # Sizing alignment: half-Kelly stake% = kf/2, so a kelly_cap above
-        # 2*max_stake_pct can never bind (the old 0.25 default vs 2% cap was
-        # a dead parameter; the flat cap decided almost every stake).
-        # Default kelly_cap is therefore derived as 2*max_stake_pct, which
-        # leaves every stake numerically unchanged and makes the binding
-        # constraint explicit in the reason string.
         eff_kelly_cap = 2.0 * max_stake_pct if kelly_cap is None else kelly_cap
-        raw_kf = kelly(fair_side, implied)
+        # Kelly on a half-shrunk edge: Wilson lower-bound Kelly was
+        # zero in every backtest bucket, so the point edge is halved
+        # before sizing (parameters.KELLY_EDGE_SHRINK).
+        p_kelly = implied + KELLY_EDGE_SHRINK * edge
+        raw_kf = kelly(p_kelly, implied)
         kf = min(raw_kf, eff_kelly_cap)
-        stake = round(min(bankroll * kf * 0.5,
+        stake = round(min(bankroll * kf * KELLY_FRACTION,
                           bankroll * max_stake_pct) * size_multiplier, 2)
-        # half-Kelly, per-market cap, then fundamental size multiplier
-        # (<=1.25; basket/group/daily caps still apply afterwards)
         if stake <= 0:
+            codes.append("KELLY_STAKE_ZERO")
             reasons.append("skip: Kelly stake zero")
         else:
             action = "PAPER_BUY"
+            codes.append("PAPER_BUY")
             binds = "per-market cap" if raw_kf > eff_kelly_cap else "half-Kelly"
             reasons.append(f"half-Kelly capped stake={stake} "
-                           f"(fundamental size x{size_multiplier:.2f}, kelly={kf:.3f}, "
-                           f"kelly_cap={eff_kelly_cap:.3f}, cap {max_stake_pct:.0%} bankroll, "
-                           f"binding={binds})")
+                           f"(size x{size_multiplier:.2f}, kelly={kf:.3f} on "
+                           f"half-shrunk edge, kelly_cap={eff_kelly_cap:.3f}, "
+                           f"cap {max_stake_pct:.0%} bankroll, binding={binds})")
+    if action == "SKIP" and "SKIP" not in codes:
+        codes.append("SKIP")
     return Decision(m.venue, m.market_id, m.question, side, round(implied,4),
                     round(fair_side,4), round(edge,4), round(kf,4), stake, action, reasons,
-                    group=m.group)
+                    group=m.group, reason_codes=codes,
+                    news_decision=(news_decision.to_log_dict()
+                                   if news_decision is not None else None))
 
 
 def apply_basket_cap(decisions, bankroll, max_total_exposure_pct):

@@ -28,11 +28,10 @@ from agent import venues
 from agent.backtest import run_backtest
 from agent.config import Config, MODES, load_config_file
 from agent.execution import LiveTradingDisabled, adapter_for
-from agent.ledger import append_decisions, daily_loss_state
+from agent.ledger import append_decisions
 from agent import fundamentals as fund
 from agent.models import Market
-from agent.strategy import (decide, apply_basket_cap, apply_correlation_cap,
-                            apply_daily_loss_cap)
+from agent.pipeline import run_pipeline
 
 ROOT = pathlib.Path(__file__).parent
 RISK_WARNING = (
@@ -55,25 +54,14 @@ def load_sample(name):
 
 
 def scan(markets, cfg, modifier=None, orientation=0, crowd=None,
-         phase="none", surprise_sign=0):
-    r = cfg.risk
-    decisions = [decide(m, bankroll=r.bankroll, min_edge=r.min_edge,
-                        max_stake_pct=r.max_stake_pct, min_liquidity=r.min_liquidity,
-                        max_spread=r.max_spread, min_probability=r.min_probability,
-                        max_probability=r.max_probability,
-                        fundamentals=modifier, orientation=orientation,
-                        crowd=crowd, phase=phase,
-                        surprise_sign=surprise_sign)
-                 for m in markets]
-    decisions.sort(key=lambda d: d.edge, reverse=True)
-    # Basket cap over all decisions (ledger included), strongest edge first; demoted
-    # decisions are SKIP/stake 0 before print, execution and ledger.
-    apply_correlation_cap(decisions, r.bankroll, r.max_group_exposure_pct)
-    apply_basket_cap(decisions, r.bankroll, r.max_total_exposure_pct)
-    realized_today, committed_today = daily_loss_state(cfg.ledger)
-    apply_daily_loss_cap(decisions, r.bankroll, r.max_daily_loss_pct,
-                         realized_pnl_today=realized_today,
-                         committed_stake_today=committed_today)
+         phase="none", surprise_sign=0, news_context=None):
+    # One pipeline for CLI and MCP: per-market stages in
+    # strategy.decide, scan-level caps in agent/pipeline.py.
+    decisions = run_pipeline(markets, cfg.risk, modifier=modifier,
+                             orientation=orientation, crowd=crowd,
+                             phase=phase, surprise_sign=surprise_sign,
+                             news_context=news_context,
+                             ledger_path=cfg.ledger)
     adapter = adapter_for(cfg)
     for d in decisions[:cfg.top]:
         print(f"[{d.venue}] {d.action:9s} {d.side:3s} implied={d.implied:.3f} "
@@ -201,6 +189,7 @@ def main(argv=None):
           f"max_stake={cfg.risk.max_stake_pct:.0%} exposure_cap={cfg.risk.max_total_exposure_pct:.0%}")
     modifier = None
     crowd, phase, surprise_sign = None, "none", 0
+    news_context = None
     try:
         inputs = {}
         if args.fundamentals:
@@ -211,18 +200,26 @@ def main(argv=None):
                 {k: list(v) for k, v in snapshot.items()})
             print(f"macro live from FRED: {sorted(snapshot)}")
         if inputs:
+            # News state machine is authoritative for news: strip
+            # news_events from the modifier so its shift is counted
+            # once (in decide_news), not twice.
+            modifier_inputs = {k: v for k, v in inputs.items()
+                               if k != "news_events"}
             modifier, crowd, phase, surprise_sign = \
-                fund.inputs_to_context(inputs)
+                fund.inputs_to_context(modifier_inputs)
+            news_context = fund.news_context_from_inputs(inputs)
             print("fundamentals: " + " | ".join(modifier.reasons))
-            print(f"news phase: {phase} (surprise sign {surprise_sign:+d})")
+            print(f"news events: {len(news_context['events'])} "
+                  f"(state machine per market)")
     except Exception as e:
         print(f"fundamentals FAILED ({e}); scanning without modifier",
               file=sys.stderr)
         modifier = None
-    crowd, phase, surprise_sign = None, "none", 0
+        news_context = None
     try:
         scan(markets, cfg, modifier=modifier, orientation=args.orientation,
-             crowd=crowd, phase=phase, surprise_sign=surprise_sign)
+             crowd=crowd, phase=phase, surprise_sign=surprise_sign,
+             news_context=news_context)
     except LiveTradingDisabled as e:
         print(f"auto-trade refused: {e}", file=sys.stderr)
         return 2

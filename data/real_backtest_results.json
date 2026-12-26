@@ -90,12 +90,12 @@
    ]
   },
   "agent_unfiltered": {
-   "trades": 3,
+   "trades": 1,
    "wins": 0,
    "win_rate": 0.0,
-   "pnl": -55.39,
-   "final_equity": 944.61,
-   "max_drawdown_pct": 5.54
+   "pnl": -8.38,
+   "final_equity": 991.62,
+   "max_drawdown_pct": 0.84
   },
   "agent_band_79_97": {
    "trades": 0,
@@ -321,12 +321,12 @@
    ]
   },
   "agent_unfiltered": {
-   "trades": 9,
-   "wins": 1,
-   "win_rate": 0.1111,
-   "pnl": -121.37,
-   "final_equity": 878.63,
-   "max_drawdown_pct": 14.81
+   "trades": 0,
+   "wins": 0,
+   "win_rate": null,
+   "pnl": 0.0,
+   "final_equity": 1000.0,
+   "max_drawdown_pct": 0.0
   },
   "agent_band_79_97": {
    "trades": 0,

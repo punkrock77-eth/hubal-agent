@@ -171,9 +171,9 @@ Labelled synthetic data in `data/`, 120 markets/venue, paper bankroll 1,000:
 
 | Venue | Trades | Win rate | PnL | Max drawdown | Brier |
 |---|---:|---:|---:|---:|---:|
-| Polymarket | 8 | 12.5% | +34.07 | 12.39% | 0.1716 |
-| Kalshi | 0 | — | 0.00 | 0.00% | 0.2023 |
-| predict.fun (paper-style) | 5 | 0.0% | −89.51 | 8.95% | 0.1917 |
+| Polymarket | 3 | 0.0% | -25.78 | 2.58% | 0.1722 |
+| Kalshi | 0 | — | 0.00 | 0.00% | 0.2021 |
+| predict.fun (paper-style) | 0 | — | 0.00 | 0.00% | 0.1915 |
 
 These numbers are **not** evidence of profitability. They exist so a
 fresh clone can verify the pipeline end to end.
@@ -249,6 +249,18 @@ neg-risk group, stake per group is capped (default 4% of bankroll)
 before the 10% basket cap, and a relative-spread guard skips books
 whose spread exceeds 25% of the smaller side's value.
 
+## Decision pipeline (restructured 26 Dec 2026)
+
+One pipeline for CLI and MCP (`agent/pipeline.py`): scan price ->
+venue calibration haircut -> crowding -> fundamentals -> news state
+machine -> contrarian -> model probability -> sizing -> guards ->
+action with reason codes. Parameters live in `agent/parameters.py`,
+each recalculated from the backtests (venue haircuts from measured
+favourite-band gaps, shrunk; momentum cut; Kelly on half-shrunk
+edge; size multiplier ceiling 1.0). Architecture, state machine and
+old-vs-new parameter table: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Three-variant backtest: [BACKTEST-PIPELINE.md](BACKTEST-PIPELINE.md).
+
 ## Fundamental modifier + contrarian layer (26 Dec 2026)
 
 `agent/fundamentals.py` adds a bounded modifier from public data:
@@ -261,7 +273,7 @@ rumour plus diverging fundamentals flags a contrarian NO candidate
 ("buy the rumour, sell the fact"); fundamentals agreeing with the
 crowd means follow at half size; a fact surprise against the crowd
 means skip, not fight momentum. Hard caps: probability shift at most
-5pp (+3pp contrarian), stake multiplier at most 1.25, all exposure
+5pp (+3pp contrarian), stake multiplier at most 1.0, all exposure
 caps still apply, orientation must be declared (`--orientation`)
 before any shift is allowed. Crowding backtested 26 Dec 2026
 ([BACKTEST-CONTRARIAN.md](BACKTEST-CONTRARIAN.md)): fading crowded
@@ -353,19 +365,22 @@ agent/models.py         Market, Decision (validated)
 agent/venues.py         read-only public API clients (allowlisted)
 agent/strategy.py       fair probability, EV, Kelly, risk limits, caps
 agent/race.py           paper race mode: tick stops, fees, MPPM gamma=10
-agent/fundamentals.py   insider/news/macro/politics modifier + contrarian layer
+agent/parameters.py     central parameters, backtest-justified
+agent/pipeline.py       one scan pipeline (CLI + MCP)
+agent/fundamentals.py   insider/news/macro/politics modifier + contrarian
+                        + news decision state machine
 agent/backtest.py       per-venue PnL / win rate / Brier / drawdown
 agent/ledger.py         append-only paper ledger (JSONL)
 examples/               config example, custom adapter skeleton
 data/                   labelled synthetic sample markets
 docs/                   INSTALL.md, PAPER-SCORING-LEDGER.md, RACE-MODE.md,
-                        SIZING-AND-BASKET-CAP.md, FUNDAMENTALS.md,
+                        SIZING-AND-BASKET-CAP.md, FUNDAMENTALS.md, ARCHITECTURE.md,
                         demo transcript + cast + video
 mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  71 unittests (strategy, modes, security gates, MCP,
+tests/                  95 unittests (strategy, modes, security gates, MCP,
                         basket-cap sizing, race mode, correlation guard,
                         fundamentals + contrarian scenarios)
 SECURITY.md             security model in full

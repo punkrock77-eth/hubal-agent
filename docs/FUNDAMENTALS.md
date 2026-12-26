@@ -23,7 +23,8 @@ reasons.
 - Probability shift from fundamentals: at most **±5pp**
   (`MAX_PROB_SHIFT`), plus at most **±3pp** extra from the contrarian
   layer (`MAX_CONTRARIAN_SHIFT`).
-- Stake multiplier: **0 to 1.25**, and the basket / correlation-group
+- Stake multiplier: **0 to 1.0** (an unproven modifier may cut size,
+  never raise it above base), and the basket / correlation-group
   / daily-loss caps still apply afterwards.
 - A blackout (high-impact news window, unresolved severe political
   event, or a fact surprise against the crowd) forces SKIP.
@@ -60,21 +61,36 @@ Dollar size enters via log10 so size matters without dominating.
 tested); EDGAR itself is reachable keyless, but there is no bundled
 live Form 4 fetcher yet — supply trades in the JSON input.
 
-### High-impact news (`news_signal`, `news_phase`)
+### High-impact news (`decide_news` state machine)
 
 User-supplied calendar (CPI, NFP, FOMC/rate, unemployment, …): there
 is no free, reliable, keyless calendar API to depend on, so the
-calendar is an input, not a fetch. Rules:
+calendar is an input, not a fetch. Execution is an explicit state
+machine with auditable reason codes (full table in
+docs/ARCHITECTURE.md):
 
-- **Blackout**: no new entries from 2h before to 0.5h after a
-  high-impact release. Prices gap and spreads lie in that window.
-- **Surprise**: after the blackout, actual-vs-consensus (z-scored by
-  `surprise_scale` when given) tilts the score for 24h, fading
-  linearly. Sign convention: hot CPI / strong payrolls are risk-off
-  (rate-cut hopes pushed back); see `NEWS_TYPES` in the code.
-- **Phase**: `rumour` (release ahead), `fact_in_line` (released,
-  |z| ≤ 0.5 — the fact matched the rumour), `fact_surprise`
-  (|z| > 1), used by the contrarian layer below.
+- **PRE_NEWS** (release within 72h): crowded + diverging
+  fundamentals + cross-confirmation flags a contrarian candidate;
+  fundamentals agreeing with the crowd means FOLLOW_SMALL; anything
+  else REDUCE. News/rumour alone never flags contrarian.
+- **BLACKOUT** (-2h..+0.5h, high impact): SKIP, size 0. Prices gap
+  and spreads lie in that window.
+- **FACT** (+0.5h..4h): in-line print (|z| ≤ 0.5) into a crowd is
+  sell-the-fact territory (candidate only with confirmation);
+  surprise against the crowd SKIPs during price discovery; surprise
+  with the crowd is FOLLOW_SMALL, never chase; a missing actual
+  SKIPs rather than trading blind.
+- **POST_FACT** (4h..24h): same classification, shifts decay with an
+  8h half-life. After 24h the news is stale and neutral.
+- **Surprise z**: actual vs consensus over a per-release scale
+  (CPI 0.1pp, NFP 50k, FOMC 0.25pp, unemployment 0.1pp, claims 15k,
+  GDP 0.5pp, PMI 1.0) unless the event carries its own
+  `surprise_scale`. Sign convention: hot CPI / strong payrolls are
+  risk-off; see `NEWS_TYPES`.
+- **Cross-confirmation**: insider cluster, macro regime, or extreme
+  crowding must support a contrarian flag; strong insider-vs-macro
+  conflict SKIPs. Every decision logs a structured row (state, z,
+  action, size, codes) to the paper ledger.
 
 ### Macro regime (`macro_signal`, `fetch_fred`)
 

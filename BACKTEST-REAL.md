@@ -99,11 +99,11 @@ Kelly here comes from the Wilson lower bound.
 
 | Venue | Mode | Trades | Win rate | PnL | Max drawdown |
 |---|---|---:|---:|---:|---:|
-| Polymarket | unfiltered | 3 | 0.00% | $-55.39 | 5.54% |
+| Polymarket | unfiltered | 1 | 0.00% | $-8.38 | 0.84% |
 | Polymarket | band 79–97% | 0 | — | $+0.00 | 0.00% |
 | Kalshi | unfiltered | 0 | — | $+0.00 | 0.00% |
 | Kalshi | band 79–97% | 0 | — | $+0.00 | 0.00% |
-| Opinion Labs | unfiltered | 9 | 11.11% | $-121.37 | 14.81% |
+| Opinion Labs | unfiltered | 0 | — | $+0.00 | 0.00% |
 | Opinion Labs | band 79–97% | 0 | — | $+0.00 | 0.00% |
 
 The heuristic never traded inside the band in any venue: favourite-longshot
@@ -111,6 +111,11 @@ shrinkage pushes the favourite's edge negative, and the underdog side rarely
 clears the 3-point threshold. Its unfiltered trades lost money in this sample.
 Calibration of the market is what this backtest verifies. An agent edge is
 not proven.
+
+Rerun 26 Dec 2026 after the pipeline restructure: band calibration
+unchanged; agent trades Polymarket 3 -> 1 ($-55.39 -> $-8.38), Opinion
+9 -> 0 ($-121.37 -> $0). Fewer, smaller losses from tighter parameters,
+not an edge. See BACKTEST-PIPELINE.md.
 
 ## Limits
 

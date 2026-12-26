@@ -8,7 +8,7 @@ Design rules (26 Dec 2026):
   no free, reliable, keyless calendar API we can depend on. Parsers are
   fixture-tested; live fetchers are thin and labelled.
 - The combined signal can shift model probability by at most
-  MAX_PROB_SHIFT (5pp), scale stake by at most [0, 1.25], and force a
+  MAX_PROB_SHIFT (5pp), scale stake by at most [0, 1.0], and force a
   SKIP inside a high-impact news blackout or an unresolved severe
   political event window. It never creates a trade on its own: the
   strategy still needs edge after the shift.
@@ -30,8 +30,11 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
-MAX_PROB_SHIFT = 0.05        # hard cap on probability shift, either way
-MAX_SIZE_MULTIPLIER = 1.25   # stake scale ceiling when signals align
+from .parameters import (MAX_FUNDAMENTAL_SHIFT as MAX_PROB_SHIFT,
+                         MAX_SIZE_MULTIPLIER, MAX_CONTRARIAN_SHIFT)
+# Caps live in agent/parameters.py with their backtest justification.
+# MAX_SIZE_MULTIPLIER is 1.0 since the 26 Dec 2026 restructure: an
+# unproven modifier may cut size, never raise it above base.
 MIN_SIZE_MULTIPLIER = 0.0
 NEWS_BLACKOUT_BEFORE_H = 2.0   # hours before a high-impact release
 NEWS_BLACKOUT_AFTER_H = 0.5    # hours after it
@@ -195,6 +198,8 @@ class NewsEvent:
         for name in ("actual", "consensus", "surprise_scale"):
             if getattr(self, name) is not None:
                 setattr(self, name, _finite(name, getattr(self, name)))
+        if self.surprise_scale is not None and self.surprise_scale <= 0:
+            raise ValueError("surprise_scale must be positive")
 
 
 def news_signal(events, now=None):
@@ -420,9 +425,10 @@ def combine(insider=0.0, news=0.0, macro=0.0, news_blackout=False,
     if blackout:
         multiplier = 0.0
     else:
-        # 0.75 base when signals are absent/weak, up to 1.25 only on a
-        # strong aligned score; political risk cuts on top.
-        base = 0.75 + 0.5 * max(0.0, (abs(score) - 0.2) / 0.8)
+        # 0.5 base when signals are absent/weak, up to 1.0 only on a
+        # strong aligned score; political risk cuts on top. The
+        # modifier never raises stake above the unmodified base.
+        base = 0.5 + 0.5 * max(0.0, (abs(score) - 0.2) / 0.8)
         multiplier = _clamp(base * political_multiplier,
                             MIN_SIZE_MULTIPLIER, MAX_SIZE_MULTIPLIER)
     reasons.append(
@@ -498,8 +504,7 @@ def load_modifier_file(path, now=None):
 
 CROWDED_THRESHOLD = 0.55     # crowding score at/above = crowded trade
 DIVERGENCE_THRESHOLD = 0.35  # crowd-vs-fundamental divergence to flag
-MAX_CONTRARIAN_SHIFT = 0.03  # extra probability shift cap, on top of
-                             # the fundamental shift (total still small)
+# MAX_CONTRARIAN_SHIFT imported from agent.parameters (3pp extra cap).
 
 
 @dataclass
@@ -694,3 +699,452 @@ def inputs_to_context(data, now=None):
     events = [NewsEvent(**row) for row in data.get("news_events", [])]
     phase, surprise_sign = news_phase(events, now=now)
     return modifier, crowd, phase, surprise_sign
+
+
+# ------------------------------------------------- news decision engine
+#
+# Execution discipline around high-impact releases (26 Dec 2026). The
+# modifier above answers "which way do fundamentals lean?"; this engine
+# answers "what may we DO about the news, right now?" as an explicit
+# state machine with auditable reason codes:
+#
+#   PRE_NEWS   release ahead (rumour phase, crowding building)
+#   BLACKOUT   release window: no entry, full stop
+#   FACT       first hours after release: in-line / mild / surprise
+#   POST_FACT  sell-the-fact window, effect decays with a half-life
+#   NONE       no relevant event, or the news is stale (>24h = neutral)
+#
+# Actions: SKIP / REDUCE / FOLLOW_SMALL / CONTRARIAN_CANDIDATE /
+# NEUTRAL. A contrarian flag is the strongest action and therefore the
+# hardest to earn: news alone can only REDUCE or SKIP. Flagging the
+# opposite side of a crowd additionally requires cross-confirmation
+# from at least one independent signal (insider cluster, macro regime,
+# or extreme crowding) pointing the same way, and any strong signal
+# conflict forces SKIP. Caps are unchanged: news shift <= 5pp,
+# contrarian extra <= 3pp, size multiplier within [0, 1.25]. No edge
+# is claimed; this is execution discipline for paper forward-testing.
+
+PRE_NEWS_WINDOW_H = 72.0       # rumour phase starts 3 days out
+FACT_WINDOW_H = 4.0            # immediate post-release window
+NEWS_DECAY_HALF_LIFE_H = 8.0   # post-fact effect half-life
+EXTREME_CROWDING = 0.75        # crowding score that confirms by itself
+CONFIRM_SCORE = 0.35           # |insider/macro| that counts as support
+CONFLICT_SCORE = 0.50          # |insider/macro| strong enough to veto
+
+# Typical |actual - consensus| per release, in the units the calendar
+# is normally quoted in (CPI m/m pp, NFP thousands of jobs, FOMC pp,
+# unemployment pp, claims thousands, GDP annualised pp, PMI points).
+# Used only when the event does not carry its own surprise_scale; an
+# explicit scale always wins, because units are the caller's to state.
+RELEASE_SCALES = {
+    "cpi": 0.1, "core_cpi": 0.1, "ppi": 0.2, "nfp": 50.0,
+    "payrolls": 50.0, "unemployment": 0.1, "jobless_claims": 15.0,
+    "fomc_rate": 0.25, "rate_decision": 0.25, "gdp": 0.5,
+    "retail_sales": 0.3, "pmi": 1.0,
+}
+
+
+def surprise_z(event):
+    """Raw (uncapped) actual-vs-consensus z for one event, or None.
+
+    Scale precedence: the event's own surprise_scale, then the
+    per-release RELEASE_SCALES default, then 10% of consensus.
+    """
+    if event.actual is None or event.consensus is None:
+        return None
+    scale = event.surprise_scale or RELEASE_SCALES.get(event.kind) \
+        or max(abs(event.consensus) * 0.1, 1e-9)
+    if scale <= 0:
+        raise ValueError("surprise_scale must be positive")
+    return (event.actual - event.consensus) / scale
+
+
+def classify_surprise(z):
+    """|z| <= 0.5 in_line (fact matched the rumour), <= 1 mild, else
+    surprise. None (no actual yet) is "unknown"."""
+    if z is None:
+        return "unknown"
+    if abs(z) <= 0.5:
+        return "in_line"
+    if abs(z) <= 1.0:
+        return "mild"
+    return "surprise"
+
+
+@dataclass
+class NewsDecision:
+    state: str = "NONE"            # PRE_NEWS/BLACKOUT/FACT/POST_FACT/NONE
+    action: str = "NEUTRAL"        # SKIP/REDUCE/FOLLOW_SMALL/
+                                   # CONTRARIAN_CANDIDATE/NEUTRAL
+    candidate_side: str = None     # "YES"/"NO" when contrarian flagged
+    prob_shift_yes: float = 0.0    # total, within +/-(5pp + 3pp)
+    base_shift_yes: float = 0.0    # news-surprise part, within +/-5pp
+    contrarian_shift_yes: float = 0.0  # extra part, within +/-3pp
+    size_multiplier: float = 1.0   # [0, MAX_SIZE_MULTIPLIER]
+    event_kind: str = None
+    surprise_z: float = None
+    surprise_class: str = None     # in_line/mild/surprise/unknown
+    age_hours: float = None        # negative before release
+    decay: float = 0.0             # 1 fresh -> 0 stale
+    crowding_side: str = None
+    crowding_score: float = 0.0
+    confirmations: list = field(default_factory=list)
+    reason_codes: list = field(default_factory=list)
+    reasons: list = field(default_factory=list)
+    timestamp: str = None
+
+    @property
+    def skip(self):
+        return self.action == "SKIP"
+
+    def to_log_dict(self):
+        """Structured paper decision log row: everything a forward-test
+        audit needs to score this decision later (state, surprise,
+        action, size, codes) without parsing prose."""
+        return {
+            "ts": self.timestamp, "state": self.state,
+            "action": self.action, "candidate_side": self.candidate_side,
+            "event_kind": self.event_kind,
+            "surprise_z": (round(self.surprise_z, 4)
+                           if self.surprise_z is not None else None),
+            "surprise_class": self.surprise_class,
+            "age_hours": (round(self.age_hours, 3)
+                          if self.age_hours is not None else None),
+            "decay": round(self.decay, 4),
+            "prob_shift_yes": round(self.prob_shift_yes, 4),
+            "base_shift_yes": round(self.base_shift_yes, 4),
+            "contrarian_shift_yes": round(self.contrarian_shift_yes, 4),
+            "size_multiplier": round(self.size_multiplier, 4),
+            "crowding_side": self.crowding_side,
+            "crowding_score": round(self.crowding_score, 4),
+            "confirmations": list(self.confirmations),
+            "reason_codes": list(self.reason_codes),
+        }
+
+
+def _nearest_news_event(events, now):
+    """Pick the event that owns the current state: a blackout event
+    first, then the most recent release inside the surprise window,
+    then the soonest upcoming high-impact release inside the pre-news
+    window. Returns (event, age_hours) or (None, None). Stale events
+    (>24h old) never own the state; they are reported as stale by the
+    caller when nothing else applies."""
+    blackout = recent = upcoming = None
+    for ev in events:
+        if ev.impact == "low":
+            continue
+        age_h = (now - _parse_dt(ev.release_at)).total_seconds() / 3600.0
+        if ev.impact == "high" and \
+                -NEWS_BLACKOUT_BEFORE_H <= age_h <= NEWS_BLACKOUT_AFTER_H:
+            if blackout is None or abs(age_h) < abs(blackout[1]):
+                blackout = (ev, age_h)
+        elif 0 <= age_h <= SURPRISE_WINDOW_H:
+            if recent is None or age_h < recent[1]:
+                recent = (ev, age_h)
+        elif ev.impact == "high" and -PRE_NEWS_WINDOW_H <= age_h < 0:
+            if upcoming is None or age_h > upcoming[1]:
+                upcoming = (ev, age_h)
+    chosen = blackout or recent or upcoming
+    return chosen if chosen else (None, None)
+
+
+def decide_news(events, yes_price, price_change_24h=0.0, crowd=None,
+                orientation=1, insider_score=0.0, insider_cluster=False,
+                macro_score=0.0, now=None):
+    """News execution decision for one market.
+
+    insider_score / macro_score are risk-on-signed component scores
+    (as insider_signal / macro_signal return them); orientation maps
+    risk-on to YES (+1/-1), 0 = unknown (blackout and size cuts only,
+    never a shift or a contrarian flag). Crowding is computed from the
+    market price plus the optional CrowdSnapshot.
+    """
+    if orientation not in (-1, 0, 1):
+        raise ValueError("orientation must be -1, 0 or 1")
+    now = _parse_dt(now) if now else datetime.now(timezone.utc)
+    crowding = crowding_signal(yes_price, price_change_24h, crowd)
+    d = NewsDecision(crowding_side=crowding.side,
+                     crowding_score=crowding.score,
+                     timestamp=now.isoformat())
+    d.reasons += crowding.reasons
+    ev, age_h = _nearest_news_event(events, now)
+    if ev is None:
+        stale = any(0 < (now - _parse_dt(e.release_at)).total_seconds()
+                    / 3600.0 for e in events if e.impact != "low")
+        d.reason_codes.append("NEWS_STALE" if stale else "NO_NEWS_EVENT")
+        d.reasons.append("news decision: NONE/NEUTRAL ("
+                         + ("last release is stale, effect decayed to "
+                            "neutral" if stale else "no relevant release")
+                         + ")")
+        return d
+    d.event_kind = ev.kind
+    d.age_hours = age_h
+    z = surprise_z(ev) if age_h > 0 else None
+    d.surprise_z = z
+    d.surprise_class = classify_surprise(z) if age_h > 0 else None
+    if ev.impact == "high" and \
+            -NEWS_BLACKOUT_BEFORE_H <= age_h <= NEWS_BLACKOUT_AFTER_H:
+        d.state = "BLACKOUT"
+    elif age_h < 0:
+        d.state = "PRE_NEWS"
+    elif age_h <= FACT_WINDOW_H:
+        d.state = "FACT"
+    else:
+        d.state = "POST_FACT"
+    d.decay = 1.0 if age_h <= 0 else 0.5 ** (age_h / NEWS_DECAY_HALF_LIFE_H)
+
+    # Directional scores in YES terms (0 when orientation unknown).
+    insider_yes = orientation * insider_score
+    macro_yes = orientation * macro_score
+    crowd_dir = {"YES": 1, "NO": -1}.get(crowding.side, 0)
+    opposite = "NO" if crowding.side == "YES" else "YES"
+
+    def confirmations_for(direction):
+        """Independent signals supporting `direction` (+1 = toward YES,
+        -1 = toward NO): insider cluster, macro regime, extreme
+        crowding on the other side. Returns (support, conflict)."""
+        support, conflict = [], []
+        if insider_cluster and abs(insider_yes) >= CONFIRM_SCORE:
+            (support if direction * insider_yes > 0 else conflict) \
+                .append("insider_cluster")
+        if abs(macro_yes) >= CONFIRM_SCORE:
+            (support if direction * macro_yes > 0 else conflict) \
+                .append("macro_regime")
+        if crowd_dir and direction == -crowd_dir \
+                and crowding.score >= EXTREME_CROWDING:
+            support.append("extreme_crowding")
+        # A weak signal against is noise; a strong one vetoes.
+        strong_conflict = [c for c in conflict
+                           if (c == "insider_cluster"
+                               and abs(insider_yes) >= CONFLICT_SCORE)
+                           or (c == "macro_regime"
+                               and abs(macro_yes) >= CONFLICT_SCORE)]
+        return support, strong_conflict
+
+    def finish(action, size, codes, note, base_shift=0.0, extra_shift=0.0,
+               candidate=None, confirmations=()):
+        d.action = action
+        d.size_multiplier = _clamp(size, MIN_SIZE_MULTIPLIER,
+                                   MAX_SIZE_MULTIPLIER)
+        d.base_shift_yes = _clamp(base_shift, -MAX_PROB_SHIFT,
+                                  MAX_PROB_SHIFT)
+        d.contrarian_shift_yes = _clamp(extra_shift,
+                                        -MAX_CONTRARIAN_SHIFT,
+                                        MAX_CONTRARIAN_SHIFT)
+        d.prob_shift_yes = _clamp(d.base_shift_yes
+                                  + d.contrarian_shift_yes,
+                                  -(MAX_PROB_SHIFT + MAX_CONTRARIAN_SHIFT),
+                                  MAX_PROB_SHIFT + MAX_CONTRARIAN_SHIFT)
+        d.candidate_side = candidate
+        d.confirmations = list(confirmations)
+        d.reason_codes += list(codes)
+        d.reasons.append(
+            f"news decision: {d.state}/{action} {ev.kind} "
+            f"age={age_h:+.1f}h"
+            + (f" z={z:+.2f} ({d.surprise_class})" if z is not None else "")
+            + f" shift_yes={d.prob_shift_yes:+.3f} "
+              f"size x{d.size_multiplier:.2f} [{','.join(d.reason_codes)}] "
+              f"— {note}")
+        return d
+
+    if d.state == "BLACKOUT":
+        return finish("SKIP", 0.0, ["NEWS_BLACKOUT"],
+                      "inside the release window, no entry")
+    if orientation == 0:
+        return finish("REDUCE", 0.5, ["ORIENTATION_UNKNOWN"],
+                      "orientation not declared: size cut only, never a "
+                      "shift or contrarian flag")
+    # Signal conflict vetoes any strong news action.
+    if insider_cluster and abs(insider_yes) >= CONFLICT_SCORE \
+            and abs(macro_yes) >= CONFLICT_SCORE \
+            and insider_yes * macro_yes < 0:
+        return finish("SKIP", 0.0, ["SIGNAL_CONFLICT"],
+                      "insider cluster and macro regime point opposite "
+                      "ways, both strong")
+
+    # Fundamental lean excluding the news itself (insider + macro),
+    # weighted as in combine() so divergence means the same thing.
+    parts = [(WEIGHTS["insider"], insider_yes),
+             (WEIGHTS["macro"], macro_yes)]
+    present = [(w, v) for w, v in parts if v]
+    fundamental_yes = (sum(w * v for w, v in present)
+                       / sum(w for w, _ in present)) if present else 0.0
+
+    if d.state == "PRE_NEWS":
+        hours_to = -age_h
+        if crowd_dir:
+            divergence = crowding.score * max(
+                0.0, -crowd_dir * fundamental_yes)
+            if divergence >= DIVERGENCE_THRESHOLD:
+                support, conflict = confirmations_for(-crowd_dir)
+                if conflict:
+                    return finish("SKIP", 0.0, ["SIGNAL_CONFLICT"],
+                                  f"contrarian setup vetoed by {conflict}")
+                if support:
+                    extra = -crowd_dir * min(
+                        MAX_CONTRARIAN_SHIFT,
+                        divergence * MAX_CONTRARIAN_SHIFT * 2)
+                    return finish(
+                        "CONTRARIAN_CANDIDATE", 0.75,
+                        ["PRE_NEWS_CROWDED", "FUNDAMENTAL_DIVERGENCE",
+                         "CROSS_CONFIRMED"],
+                        f"crowded {crowding.side} on rumour, fundamentals "
+                        f"diverge (divergence {divergence:.2f}), confirmed "
+                        f"by {support}",
+                        extra_shift=extra, candidate=opposite,
+                        confirmations=support)
+                return finish(
+                    "REDUCE", 0.5,
+                    ["PRE_NEWS_CROWDED", "NEWS_UNCONFIRMED"],
+                    "crowded with diverging fundamentals but no "
+                    "independent confirmation: news/rumour alone never "
+                    "flags contrarian")
+            if crowd_dir * fundamental_yes > 0.1:
+                return finish(
+                    "FOLLOW_SMALL", 0.5,
+                    ["PRE_NEWS_CROWDED", "FUNDAMENTALS_AGREE_CROWD"],
+                    "fundamentals agree with the crowd; follow only "
+                    "small, the rumour is already in the price")
+            return finish("REDUCE", 0.75, ["PRE_NEWS_CROWDED"],
+                          "crowded into the release, fundamentals "
+                          "neutral: crowding risk cut")
+        size = 0.5 if hours_to <= 24 else 0.75
+        return finish("REDUCE", size, ["PRE_NEWS"],
+                      f"high-impact release in {hours_to:.0f}h, entry "
+                      f"size cut ahead of the print")
+
+    # FACT / POST_FACT: the print is out.
+    if z is None:
+        return finish("SKIP", 0.0, ["FACT_DATA_MISSING"],
+                      "release time passed but no actual/consensus "
+                      "supplied: do not trade on a print we cannot read")
+    sign = NEWS_TYPES.get(ev.kind, 0)
+    impact_weight = 1.0 if ev.impact == "high" else 0.4
+    news_score_yes = orientation * sign * _clamp(z / 2.0, -1.0, 1.0) \
+        * impact_weight * d.decay
+    base_shift = news_score_yes * MAX_PROB_SHIFT
+    news_dir = 1 if news_score_yes > 0 else -1 if news_score_yes < 0 else 0
+
+    if d.surprise_class == "in_line":
+        if crowd_dir:
+            support, conflict = confirmations_for(-crowd_dir)
+            if conflict:
+                return finish("SKIP", 0.0, ["SIGNAL_CONFLICT"],
+                              f"sell-the-fact vetoed by {conflict}",
+                              base_shift=base_shift)
+            if support:
+                extra = -crowd_dir * MAX_CONTRARIAN_SHIFT \
+                    * crowding.score * d.decay
+                return finish(
+                    "CONTRARIAN_CANDIDATE", 0.75,
+                    ["FACT_IN_LINE", "SELL_THE_FACT", "CROSS_CONFIRMED"],
+                    f"crowded {crowding.side} and the fact matched the "
+                    f"rumour: priced in, confirmed by {support}",
+                    base_shift=base_shift, extra_shift=extra,
+                    candidate=opposite, confirmations=support)
+            return finish(
+                "REDUCE", 0.5, ["FACT_IN_LINE", "NEWS_UNCONFIRMED"],
+                "in-line print into a crowd, but no independent "
+                "confirmation: reduce, do not flag sell-the-fact",
+                base_shift=base_shift)
+        return finish("REDUCE", 0.75, ["FACT_IN_LINE"],
+                      "fact matched consensus, no crowd to fade",
+                      base_shift=base_shift)
+
+    if d.surprise_class == "mild":
+        return finish("REDUCE", 0.75, ["FACT_MILD_SURPRISE"],
+                      "mild surprise: small shift, reduced size",
+                      base_shift=base_shift)
+
+    # Genuine surprise.
+    if crowd_dir and news_dir == -crowd_dir:
+        if d.state == "FACT":
+            return finish(
+                "SKIP", 0.0, ["SURPRISE_AGAINST_CROWD"],
+                "fact surprised against the crowd: skip during price "
+                "discovery, do not fight fresh momentum",
+                base_shift=base_shift)
+        support, conflict = confirmations_for(news_dir)
+        if conflict:
+            return finish("SKIP", 0.0, ["SIGNAL_CONFLICT"],
+                          f"post-fact surprise vetoed by {conflict}",
+                          base_shift=base_shift)
+        if support:
+            extra = news_dir * MAX_CONTRARIAN_SHIFT * crowding.score \
+                * d.decay
+            return finish(
+                "CONTRARIAN_CANDIDATE", 0.75,
+                ["POST_FACT_SURPRISE", "CROSS_CONFIRMED"],
+                f"surprise broke the crowded {crowding.side} and "
+                f"{support} confirm; candidate {opposite}, decayed",
+                base_shift=base_shift, extra_shift=extra,
+                candidate=opposite, confirmations=support)
+        return finish(
+            "REDUCE", 0.5, ["POST_FACT_SURPRISE", "NEWS_UNCONFIRMED"],
+            "surprise against the crowd without confirmation: reduce "
+            "only", base_shift=base_shift)
+    if crowd_dir and news_dir == crowd_dir:
+        return finish(
+            "FOLLOW_SMALL", 0.5, ["SURPRISE_WITH_CROWD"],
+            "surprise confirms the crowd: do not chase an expensive "
+            "price, half size", base_shift=base_shift)
+    support, conflict = confirmations_for(news_dir) if news_dir else ([], [])
+    if conflict:
+        return finish("SKIP", 0.0, ["SIGNAL_CONFLICT"],
+                      f"news direction vetoed by {conflict}",
+                      base_shift=base_shift)
+    if support:
+        return finish(
+            "FOLLOW_SMALL", 0.75, ["FACT_SURPRISE", "CROSS_CONFIRMED"],
+            f"surprise direction confirmed by {support}",
+            base_shift=base_shift, confirmations=support)
+    return finish(
+        "REDUCE", 0.5, ["FACT_SURPRISE", "NEWS_UNCONFIRMED"],
+        "strong print, no independent confirmation: news alone only "
+        "reduces", base_shift=base_shift)
+
+
+def news_context_from_inputs(data, now=None):
+    """Parse the fundamentals JSON once into a news-decision context:
+    events, crowd snapshot, and the insider/macro component scores the
+    confirmation rule needs (insider cluster flag included)."""
+    if not isinstance(data, dict):
+        raise ValueError("fundamentals input must be a JSON object")
+    unknown = set(data) - {"insider_trades", "news_events", "macro",
+                           "political_events", "crowd"}
+    if unknown:
+        raise ValueError(f"unknown fundamentals sections: {sorted(unknown)}")
+    insider_score, insider_cluster = 0.0, False
+    if data.get("insider_trades"):
+        trades = [InsiderTrade(**row) for row in data["insider_trades"]]
+        insider_score, _ = insider_signal(trades, as_of=now)
+        now_dt = _parse_dt(now) if now else datetime.now(timezone.utc)
+        cutoff = now_dt - timedelta(days=90)
+        buyers = {t.insider for t in trades if t.code == "P"
+                  and cutoff <= _parse_dt(t.date) <= now_dt}
+        sellers = {t.insider for t in trades if t.code == "S"
+                   and cutoff <= _parse_dt(t.date) <= now_dt}
+        insider_cluster = len(buyers) >= 2 or len(sellers) >= 2
+    macro_score = 0.0
+    if data.get("macro"):
+        snapshot = {k: (float(v[0]), float(v[1]))
+                    for k, v in data["macro"].items()}
+        macro_score, _ = macro_signal(snapshot)
+    return {
+        "events": [NewsEvent(**row) for row in data.get("news_events", [])],
+        "crowd": CrowdSnapshot(**data["crowd"]) if data.get("crowd")
+                 else CrowdSnapshot(),
+        "insider_score": insider_score,
+        "insider_cluster": insider_cluster,
+        "macro_score": macro_score,
+    }
+
+
+def news_decision_from_context(context, yes_price, price_change_24h=0.0,
+                               orientation=1, now=None):
+    return decide_news(context["events"], yes_price,
+                       price_change_24h=price_change_24h,
+                       crowd=context["crowd"], orientation=orientation,
+                       insider_score=context["insider_score"],
+                       insider_cluster=context["insider_cluster"],
+                       macro_score=context["macro_score"], now=now)

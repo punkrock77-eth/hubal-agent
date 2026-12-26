@@ -24,10 +24,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from agent import venues
 from agent.backtest import run_backtest
 from agent.config import Config
-from agent.ledger import append_decisions, daily_loss_state
+from agent.ledger import append_decisions
 from agent.models import Market
-from agent.strategy import (decide, apply_basket_cap, apply_correlation_cap,
-                            apply_daily_loss_cap)
+from agent.pipeline import run_pipeline
 
 ROOT = pathlib.Path(__file__).parent
 SERVER_INFO = {"name": "hubal-agent", "version": "0.2.0"}
@@ -156,18 +155,9 @@ def _scan(args, paper=False):
     cfg.validate()
     markets, source = _markets(args.get("live", False))
     r = cfg.risk
-    decisions = [decide(m, bankroll=r.bankroll, min_edge=r.min_edge,
-                        max_stake_pct=r.max_stake_pct, min_liquidity=r.min_liquidity,
-                        max_spread=r.max_spread, min_probability=r.min_probability,
-                        max_probability=r.max_probability) for m in markets]
-    decisions.sort(key=lambda d: d.edge, reverse=True)
-    apply_correlation_cap(decisions, r.bankroll, r.max_group_exposure_pct)
-    apply_basket_cap(decisions, r.bankroll, r.max_total_exposure_pct)
-    realized_today, committed_today = daily_loss_state(
-        str(ROOT / "logs" / "paper_ledger.jsonl"))
-    apply_daily_loss_cap(decisions, r.bankroll, r.max_daily_loss_pct,
-                         realized_pnl_today=realized_today,
-                         committed_stake_today=committed_today)
+    decisions = run_pipeline(
+        markets, r,
+        ledger_path=str(ROOT / "logs" / "paper_ledger.jsonl"))
     lines = [f"Hubal Agent {'paper' if paper else 'scan'} | source: {source} | "
              f"markets: {len(markets)} | band [{r.min_probability}, {r.max_probability}]",
              "Signals only. No orders placed. Heuristic edge is not proven."]

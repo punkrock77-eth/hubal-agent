@@ -123,11 +123,11 @@ predict.fun (n in band = 187):
 
 | Venue | Mode | Trades | Win rate | PnL | Max drawdown |
 |---|---|---:|---:|---:|---:|
-| Polymarket | unfiltered | 6 | 16.67% | $-30.75 | 9.65% |
+| Polymarket | unfiltered | 2 | 50.00% | $+25.34 | 0.98% |
 | Polymarket | band 79–97% | 0 | — | $+0.00 | 0.00% |
 | Kalshi | unfiltered | 0 | — | $+0.00 | 0.00% |
 | Kalshi | band 79–97% | 0 | — | $+0.00 | 0.00% |
-| Opinion Labs | unfiltered | 2 | 0.00% | $-40.00 | 4.00% |
+| Opinion Labs | unfiltered | 0 | — | $+0.00 | 0.00% |
 | Opinion Labs | band 79–97% | 0 | — | $+0.00 | 0.00% |
 | predict.fun | unfiltered | 4 | 50.00% | $+84.15 | 3.60% |
 | predict.fun | band 79–97% | 0 | — | $+0.00 | 0.00% |
@@ -135,6 +135,15 @@ predict.fun (n in band = 187):
 Same pattern as the earliest-history run: zero band trades everywhere,
 unfiltered trades mixed and few. The heuristic's edge remains unproven;
 what is verified is market calibration per venue in 2026.
+
+Rerun 26 Dec 2026 after the pipeline restructure (parameters.py):
+band calibration above is byte-identical (it does not depend on agent
+parameters); agent trades changed because momentum/shrinkage/haircut
+parameters changed — Polymarket 6 trades $-30.75 -> 2 trades $+25.34,
+Opinion 2 trades $-40.00 -> 0 trades. predict.fun agent row is from
+the pre-restructure run (rows not retained, cannot rerun). Trade
+counts this small prove nothing either way; see BACKTEST-PIPELINE.md
+for the three-variant comparison.
 
 ## Limits
 

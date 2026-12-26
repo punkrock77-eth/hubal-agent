@@ -100,6 +100,8 @@ class Decision:
     action: str
     reasons: list = field(default_factory=list)
     group: str = ""  # correlation group copied from the market
+    reason_codes: list = field(default_factory=list)  # auditable codes
+    news_decision: dict = None  # structured news log row, when active
 
     def to_dict(self):
         return asdict(self)
