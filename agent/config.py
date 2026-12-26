@@ -44,9 +44,10 @@ def _finite(name, value):
 @dataclass
 class RiskLimits:
     bankroll: float = 1000.0
-    min_edge: float = 0.03          # minimum fair-vs-implied edge (probability points)
+    min_edge: float = 0.01          # active gate; confirmed candidates 0.005 (parameters.py)
+    active_mode: bool = True        # confirmed thin-edge entries + aggressive confirmed sizing
     max_stake_pct: float = 0.02     # hard cap per market, fraction of bankroll
-    max_total_exposure_pct: float = 0.10
+    max_total_exposure_pct: float = 0.15
     max_group_exposure_pct: float = 0.04  # per event/neg-risk group cap
     max_daily_loss_pct: float = 0.05
     min_liquidity: float = 1000.0
@@ -57,6 +58,8 @@ class RiskLimits:
     def validate(self):
         if _finite("bankroll", self.bankroll) <= 0:
             raise ValueError("bankroll must be > 0")
+        if not isinstance(self.active_mode, bool):
+            raise ValueError("active_mode must be a bool")
         if not 0.0 <= _finite("min_edge", self.min_edge) <= 0.5:
             raise ValueError("min_edge must be in [0, 0.5]")
         for name in ("max_stake_pct", "max_total_exposure_pct", "max_daily_loss_pct",

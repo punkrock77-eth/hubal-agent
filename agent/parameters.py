@@ -89,11 +89,27 @@ def venue_haircut(venue, yes_price):
 
 
 # --- edge and sizing -------------------------------------------------
-# Cost drag in the backtests: slippage +0.005 on entry plus 1% fee is
-# roughly 1.5pp of edge at favourite prices. min_edge 3pp = twice the
-# drag, so a trade must clear costs with room for calibration noise
-# (band gap SEs were 1.7-4.2pp). Kept at 0.03, now justified.
-DEFAULT_MIN_EDGE = 0.03
+# Active gate (26 Dec 2026, second upgrade): the 3pp gate produced
+# 3 trades from 1,034 cached markets — too passive to evaluate or
+# train on. Gate grid on the same caches/costs (agent-decision mode,
+# $10k compounding per period, BACKTEST-PIPELINE.md): 2pp = 63 trades
+# but all deep-longshot fades (avg implied ~0.08, win 11%, worst
+# period -10.2% hitting the drawdown stop); 1.5pp similar. The
+# loosened gate therefore pairs 1pp with a thin-edge side floor:
+# below 3pp edge, sides priced under 0.15 are lottery tickets whose
+# "edge" is mostly the venue haircut, not information. 1pp + floor
+# = 50 trades, win 18%, aggregate -$364 over 8x$10k periods, worst
+# period -3.5% — near breakeven after costs, drawdown controlled,
+# enough decisions to audit. That is the chosen trade-off, not an
+# edge claim: loosening further (0.5pp) or dropping the floor
+# re-enters longshot bleed (worst period -10%+).
+DEFAULT_MIN_EDGE = 0.01
+# Confirmed candidates (contrarian/news/fundamental aligned, reason
+# codes complete) may enter on thinner edge; unconfirmed price-only
+# candidates keep DEFAULT_MIN_EDGE. Conflict/blackout still SKIP.
+CONFIRMED_MIN_EDGE = 0.005
+THIN_EDGE_MAX = 0.03
+THIN_EDGE_MIN_SIDE_PROB = 0.15
 # Kelly input shrinks the claimed edge by half before sizing: Wilson
 # lower-bound Kelly was 0.000 in every backtest bucket, i.e. the
 # point-estimate edge is not trustworthy at face value. Half-Kelly on
@@ -103,6 +119,17 @@ KELLY_FRACTION = 0.5            # half-Kelly (race mode: quarter)
 # An unproven modifier may cut size, never raise it above base.
 # Was 1.25; backtests prove no edge to lever. See fundamentals.py.
 MAX_SIZE_MULTIPLIER = 1.0
+# Aggressive sizing is reserved for strong confirmed candidates
+# (contrarian/news candidate with cross-confirmation, or contrarian
+# candidate plus aligned fundamentals): size multiplier may reach
+# 1.25 and the per-position cap rises 2% -> 3% of bankroll. Total
+# exposure cap 15%, correlation-group cap unchanged at 4%, daily
+# loss and drawdown stops unchanged. Aggression follows
+# confirmation, never replaces it.
+CONFIRMED_SIZE_CAP = 1.25
+CONFIRMED_MAX_STAKE_PCT = 0.03
+CONFIRMED_KELLY_EDGE_SHRINK = 0.75
+MAX_TOTAL_EXPOSURE_PCT = 0.15
 
 # --- fundamental / contrarian / news caps (judgement caps) ----------
 # Shift caps are ceilings, not expected shifts: typical combined

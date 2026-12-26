@@ -44,7 +44,7 @@ TOOLS = [
             "properties": {
                 "live": {"type": "boolean", "default": False},
                 "top": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
-                "min_edge": {"type": "number", "minimum": 0, "maximum": 0.5, "default": 0.03},
+                "min_edge": {"type": "number", "minimum": 0, "maximum": 0.5, "default": 0.01},
                 "min_probability": {"type": "number", "minimum": 0, "maximum": 1, "default": 0},
                 "max_probability": {"type": "number", "minimum": 0, "maximum": 1, "default": 1},
             },

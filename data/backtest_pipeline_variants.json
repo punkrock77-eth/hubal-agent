@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-26T01:01:04.959609+00:00",
+  "generated": "2026-12-26T01:04:48.721006+00:00",
   "costs": {
     "slippage": 0.005,
     "fee_pct": 0.01,
@@ -9,7 +9,14 @@
     "baseline_old",
     "run1_restructured",
     "run2_conservative",
-    "run3_no_calibration"
+    "run3_no_calibration",
+    "gate_3pp",
+    "gate_2pp",
+    "gate_1p5pp",
+    "gate_1pp",
+    "sizing_conservative",
+    "sizing_moderate",
+    "sizing_aggressive"
   ],
   "periods": {
     "kalshi/2026": {
@@ -28,8 +35,9 @@
         "skips": 239,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 181,
+          "EDGE_BELOW_THRESHOLD": 130,
           "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
           "RELATIVE_SPREAD_TOO_WIDE": 58
         }
       },
@@ -47,8 +55,9 @@
         "skips": 239,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 181,
+          "EDGE_BELOW_THRESHOLD": 130,
           "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
           "RELATIVE_SPREAD_TOO_WIDE": 58
         }
       },
@@ -66,8 +75,9 @@
         "skips": 239,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 171,
+          "EDGE_BELOW_THRESHOLD": 130,
           "SKIP": 182,
+          "THIN_EDGE_LONGSHOT": 41,
           "RELATIVE_SPREAD_TOO_WIDE": 11,
           "EXTREME_CROWDING_SKIP": 57
         }
@@ -86,8 +96,149 @@
         "skips": 239,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 181,
+          "EDGE_BELOW_THRESHOLD": 130,
           "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
+      },
+      "gate_3pp": {
+        "n": 0
+      },
+      "gate_3pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 130,
+          "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
+      },
+      "gate_2pp": {
+        "n": 0
+      },
+      "gate_2pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 130,
+          "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
+      },
+      "gate_1p5pp": {
+        "n": 0
+      },
+      "gate_1p5pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 130,
+          "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
+      },
+      "gate_1pp": {
+        "n": 0
+      },
+      "gate_1pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 130,
+          "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
+      },
+      "sizing_conservative": {
+        "n": 0
+      },
+      "sizing_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 130,
+          "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
+      },
+      "sizing_moderate": {
+        "n": 0
+      },
+      "sizing_moderate_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 130,
+          "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
+          "RELATIVE_SPREAD_TOO_WIDE": 58
+        }
+      },
+      "sizing_aggressive": {
+        "n": 0
+      },
+      "sizing_aggressive_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 239,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 130,
+          "SKIP": 239,
+          "THIN_EDGE_LONGSHOT": 51,
           "RELATIVE_SPREAD_TOO_WIDE": 58
         }
       }
@@ -108,8 +259,9 @@
         "skips": 242,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 175,
+          "EDGE_BELOW_THRESHOLD": 161,
           "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
           "RELATIVE_SPREAD_TOO_WIDE": 34,
           "LOW_LIQUIDITY": 25,
           "SPREAD_TOO_WIDE": 8
@@ -129,8 +281,9 @@
         "skips": 242,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 175,
+          "EDGE_BELOW_THRESHOLD": 161,
           "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
           "RELATIVE_SPREAD_TOO_WIDE": 34,
           "LOW_LIQUIDITY": 25,
           "SPREAD_TOO_WIDE": 8
@@ -150,8 +303,9 @@
         "skips": 242,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 175,
+          "EDGE_BELOW_THRESHOLD": 161,
           "SKIP": 231,
+          "THIN_EDGE_LONGSHOT": 14,
           "EXTREME_CROWDING_SKIP": 11,
           "RELATIVE_SPREAD_TOO_WIDE": 26,
           "SPREAD_TOO_WIDE": 8,
@@ -172,8 +326,163 @@
         "skips": 242,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 175,
+          "EDGE_BELOW_THRESHOLD": 161,
           "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
+      },
+      "gate_3pp": {
+        "n": 0
+      },
+      "gate_3pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 161,
+          "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
+      },
+      "gate_2pp": {
+        "n": 0
+      },
+      "gate_2pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 161,
+          "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
+      },
+      "gate_1p5pp": {
+        "n": 0
+      },
+      "gate_1p5pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 161,
+          "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
+      },
+      "gate_1pp": {
+        "n": 0
+      },
+      "gate_1pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 161,
+          "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
+      },
+      "sizing_conservative": {
+        "n": 0
+      },
+      "sizing_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 161,
+          "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
+      },
+      "sizing_moderate": {
+        "n": 0
+      },
+      "sizing_moderate_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 161,
+          "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
+          "RELATIVE_SPREAD_TOO_WIDE": 34,
+          "LOW_LIQUIDITY": 25,
+          "SPREAD_TOO_WIDE": 8
+        }
+      },
+      "sizing_aggressive": {
+        "n": 0
+      },
+      "sizing_aggressive_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 242,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 161,
+          "SKIP": 242,
+          "THIN_EDGE_LONGSHOT": 14,
           "RELATIVE_SPREAD_TOO_WIDE": 34,
           "LOW_LIQUIDITY": 25,
           "SPREAD_TOO_WIDE": 8
@@ -203,29 +512,39 @@
         "skips": 69,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 35,
+          "EDGE_BELOW_THRESHOLD": 31,
           "SKIP": 69,
           "PAPER_BUY": 2,
+          "THIN_EDGE_LONGSHOT": 4,
           "LOW_LIQUIDITY": 34
         }
       },
       "run1_restructured": {
-        "n": 0
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.299,
+        "gap_pp": -29.9,
+        "z": -0.92,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
       },
       "run1_restructured_agent": {
         "bankroll_start": 10000.0,
-        "equity_end": 10000.0,
-        "return_pct": 0.0,
-        "max_drawdown_pct": 0.0,
-        "trades": 0,
+        "equity_end": 9906.42,
+        "return_pct": -0.936,
+        "max_drawdown_pct": 0.936,
+        "trades": 2,
         "wins": 0,
-        "win_rate": null,
-        "skips": 71,
+        "win_rate": 0.0,
+        "skips": 69,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 37,
-          "SKIP": 71,
+          "EDGE_BELOW_THRESHOLD": 31,
+          "SKIP": 69,
+          "PAPER_BUY": 2,
           "VENUE_HAIRCUT": 17,
+          "THIN_EDGE_LONGSHOT": 4,
           "LOW_LIQUIDITY": 34
         }
       },
@@ -243,16 +562,45 @@
         "skips": 71,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 37,
+          "EDGE_BELOW_THRESHOLD": 33,
           "SKIP": 71,
           "VENUE_HAIRCUT": 17,
+          "THIN_EDGE_LONGSHOT": 4,
           "LOW_LIQUIDITY": 34
         }
       },
       "run3_no_calibration": {
-        "n": 0
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.299,
+        "gap_pp": -29.9,
+        "z": -0.92,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
       },
       "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9906.42,
+        "return_pct": -0.936,
+        "max_drawdown_pct": 0.936,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 69,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 31,
+          "SKIP": 69,
+          "PAPER_BUY": 2,
+          "THIN_EDGE_LONGSHOT": 4,
+          "LOW_LIQUIDITY": 34
+        }
+      },
+      "gate_3pp": {
+        "n": 0
+      },
+      "gate_3pp_agent": {
         "bankroll_start": 10000.0,
         "equity_end": 10000.0,
         "return_pct": 0.0,
@@ -263,8 +611,168 @@
         "skips": 71,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 37,
+          "EDGE_BELOW_THRESHOLD": 33,
           "SKIP": 71,
+          "VENUE_HAIRCUT": 17,
+          "THIN_EDGE_LONGSHOT": 4,
+          "LOW_LIQUIDITY": 34
+        }
+      },
+      "gate_2pp": {
+        "n": 0
+      },
+      "gate_2pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 71,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 33,
+          "SKIP": 71,
+          "VENUE_HAIRCUT": 17,
+          "THIN_EDGE_LONGSHOT": 4,
+          "LOW_LIQUIDITY": 34
+        }
+      },
+      "gate_1p5pp": {
+        "n": 0
+      },
+      "gate_1p5pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 71,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 33,
+          "SKIP": 71,
+          "VENUE_HAIRCUT": 17,
+          "THIN_EDGE_LONGSHOT": 4,
+          "LOW_LIQUIDITY": 34
+        }
+      },
+      "gate_1pp": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.299,
+        "gap_pp": -29.9,
+        "z": -0.92,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "gate_1pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9906.42,
+        "return_pct": -0.936,
+        "max_drawdown_pct": 0.936,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 69,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 31,
+          "SKIP": 69,
+          "PAPER_BUY": 2,
+          "VENUE_HAIRCUT": 17,
+          "THIN_EDGE_LONGSHOT": 4,
+          "LOW_LIQUIDITY": 34
+        }
+      },
+      "sizing_conservative": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.299,
+        "gap_pp": -29.9,
+        "z": -0.92,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "sizing_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9953.16,
+        "return_pct": -0.468,
+        "max_drawdown_pct": 0.468,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 69,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 31,
+          "SKIP": 69,
+          "PAPER_BUY": 2,
+          "VENUE_HAIRCUT": 17,
+          "THIN_EDGE_LONGSHOT": 4,
+          "LOW_LIQUIDITY": 34
+        }
+      },
+      "sizing_moderate": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.299,
+        "gap_pp": -29.9,
+        "z": -0.92,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "sizing_moderate_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9906.42,
+        "return_pct": -0.936,
+        "max_drawdown_pct": 0.936,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 69,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 31,
+          "SKIP": 69,
+          "PAPER_BUY": 2,
+          "VENUE_HAIRCUT": 17,
+          "THIN_EDGE_LONGSHOT": 4,
+          "LOW_LIQUIDITY": 34
+        }
+      },
+      "sizing_aggressive": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.299,
+        "gap_pp": -29.9,
+        "z": -0.92,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "sizing_aggressive_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9859.8,
+        "return_pct": -1.402,
+        "max_drawdown_pct": 1.402,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 69,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 31,
+          "SKIP": 69,
+          "PAPER_BUY": 2,
+          "VENUE_HAIRCUT": 17,
+          "THIN_EDGE_LONGSHOT": 4,
           "LOW_LIQUIDITY": 34
         }
       }
@@ -294,31 +802,41 @@
         "reason_codes": {
           "RELATIVE_SPREAD_TOO_WIDE": 22,
           "SKIP": 45,
-          "EDGE_BELOW_THRESHOLD": 22,
+          "THIN_EDGE_LONGSHOT": 2,
+          "EDGE_BELOW_THRESHOLD": 20,
           "LOW_LIQUIDITY": 1,
           "PAPER_BUY": 7,
           "DRAWDOWN_STOP": 40
         }
       },
       "run1_restructured": {
-        "n": 0
+        "n": 9,
+        "win_rate": 0.2222,
+        "expected": 0.3233,
+        "gap_pp": -10.11,
+        "z": -0.65,
+        "flat_pnl": -39.81,
+        "staked": 90.0,
+        "max_drawdown": 45.38
       },
       "run1_restructured_agent": {
         "bankroll_start": 10000.0,
-        "equity_end": 10000.0,
-        "return_pct": 0.0,
-        "max_drawdown_pct": 0.0,
-        "trades": 0,
-        "wins": 0,
-        "win_rate": null,
-        "skips": 92,
+        "equity_end": 9834.21,
+        "return_pct": -1.658,
+        "max_drawdown_pct": 2.423,
+        "trades": 9,
+        "wins": 2,
+        "win_rate": 0.2222,
+        "skips": 83,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
           "RELATIVE_SPREAD_TOO_WIDE": 25,
-          "SKIP": 92,
+          "SKIP": 83,
           "VENUE_HAIRCUT": 34,
-          "EDGE_BELOW_THRESHOLD": 66,
-          "LOW_LIQUIDITY": 1
+          "THIN_EDGE_LONGSHOT": 7,
+          "EDGE_BELOW_THRESHOLD": 50,
+          "LOW_LIQUIDITY": 1,
+          "PAPER_BUY": 9
         }
       },
       "run2_conservative": {
@@ -339,14 +857,44 @@
           "VENUE_HAIRCUT": 24,
           "RELATIVE_SPREAD_TOO_WIDE": 13,
           "SKIP": 73,
-          "EDGE_BELOW_THRESHOLD": 59,
+          "THIN_EDGE_LONGSHOT": 6,
+          "EDGE_BELOW_THRESHOLD": 53,
           "LOW_LIQUIDITY": 1
         }
       },
       "run3_no_calibration": {
-        "n": 0
+        "n": 9,
+        "win_rate": 0.2222,
+        "expected": 0.3233,
+        "gap_pp": -10.11,
+        "z": -0.65,
+        "flat_pnl": -39.81,
+        "staked": 90.0,
+        "max_drawdown": 45.38
       },
       "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9803.98,
+        "return_pct": -1.96,
+        "max_drawdown_pct": 2.722,
+        "trades": 9,
+        "wins": 2,
+        "win_rate": 0.2222,
+        "skips": 83,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 83,
+          "THIN_EDGE_LONGSHOT": 11,
+          "EDGE_BELOW_THRESHOLD": 46,
+          "LOW_LIQUIDITY": 1,
+          "PAPER_BUY": 9
+        }
+      },
+      "gate_3pp": {
+        "n": 0
+      },
+      "gate_3pp_agent": {
         "bankroll_start": 10000.0,
         "equity_end": 10000.0,
         "return_pct": 0.0,
@@ -359,8 +907,174 @@
         "reason_codes": {
           "RELATIVE_SPREAD_TOO_WIDE": 25,
           "SKIP": 92,
-          "EDGE_BELOW_THRESHOLD": 66,
+          "VENUE_HAIRCUT": 34,
+          "THIN_EDGE_LONGSHOT": 7,
+          "EDGE_BELOW_THRESHOLD": 59,
           "LOW_LIQUIDITY": 1
+        }
+      },
+      "gate_2pp": {
+        "n": 0
+      },
+      "gate_2pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 92,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 92,
+          "VENUE_HAIRCUT": 34,
+          "THIN_EDGE_LONGSHOT": 7,
+          "EDGE_BELOW_THRESHOLD": 59,
+          "LOW_LIQUIDITY": 1
+        }
+      },
+      "gate_1p5pp": {
+        "n": 0
+      },
+      "gate_1p5pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10000.0,
+        "return_pct": 0.0,
+        "max_drawdown_pct": 0.0,
+        "trades": 0,
+        "wins": 0,
+        "win_rate": null,
+        "skips": 92,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 92,
+          "VENUE_HAIRCUT": 34,
+          "THIN_EDGE_LONGSHOT": 7,
+          "EDGE_BELOW_THRESHOLD": 59,
+          "LOW_LIQUIDITY": 1
+        }
+      },
+      "gate_1pp": {
+        "n": 9,
+        "win_rate": 0.2222,
+        "expected": 0.3233,
+        "gap_pp": -10.11,
+        "z": -0.65,
+        "flat_pnl": -39.81,
+        "staked": 90.0,
+        "max_drawdown": 45.38
+      },
+      "gate_1pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9834.21,
+        "return_pct": -1.658,
+        "max_drawdown_pct": 2.423,
+        "trades": 9,
+        "wins": 2,
+        "win_rate": 0.2222,
+        "skips": 83,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 83,
+          "VENUE_HAIRCUT": 34,
+          "THIN_EDGE_LONGSHOT": 7,
+          "EDGE_BELOW_THRESHOLD": 50,
+          "LOW_LIQUIDITY": 1,
+          "PAPER_BUY": 9
+        }
+      },
+      "sizing_conservative": {
+        "n": 9,
+        "win_rate": 0.2222,
+        "expected": 0.3233,
+        "gap_pp": -10.11,
+        "z": -0.65,
+        "flat_pnl": -39.81,
+        "staked": 90.0,
+        "max_drawdown": 45.38
+      },
+      "sizing_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9917.08,
+        "return_pct": -0.829,
+        "max_drawdown_pct": 1.216,
+        "trades": 9,
+        "wins": 2,
+        "win_rate": 0.2222,
+        "skips": 83,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 83,
+          "VENUE_HAIRCUT": 34,
+          "THIN_EDGE_LONGSHOT": 7,
+          "EDGE_BELOW_THRESHOLD": 50,
+          "LOW_LIQUIDITY": 1,
+          "PAPER_BUY": 9
+        }
+      },
+      "sizing_moderate": {
+        "n": 9,
+        "win_rate": 0.2222,
+        "expected": 0.3233,
+        "gap_pp": -10.11,
+        "z": -0.65,
+        "flat_pnl": -39.81,
+        "staked": 90.0,
+        "max_drawdown": 45.38
+      },
+      "sizing_moderate_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9834.21,
+        "return_pct": -1.658,
+        "max_drawdown_pct": 2.423,
+        "trades": 9,
+        "wins": 2,
+        "win_rate": 0.2222,
+        "skips": 83,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 83,
+          "VENUE_HAIRCUT": 34,
+          "THIN_EDGE_LONGSHOT": 7,
+          "EDGE_BELOW_THRESHOLD": 50,
+          "LOW_LIQUIDITY": 1,
+          "PAPER_BUY": 9
+        }
+      },
+      "sizing_aggressive": {
+        "n": 9,
+        "win_rate": 0.2222,
+        "expected": 0.3233,
+        "gap_pp": -10.11,
+        "z": -0.65,
+        "flat_pnl": -39.81,
+        "staked": 90.0,
+        "max_drawdown": 45.38
+      },
+      "sizing_aggressive_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9751.42,
+        "return_pct": -2.486,
+        "max_drawdown_pct": 3.619,
+        "trades": 9,
+        "wins": 2,
+        "win_rate": 0.2222,
+        "skips": 83,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "SKIP": 83,
+          "VENUE_HAIRCUT": 34,
+          "THIN_EDGE_LONGSHOT": 7,
+          "EDGE_BELOW_THRESHOLD": 50,
+          "LOW_LIQUIDITY": 1,
+          "PAPER_BUY": 9
         }
       }
     },
@@ -387,30 +1101,40 @@
         "skips": 47,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 26,
+          "EDGE_BELOW_THRESHOLD": 9,
           "SKIP": 47,
           "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "THIN_EDGE_LONGSHOT": 17,
           "PAPER_BUY": 3
         }
       },
       "run1_restructured": {
-        "n": 0
+        "n": 7,
+        "win_rate": 0.0,
+        "expected": 0.2374,
+        "gap_pp": -23.74,
+        "z": -1.48,
+        "flat_pnl": -70.7,
+        "staked": 70.0,
+        "max_drawdown": 70.7
       },
       "run1_restructured_agent": {
         "bankroll_start": 10000.0,
-        "equity_end": 10000.0,
-        "return_pct": 0.0,
-        "max_drawdown_pct": 0.0,
-        "trades": 0,
+        "equity_end": 9651.74,
+        "return_pct": -3.483,
+        "max_drawdown_pct": 3.483,
+        "trades": 7,
         "wins": 0,
-        "win_rate": null,
-        "skips": 50,
+        "win_rate": 0.0,
+        "skips": 43,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
           "VENUE_HAIRCUT": 27,
-          "EDGE_BELOW_THRESHOLD": 29,
-          "SKIP": 50,
-          "RELATIVE_SPREAD_TOO_WIDE": 21
+          "THIN_EDGE_LONGSHOT": 19,
+          "SKIP": 43,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EDGE_BELOW_THRESHOLD": 3,
+          "PAPER_BUY": 7
         }
       },
       "run2_conservative": {
@@ -428,16 +1152,45 @@
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
           "VENUE_HAIRCUT": 25,
-          "EDGE_BELOW_THRESHOLD": 27,
+          "THIN_EDGE_LONGSHOT": 17,
           "SKIP": 42,
           "EXTREME_CROWDING_SKIP": 8,
+          "EDGE_BELOW_THRESHOLD": 10,
           "RELATIVE_SPREAD_TOO_WIDE": 15
         }
       },
       "run3_no_calibration": {
-        "n": 0
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.2958,
+        "gap_pp": -29.58,
+        "z": -1.3,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
       },
       "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9818.97,
+        "return_pct": -1.81,
+        "max_drawdown_pct": 1.81,
+        "trades": 4,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 46,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 7,
+          "SKIP": 46,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "PAPER_BUY": 4,
+          "THIN_EDGE_LONGSHOT": 18
+        }
+      },
+      "gate_3pp": {
+        "n": 0
+      },
+      "gate_3pp_agent": {
         "bankroll_start": 10000.0,
         "equity_end": 10000.0,
         "return_pct": 0.0,
@@ -448,9 +1201,185 @@
         "skips": 50,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 29,
+          "VENUE_HAIRCUT": 27,
+          "THIN_EDGE_LONGSHOT": 19,
           "SKIP": 50,
-          "RELATIVE_SPREAD_TOO_WIDE": 21
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EDGE_BELOW_THRESHOLD": 10
+        }
+      },
+      "gate_2pp": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.158,
+        "gap_pp": -15.8,
+        "z": -0.61,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "gate_2pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9864.64,
+        "return_pct": -1.354,
+        "max_drawdown_pct": 1.354,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 48,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 27,
+          "THIN_EDGE_LONGSHOT": 19,
+          "SKIP": 48,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EDGE_BELOW_THRESHOLD": 8,
+          "PAPER_BUY": 2
+        }
+      },
+      "gate_1p5pp": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.158,
+        "gap_pp": -15.8,
+        "z": -0.61,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "gate_1p5pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9864.64,
+        "return_pct": -1.354,
+        "max_drawdown_pct": 1.354,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 48,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 27,
+          "THIN_EDGE_LONGSHOT": 19,
+          "SKIP": 48,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EDGE_BELOW_THRESHOLD": 8,
+          "PAPER_BUY": 2
+        }
+      },
+      "gate_1pp": {
+        "n": 7,
+        "win_rate": 0.0,
+        "expected": 0.2374,
+        "gap_pp": -23.74,
+        "z": -1.48,
+        "flat_pnl": -70.7,
+        "staked": 70.0,
+        "max_drawdown": 70.7
+      },
+      "gate_1pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9651.74,
+        "return_pct": -3.483,
+        "max_drawdown_pct": 3.483,
+        "trades": 7,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 43,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 27,
+          "THIN_EDGE_LONGSHOT": 19,
+          "SKIP": 43,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EDGE_BELOW_THRESHOLD": 3,
+          "PAPER_BUY": 7
+        }
+      },
+      "sizing_conservative": {
+        "n": 7,
+        "win_rate": 0.0,
+        "expected": 0.2374,
+        "gap_pp": -23.74,
+        "z": -1.48,
+        "flat_pnl": -70.7,
+        "staked": 70.0,
+        "max_drawdown": 70.7
+      },
+      "sizing_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9824.56,
+        "return_pct": -1.754,
+        "max_drawdown_pct": 1.754,
+        "trades": 7,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 43,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 27,
+          "THIN_EDGE_LONGSHOT": 19,
+          "SKIP": 43,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EDGE_BELOW_THRESHOLD": 3,
+          "PAPER_BUY": 7
+        }
+      },
+      "sizing_moderate": {
+        "n": 7,
+        "win_rate": 0.0,
+        "expected": 0.2374,
+        "gap_pp": -23.74,
+        "z": -1.48,
+        "flat_pnl": -70.7,
+        "staked": 70.0,
+        "max_drawdown": 70.7
+      },
+      "sizing_moderate_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9651.74,
+        "return_pct": -3.483,
+        "max_drawdown_pct": 3.483,
+        "trades": 7,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 43,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 27,
+          "THIN_EDGE_LONGSHOT": 19,
+          "SKIP": 43,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EDGE_BELOW_THRESHOLD": 3,
+          "PAPER_BUY": 7
+        }
+      },
+      "sizing_aggressive": {
+        "n": 7,
+        "win_rate": 0.0,
+        "expected": 0.2374,
+        "gap_pp": -23.74,
+        "z": -1.48,
+        "flat_pnl": -70.7,
+        "staked": 70.0,
+        "max_drawdown": 70.7
+      },
+      "sizing_aggressive_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9481.51,
+        "return_pct": -5.185,
+        "max_drawdown_pct": 5.185,
+        "trades": 7,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 43,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 27,
+          "THIN_EDGE_LONGSHOT": 19,
+          "SKIP": 43,
+          "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EDGE_BELOW_THRESHOLD": 3,
+          "PAPER_BUY": 7
         }
       }
     },
@@ -479,28 +1408,38 @@
         "reason_codes": {
           "RELATIVE_SPREAD_TOO_WIDE": 35,
           "SKIP": 48,
-          "EDGE_BELOW_THRESHOLD": 13,
-          "PAPER_BUY": 2
+          "EDGE_BELOW_THRESHOLD": 9,
+          "PAPER_BUY": 2,
+          "THIN_EDGE_LONGSHOT": 4
         }
       },
       "run1_restructured": {
-        "n": 0
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.2552,
+        "gap_pp": -25.52,
+        "z": -1.17,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
       },
       "run1_restructured_agent": {
         "bankroll_start": 10000.0,
-        "equity_end": 10000.0,
-        "return_pct": 0.0,
-        "max_drawdown_pct": 0.0,
-        "trades": 0,
+        "equity_end": 9806.75,
+        "return_pct": -1.933,
+        "max_drawdown_pct": 1.933,
+        "trades": 4,
         "wins": 0,
-        "win_rate": null,
-        "skips": 50,
+        "win_rate": 0.0,
+        "skips": 46,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
           "RELATIVE_SPREAD_TOO_WIDE": 35,
-          "SKIP": 50,
+          "SKIP": 46,
           "VENUE_HAIRCUT": 15,
-          "EDGE_BELOW_THRESHOLD": 15
+          "EDGE_BELOW_THRESHOLD": 4,
+          "THIN_EDGE_LONGSHOT": 7,
+          "PAPER_BUY": 4
         }
       },
       "run2_conservative": {
@@ -520,14 +1459,43 @@
           "RELATIVE_SPREAD_TOO_WIDE": 31,
           "SKIP": 44,
           "VENUE_HAIRCUT": 12,
-          "EDGE_BELOW_THRESHOLD": 13,
+          "EDGE_BELOW_THRESHOLD": 8,
+          "THIN_EDGE_LONGSHOT": 5,
           "EXTREME_CROWDING_SKIP": 6
         }
       },
       "run3_no_calibration": {
-        "n": 0
+        "n": 1,
+        "win_rate": 0.0,
+        "expected": 0.4615,
+        "gap_pp": -46.15,
+        "z": -0.93,
+        "flat_pnl": -10.1,
+        "staked": 10.0,
+        "max_drawdown": 10.1
       },
       "run3_no_calibration_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9949.5,
+        "return_pct": -0.505,
+        "max_drawdown_pct": 0.505,
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 49,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 49,
+          "EDGE_BELOW_THRESHOLD": 9,
+          "THIN_EDGE_LONGSHOT": 5,
+          "PAPER_BUY": 1
+        }
+      },
+      "gate_3pp": {
+        "n": 0
+      },
+      "gate_3pp_agent": {
         "bankroll_start": 10000.0,
         "equity_end": 10000.0,
         "return_pct": 0.0,
@@ -540,7 +1508,183 @@
         "reason_codes": {
           "RELATIVE_SPREAD_TOO_WIDE": 35,
           "SKIP": 50,
-          "EDGE_BELOW_THRESHOLD": 15
+          "VENUE_HAIRCUT": 15,
+          "EDGE_BELOW_THRESHOLD": 8,
+          "THIN_EDGE_LONGSHOT": 7
+        }
+      },
+      "gate_2pp": {
+        "n": 1,
+        "win_rate": 0.0,
+        "expected": 0.179,
+        "gap_pp": -17.9,
+        "z": -0.47,
+        "flat_pnl": -10.1,
+        "staked": 10.0,
+        "max_drawdown": 10.1
+      },
+      "gate_2pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9927.51,
+        "return_pct": -0.725,
+        "max_drawdown_pct": 0.725,
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 49,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 49,
+          "VENUE_HAIRCUT": 15,
+          "EDGE_BELOW_THRESHOLD": 7,
+          "THIN_EDGE_LONGSHOT": 7,
+          "PAPER_BUY": 1
+        }
+      },
+      "gate_1p5pp": {
+        "n": 1,
+        "win_rate": 0.0,
+        "expected": 0.179,
+        "gap_pp": -17.9,
+        "z": -0.47,
+        "flat_pnl": -10.1,
+        "staked": 10.0,
+        "max_drawdown": 10.1
+      },
+      "gate_1p5pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9927.51,
+        "return_pct": -0.725,
+        "max_drawdown_pct": 0.725,
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 49,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 49,
+          "VENUE_HAIRCUT": 15,
+          "EDGE_BELOW_THRESHOLD": 7,
+          "THIN_EDGE_LONGSHOT": 7,
+          "PAPER_BUY": 1
+        }
+      },
+      "gate_1pp": {
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.2552,
+        "gap_pp": -25.52,
+        "z": -1.17,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
+      },
+      "gate_1pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9806.75,
+        "return_pct": -1.933,
+        "max_drawdown_pct": 1.933,
+        "trades": 4,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 46,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 46,
+          "VENUE_HAIRCUT": 15,
+          "EDGE_BELOW_THRESHOLD": 4,
+          "THIN_EDGE_LONGSHOT": 7,
+          "PAPER_BUY": 4
+        }
+      },
+      "sizing_conservative": {
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.2552,
+        "gap_pp": -25.52,
+        "z": -1.17,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
+      },
+      "sizing_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9903.02,
+        "return_pct": -0.97,
+        "max_drawdown_pct": 0.97,
+        "trades": 4,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 46,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 46,
+          "VENUE_HAIRCUT": 15,
+          "EDGE_BELOW_THRESHOLD": 4,
+          "THIN_EDGE_LONGSHOT": 7,
+          "PAPER_BUY": 4
+        }
+      },
+      "sizing_moderate": {
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.2552,
+        "gap_pp": -25.52,
+        "z": -1.17,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
+      },
+      "sizing_moderate_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9806.75,
+        "return_pct": -1.933,
+        "max_drawdown_pct": 1.933,
+        "trades": 4,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 46,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 46,
+          "VENUE_HAIRCUT": 15,
+          "EDGE_BELOW_THRESHOLD": 4,
+          "THIN_EDGE_LONGSHOT": 7,
+          "PAPER_BUY": 4
+        }
+      },
+      "sizing_aggressive": {
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.2552,
+        "gap_pp": -25.52,
+        "z": -1.17,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
+      },
+      "sizing_aggressive_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9711.12,
+        "return_pct": -2.889,
+        "max_drawdown_pct": 2.889,
+        "trades": 4,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 46,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "RELATIVE_SPREAD_TOO_WIDE": 35,
+          "SKIP": 46,
+          "VENUE_HAIRCUT": 15,
+          "EDGE_BELOW_THRESHOLD": 4,
+          "THIN_EDGE_LONGSHOT": 7,
+          "PAPER_BUY": 4
         }
       }
     },
@@ -567,38 +1711,40 @@
         "skips": 220,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 195,
+          "THIN_EDGE_LONGSHOT": 24,
           "SKIP": 220,
+          "EDGE_BELOW_THRESHOLD": 171,
           "RELATIVE_SPREAD_TOO_WIDE": 25,
           "PAPER_BUY": 6
         }
       },
       "run1_restructured": {
-        "n": 2,
-        "win_rate": 0.5,
-        "expected": 0.2075,
-        "gap_pp": 29.25,
-        "z": 1.02,
-        "flat_pnl": 26.31,
-        "staked": 20.0,
-        "max_drawdown": 10.1
+        "n": 24,
+        "win_rate": 0.2917,
+        "expected": 0.2584,
+        "gap_pp": 3.33,
+        "z": 0.37,
+        "flat_pnl": 105.41,
+        "staked": 240.0,
+        "max_drawdown": 40.4
       },
       "run1_restructured_agent": {
         "bankroll_start": 10000.0,
-        "equity_end": 10253.28,
-        "return_pct": 2.533,
-        "max_drawdown_pct": 0.981,
-        "trades": 2,
-        "wins": 1,
-        "win_rate": 0.5,
-        "skips": 224,
+        "equity_end": 10671.05,
+        "return_pct": 6.711,
+        "max_drawdown_pct": 2.211,
+        "trades": 24,
+        "wins": 7,
+        "win_rate": 0.2917,
+        "skips": 202,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
           "VENUE_HAIRCUT": 51,
-          "EDGE_BELOW_THRESHOLD": 199,
-          "SKIP": 224,
+          "THIN_EDGE_LONGSHOT": 35,
+          "SKIP": 202,
           "RELATIVE_SPREAD_TOO_WIDE": 25,
-          "PAPER_BUY": 2
+          "EDGE_BELOW_THRESHOLD": 142,
+          "PAPER_BUY": 24
         }
       },
       "run2_conservative": {
@@ -616,29 +1762,242 @@
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
           "VENUE_HAIRCUT": 44,
-          "EDGE_BELOW_THRESHOLD": 197,
+          "THIN_EDGE_LONGSHOT": 31,
           "SKIP": 218,
           "RELATIVE_SPREAD_TOO_WIDE": 21,
+          "EDGE_BELOW_THRESHOLD": 166,
           "EXTREME_CROWDING_SKIP": 8
         }
       },
       "run3_no_calibration": {
-        "n": 0
+        "n": 16,
+        "win_rate": 0.1875,
+        "expected": 0.2993,
+        "gap_pp": -11.18,
+        "z": -0.98,
+        "flat_pnl": -43.6,
+        "staked": 160.0,
+        "max_drawdown": 70.86
       },
       "run3_no_calibration_agent": {
         "bankroll_start": 10000.0,
-        "equity_end": 10000.0,
-        "return_pct": 0.0,
-        "max_drawdown_pct": 0.0,
-        "trades": 0,
-        "wins": 0,
-        "win_rate": null,
-        "skips": 226,
+        "equity_end": 9790.94,
+        "return_pct": -2.091,
+        "max_drawdown_pct": 3.39,
+        "trades": 16,
+        "wins": 3,
+        "win_rate": 0.1875,
+        "skips": 210,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 201,
-          "SKIP": 226,
-          "RELATIVE_SPREAD_TOO_WIDE": 25
+          "THIN_EDGE_LONGSHOT": 26,
+          "SKIP": 210,
+          "EDGE_BELOW_THRESHOLD": 159,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "PAPER_BUY": 16
+        }
+      },
+      "gate_3pp": {
+        "n": 2,
+        "win_rate": 0.5,
+        "expected": 0.2075,
+        "gap_pp": 29.25,
+        "z": 1.02,
+        "flat_pnl": 26.31,
+        "staked": 20.0,
+        "max_drawdown": 10.1
+      },
+      "gate_3pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10253.28,
+        "return_pct": 2.533,
+        "max_drawdown_pct": 0.981,
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 0.5,
+        "skips": 224,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 51,
+          "THIN_EDGE_LONGSHOT": 35,
+          "SKIP": 224,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "EDGE_BELOW_THRESHOLD": 164,
+          "PAPER_BUY": 2
+        }
+      },
+      "gate_2pp": {
+        "n": 6,
+        "win_rate": 0.3333,
+        "expected": 0.1848,
+        "gap_pp": 14.85,
+        "z": 0.94,
+        "flat_pnl": 48.41,
+        "staked": 60.0,
+        "max_drawdown": 30.3
+      },
+      "gate_2pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10377.2,
+        "return_pct": 3.772,
+        "max_drawdown_pct": 2.286,
+        "trades": 6,
+        "wins": 2,
+        "win_rate": 0.3333,
+        "skips": 220,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 51,
+          "THIN_EDGE_LONGSHOT": 35,
+          "SKIP": 220,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "EDGE_BELOW_THRESHOLD": 160,
+          "PAPER_BUY": 6
+        }
+      },
+      "gate_1p5pp": {
+        "n": 9,
+        "win_rate": 0.3333,
+        "expected": 0.1901,
+        "gap_pp": 14.33,
+        "z": 1.1,
+        "flat_pnl": 66.89,
+        "staked": 90.0,
+        "max_drawdown": 40.4
+      },
+      "gate_1p5pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10521.01,
+        "return_pct": 5.21,
+        "max_drawdown_pct": 2.78,
+        "trades": 9,
+        "wins": 3,
+        "win_rate": 0.3333,
+        "skips": 217,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 51,
+          "THIN_EDGE_LONGSHOT": 35,
+          "SKIP": 217,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "EDGE_BELOW_THRESHOLD": 157,
+          "PAPER_BUY": 9
+        }
+      },
+      "gate_1pp": {
+        "n": 24,
+        "win_rate": 0.2917,
+        "expected": 0.2584,
+        "gap_pp": 3.33,
+        "z": 0.37,
+        "flat_pnl": 105.41,
+        "staked": 240.0,
+        "max_drawdown": 40.4
+      },
+      "gate_1pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10671.05,
+        "return_pct": 6.711,
+        "max_drawdown_pct": 2.211,
+        "trades": 24,
+        "wins": 7,
+        "win_rate": 0.2917,
+        "skips": 202,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 51,
+          "THIN_EDGE_LONGSHOT": 35,
+          "SKIP": 202,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "EDGE_BELOW_THRESHOLD": 142,
+          "PAPER_BUY": 24
+        }
+      },
+      "sizing_conservative": {
+        "n": 24,
+        "win_rate": 0.2917,
+        "expected": 0.2584,
+        "gap_pp": 3.33,
+        "z": 0.37,
+        "flat_pnl": 105.41,
+        "staked": 240.0,
+        "max_drawdown": 40.4
+      },
+      "sizing_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10335.94,
+        "return_pct": 3.359,
+        "max_drawdown_pct": 1.11,
+        "trades": 24,
+        "wins": 7,
+        "win_rate": 0.2917,
+        "skips": 202,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 51,
+          "THIN_EDGE_LONGSHOT": 35,
+          "SKIP": 202,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "EDGE_BELOW_THRESHOLD": 142,
+          "PAPER_BUY": 24
+        }
+      },
+      "sizing_moderate": {
+        "n": 24,
+        "win_rate": 0.2917,
+        "expected": 0.2584,
+        "gap_pp": 3.33,
+        "z": 0.37,
+        "flat_pnl": 105.41,
+        "staked": 240.0,
+        "max_drawdown": 40.4
+      },
+      "sizing_moderate_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 10671.05,
+        "return_pct": 6.711,
+        "max_drawdown_pct": 2.211,
+        "trades": 24,
+        "wins": 7,
+        "win_rate": 0.2917,
+        "skips": 202,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 51,
+          "THIN_EDGE_LONGSHOT": 35,
+          "SKIP": 202,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "EDGE_BELOW_THRESHOLD": 142,
+          "PAPER_BUY": 24
+        }
+      },
+      "sizing_aggressive": {
+        "n": 24,
+        "win_rate": 0.2917,
+        "expected": 0.2584,
+        "gap_pp": 3.33,
+        "z": 0.37,
+        "flat_pnl": 105.41,
+        "staked": 240.0,
+        "max_drawdown": 40.4
+      },
+      "sizing_aggressive_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 11004.63,
+        "return_pct": 10.046,
+        "max_drawdown_pct": 3.303,
+        "trades": 24,
+        "wins": 7,
+        "win_rate": 0.2917,
+        "skips": 202,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "VENUE_HAIRCUT": 51,
+          "THIN_EDGE_LONGSHOT": 35,
+          "SKIP": 202,
+          "RELATIVE_SPREAD_TOO_WIDE": 25,
+          "EDGE_BELOW_THRESHOLD": 142,
+          "PAPER_BUY": 24
         }
       }
     },
@@ -665,38 +2024,40 @@
         "skips": 61,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 38,
+          "EDGE_BELOW_THRESHOLD": 26,
           "SKIP": 61,
           "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "THIN_EDGE_LONGSHOT": 12,
           "PAPER_BUY": 3
         }
       },
       "run1_restructured": {
-        "n": 1,
+        "n": 4,
         "win_rate": 0.0,
-        "expected": 0.09,
-        "gap_pp": -9.0,
-        "z": -0.31,
-        "flat_pnl": -10.1,
-        "staked": 10.0,
-        "max_drawdown": 10.1
+        "expected": 0.27,
+        "gap_pp": -27.0,
+        "z": -1.22,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
       },
       "run1_restructured_agent": {
         "bankroll_start": 10000.0,
-        "equity_end": 9916.2,
-        "return_pct": -0.838,
-        "max_drawdown_pct": 0.838,
-        "trades": 1,
+        "equity_end": 9765.58,
+        "return_pct": -2.344,
+        "max_drawdown_pct": 2.344,
+        "trades": 4,
         "wins": 0,
         "win_rate": 0.0,
-        "skips": 63,
+        "skips": 60,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 40,
-          "SKIP": 63,
+          "PAPER_BUY": 4,
           "VENUE_HAIRCUT": 37,
+          "THIN_EDGE_LONGSHOT": 17,
+          "SKIP": 60,
           "RELATIVE_SPREAD_TOO_WIDE": 23,
-          "PAPER_BUY": 1
+          "EDGE_BELOW_THRESHOLD": 20
         }
       },
       "run2_conservative": {
@@ -713,30 +2074,243 @@
         "skips": 64,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 37,
+          "EDGE_BELOW_THRESHOLD": 24,
           "SKIP": 49,
           "VENUE_HAIRCUT": 23,
+          "THIN_EDGE_LONGSHOT": 13,
           "RELATIVE_SPREAD_TOO_WIDE": 12,
           "EXTREME_CROWDING_SKIP": 15
         }
       },
       "run3_no_calibration": {
-        "n": 0
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.4,
+        "gap_pp": -40.0,
+        "z": -1.15,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
       },
       "run3_no_calibration_agent": {
         "bankroll_start": 10000.0,
-        "equity_end": 10000.0,
-        "return_pct": 0.0,
-        "max_drawdown_pct": 0.0,
-        "trades": 0,
+        "equity_end": 9913.61,
+        "return_pct": -0.864,
+        "max_drawdown_pct": 0.864,
+        "trades": 2,
         "wins": 0,
-        "win_rate": null,
-        "skips": 64,
+        "win_rate": 0.0,
+        "skips": 62,
         "halted_by_drawdown_stop": 0,
         "reason_codes": {
-          "EDGE_BELOW_THRESHOLD": 41,
-          "SKIP": 64,
-          "RELATIVE_SPREAD_TOO_WIDE": 23
+          "PAPER_BUY": 2,
+          "EDGE_BELOW_THRESHOLD": 25,
+          "SKIP": 62,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "THIN_EDGE_LONGSHOT": 14
+        }
+      },
+      "gate_3pp": {
+        "n": 1,
+        "win_rate": 0.0,
+        "expected": 0.09,
+        "gap_pp": -9.0,
+        "z": -0.31,
+        "flat_pnl": -10.1,
+        "staked": 10.0,
+        "max_drawdown": 10.1
+      },
+      "gate_3pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9916.2,
+        "return_pct": -0.838,
+        "max_drawdown_pct": 0.838,
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 63,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 23,
+          "SKIP": 63,
+          "VENUE_HAIRCUT": 37,
+          "THIN_EDGE_LONGSHOT": 17,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "PAPER_BUY": 1
+        }
+      },
+      "gate_2pp": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.14,
+        "gap_pp": -14.0,
+        "z": -0.57,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "gate_2pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9850.67,
+        "return_pct": -1.493,
+        "max_drawdown_pct": 1.493,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 62,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 22,
+          "SKIP": 62,
+          "VENUE_HAIRCUT": 37,
+          "THIN_EDGE_LONGSHOT": 17,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "PAPER_BUY": 2
+        }
+      },
+      "gate_1p5pp": {
+        "n": 2,
+        "win_rate": 0.0,
+        "expected": 0.14,
+        "gap_pp": -14.0,
+        "z": -0.57,
+        "flat_pnl": -20.2,
+        "staked": 20.0,
+        "max_drawdown": 20.2
+      },
+      "gate_1p5pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9850.67,
+        "return_pct": -1.493,
+        "max_drawdown_pct": 1.493,
+        "trades": 2,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 62,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "EDGE_BELOW_THRESHOLD": 22,
+          "SKIP": 62,
+          "VENUE_HAIRCUT": 37,
+          "THIN_EDGE_LONGSHOT": 17,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "PAPER_BUY": 2
+        }
+      },
+      "gate_1pp": {
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.27,
+        "gap_pp": -27.0,
+        "z": -1.22,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
+      },
+      "gate_1pp_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9765.58,
+        "return_pct": -2.344,
+        "max_drawdown_pct": 2.344,
+        "trades": 4,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 60,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "PAPER_BUY": 4,
+          "VENUE_HAIRCUT": 37,
+          "THIN_EDGE_LONGSHOT": 17,
+          "SKIP": 60,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "EDGE_BELOW_THRESHOLD": 20
+        }
+      },
+      "sizing_conservative": {
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.27,
+        "gap_pp": -27.0,
+        "z": -1.22,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
+      },
+      "sizing_conservative_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9882.27,
+        "return_pct": -1.177,
+        "max_drawdown_pct": 1.177,
+        "trades": 4,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 60,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "PAPER_BUY": 4,
+          "VENUE_HAIRCUT": 37,
+          "THIN_EDGE_LONGSHOT": 17,
+          "SKIP": 60,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "EDGE_BELOW_THRESHOLD": 20
+        }
+      },
+      "sizing_moderate": {
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.27,
+        "gap_pp": -27.0,
+        "z": -1.22,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
+      },
+      "sizing_moderate_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9765.58,
+        "return_pct": -2.344,
+        "max_drawdown_pct": 2.344,
+        "trades": 4,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 60,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "PAPER_BUY": 4,
+          "VENUE_HAIRCUT": 37,
+          "THIN_EDGE_LONGSHOT": 17,
+          "SKIP": 60,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "EDGE_BELOW_THRESHOLD": 20
+        }
+      },
+      "sizing_aggressive": {
+        "n": 4,
+        "win_rate": 0.0,
+        "expected": 0.27,
+        "gap_pp": -27.0,
+        "z": -1.22,
+        "flat_pnl": -40.4,
+        "staked": 40.0,
+        "max_drawdown": 40.4
+      },
+      "sizing_aggressive_agent": {
+        "bankroll_start": 10000.0,
+        "equity_end": 9649.86,
+        "return_pct": -3.501,
+        "max_drawdown_pct": 3.501,
+        "trades": 4,
+        "wins": 0,
+        "win_rate": 0.0,
+        "skips": 60,
+        "halted_by_drawdown_stop": 0,
+        "reason_codes": {
+          "PAPER_BUY": 4,
+          "VENUE_HAIRCUT": 37,
+          "THIN_EDGE_LONGSHOT": 17,
+          "SKIP": 60,
+          "RELATIVE_SPREAD_TOO_WIDE": 23,
+          "EDGE_BELOW_THRESHOLD": 20
         }
       }
     }
@@ -748,9 +2322,9 @@
       "win_rate": 0.08
     },
     "run1_restructured": {
-      "n": 3,
-      "flat_pnl": 16.21,
-      "win_rate": 0.3333
+      "n": 50,
+      "flat_pnl": -106.1,
+      "win_rate": 0.18
     },
     "run2_conservative": {
       "n": 0,
@@ -758,9 +2332,44 @@
       "win_rate": null
     },
     "run3_no_calibration": {
-      "n": 0,
-      "flat_pnl": 0,
-      "win_rate": null
+      "n": 34,
+      "flat_pnl": -174.31,
+      "win_rate": 0.1471
+    },
+    "gate_3pp": {
+      "n": 3,
+      "flat_pnl": 16.21,
+      "win_rate": 0.3333
+    },
+    "gate_2pp": {
+      "n": 11,
+      "flat_pnl": -2.09,
+      "win_rate": 0.1818
+    },
+    "gate_1p5pp": {
+      "n": 14,
+      "flat_pnl": 16.39,
+      "win_rate": 0.2143
+    },
+    "gate_1pp": {
+      "n": 50,
+      "flat_pnl": -106.1,
+      "win_rate": 0.18
+    },
+    "sizing_conservative": {
+      "n": 50,
+      "flat_pnl": -106.1,
+      "win_rate": 0.18
+    },
+    "sizing_moderate": {
+      "n": 50,
+      "flat_pnl": -106.1,
+      "win_rate": 0.18
+    },
+    "sizing_aggressive": {
+      "n": 50,
+      "flat_pnl": -106.1,
+      "win_rate": 0.18
     }
   },
   "not_tested": [

@@ -41,7 +41,8 @@ def run_pipeline(markets, risk, modifier=None, orientation=0, crowd=None,
             max_probability=risk.max_probability,
             fundamentals=modifier, orientation=orientation,
             crowd=crowd, phase=phase, surprise_sign=surprise_sign,
-            news_decision=news_decision))
+            news_decision=news_decision,
+            active_mode=getattr(risk, 'active_mode', True)))
     decisions.sort(key=lambda d: d.edge, reverse=True)
     apply_correlation_cap(decisions, risk.bankroll,
                           risk.max_group_exposure_pct)

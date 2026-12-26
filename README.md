@@ -273,7 +273,8 @@ rumour plus diverging fundamentals flags a contrarian NO candidate
 ("buy the rumour, sell the fact"); fundamentals agreeing with the
 crowd means follow at half size; a fact surprise against the crowd
 means skip, not fight momentum. Hard caps: probability shift at most
-5pp (+3pp contrarian), stake multiplier at most 1.0, all exposure
+5pp (+3pp contrarian), stake multiplier at most 1.0 (1.25 only for
+strong cross-confirmed candidates, per-position cap 3% then), all exposure
 caps still apply, orientation must be declared (`--orientation`)
 before any shift is allowed. Crowding backtested 26 Dec 2026
 ([BACKTEST-CONTRARIAN.md](BACKTEST-CONTRARIAN.md)): fading crowded
@@ -291,9 +292,10 @@ Unknown keys and credential-like keys in config files are rejected.
 |---|---|---|
 | `mode` | `scan` | `scan` / `paper` / `auto-trade` |
 | `bankroll` | 1000 | paper bankroll for sizing |
-| `min_edge` | 0.03 | minimum edge in probability points |
+| `min_edge` | 0.01 | active gate (confirmed candidates 0.005; thin-edge longshot floor 0.15) |
+| `active_mode` | true | confirmed thin-edge entries + aggressive confirmed sizing |
 | `max_stake_pct` | 0.02 | per-market stake cap |
-| `max_total_exposure_pct` | 0.10 | total exposure cap |
+| `max_total_exposure_pct` | 0.15 | total exposure cap |
 | `max_group_exposure_pct` | 0.04 | per event/neg-risk group cap (correlation guard) |
 | `max_daily_loss_pct` | 0.05 | enforced daily loss cap: today's realized loss + committed paper stake + new stake (worst case) may not exceed this fraction of bankroll |
 | `min_liquidity` | 1000 | skip thinner markets |

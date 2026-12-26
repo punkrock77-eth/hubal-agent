@@ -9,15 +9,20 @@ stay as reported in BACKTEST-2026.md and are not rerun here.
 
 Variants (explicit, apple-to-apple):
   baseline_old   pre-restructure heuristic: momentum x0.25 cap 3pp,
-                 no venue haircut, Kelly on unshrunk edge
-  run1_restructured  parameters.py as shipped: momentum x0.10 cap
-                 1pp, venue haircuts, half-shrunk Kelly edge
-  run2_conservative  run1 + min_edge 5pp + skip extreme crowding
-                 (score >= 0.75): smaller shift/size appetite
-  run3_no_calibration  run1 price heuristic but venue haircut off
-                 (the calibration/contrarian layer removed;
-                 fundamentals absent historically, so this isolates
-                 the haircut effect)
+                 no venue haircut, Kelly on unshrunk edge, 3pp gate
+  run1_restructured  parameters.py as shipped (active gate 1pp +
+                 thin-edge longshot floor 0.15, venue haircuts)
+  run2_conservative  5pp gate + skip extreme crowding (score >= 0.75)
+  run3_no_calibration  active gate but venue haircut off
+  gate_3pp / gate_2pp / gate_1p5pp / gate_1pp
+                 gate grid, moderate sizing (cap 2%, half-Kelly on
+                 half-shrunk edge); thin-edge floor applies to all
+  sizing_conservative / sizing_moderate / sizing_aggressive
+                 at the 1pp gate: cap 1% quarter-Kelly / cap 2%
+                 half-Kelly / cap 3% half-Kelly on 75%-shrunk edge
+                 (aggressive sizing proxy: historical caches have no
+                 confirmation signals, so this sizes every trade as
+                 if confirmed — an upper bound on aggression)
 
 Historical caches carry no insider/news/political timestamps, so
 the fundamental/news layers cannot be backtested here and are not
@@ -38,22 +43,54 @@ from backtest_contrarian import load_rows, summarise
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
+VARIANT_CONFIG = {
+    # variant: (min_edge, skip_extreme, max_stake_pct, kelly_fraction,
+    #           kelly_edge_shrink)
+    "baseline_old": (0.03, False, 0.02, 0.5, 1.0),
+    "run1_restructured": (0.01, False, 0.02, 0.5, 0.5),
+    "run2_conservative": (0.05, True, 0.01, 0.5, 0.5),
+    "run3_no_calibration": (0.01, False, 0.02, 0.5, 0.5),
+    "gate_3pp": (0.03, False, 0.02, 0.5, 0.5),
+    "gate_2pp": (0.02, False, 0.02, 0.5, 0.5),
+    "gate_1p5pp": (0.015, False, 0.02, 0.5, 0.5),
+    "gate_1pp": (0.01, False, 0.02, 0.5, 0.5),
+    "sizing_conservative": (0.01, False, 0.01, 0.25, 0.5),
+    "sizing_moderate": (0.01, False, 0.02, 0.5, 0.5),
+    "sizing_aggressive": (0.01, False, 0.03, 0.5, 0.75),
+}
+
+
+def _apply_variant(variant):
+    min_edge, skip_extreme, max_stake_pct, kelly_fraction, shrink = \
+        VARIANT_CONFIG[variant]
+    if variant == "baseline_old":
+        strategy.MOMENTUM_WEIGHT = 0.25
+        strategy.MOMENTUM_CAP = 0.03
+        strategy.LONGSHOT_SHRINK = 0.04
+        strategy.venue_haircut = lambda venue, price: 0.0
+    elif variant == "run3_no_calibration":
+        strategy.venue_haircut = lambda venue, price: 0.0
+    strategy.KELLY_FRACTION = kelly_fraction
+    strategy.KELLY_EDGE_SHRINK = shrink
+    return min_edge, skip_extreme, max_stake_pct
+
+
+def _save_strategy():
+    return (strategy.MOMENTUM_WEIGHT, strategy.MOMENTUM_CAP,
+            strategy.KELLY_EDGE_SHRINK, strategy.KELLY_FRACTION,
+            strategy.venue_haircut, strategy.LONGSHOT_SHRINK)
+
+
+def _restore_strategy(saved):
+    (strategy.MOMENTUM_WEIGHT, strategy.MOMENTUM_CAP,
+     strategy.KELLY_EDGE_SHRINK, strategy.KELLY_FRACTION,
+     strategy.venue_haircut, strategy.LONGSHOT_SHRINK) = saved
+
+
 def run_variant(rows, variant):
-    saved = (strategy.MOMENTUM_WEIGHT, strategy.MOMENTUM_CAP,
-             strategy.KELLY_EDGE_SHRINK, strategy.venue_haircut,
-             strategy.LONGSHOT_SHRINK)
-    min_edge, skip_extreme = 0.03, False
+    saved = _save_strategy()
     try:
-        if variant == "baseline_old":
-            strategy.MOMENTUM_WEIGHT = 0.25
-            strategy.MOMENTUM_CAP = 0.03
-            strategy.KELLY_EDGE_SHRINK = 1.0
-            strategy.LONGSHOT_SHRINK = 0.04
-            strategy.venue_haircut = lambda venue, price: 0.0
-        elif variant == "run2_conservative":
-            min_edge, skip_extreme = 0.05, True
-        elif variant == "run3_no_calibration":
-            strategy.venue_haircut = lambda venue, price: 0.0
+        min_edge, skip_extreme, max_stake_pct = _apply_variant(variant)
         trades = []
         for r in rows:
             if skip_extreme:
@@ -66,7 +103,8 @@ def run_variant(rows, variant):
                        spread=r.get("spread") if r.get("spread")
                        is not None else 0.01,
                        price_change_24h=r.get("chg24") or 0.0)
-            d = strategy.decide(m, bankroll=1000.0, min_edge=min_edge)
+            d = strategy.decide(m, bankroll=1000.0, min_edge=min_edge,
+                                max_stake_pct=max_stake_pct)
             if d.action != "PAPER_BUY":
                 continue
             won = r["resolved_yes"] if d.side == "YES" \
@@ -74,13 +112,10 @@ def run_variant(rows, variant):
             trades.append((r["close"], d.implied, won))
         return summarise(trades)
     finally:
-        (strategy.MOMENTUM_WEIGHT, strategy.MOMENTUM_CAP,
-         strategy.KELLY_EDGE_SHRINK, strategy.venue_haircut,
-         strategy.LONGSHOT_SHRINK) = saved
+        _restore_strategy(saved)
 
 
-VARIANTS = ("baseline_old", "run1_restructured", "run2_conservative",
-            "run3_no_calibration")
+VARIANTS = tuple(VARIANT_CONFIG)
 
 
 AGENT_BANKROLL = 10_000.0
@@ -96,21 +131,9 @@ def run_agent_variant(rows, variant):
     multiplier is 1.0 here and that limit is stated, not filled in.
     Costs identical to flat mode: slippage +0.005, fee 1% of stake.
     """
-    saved = (strategy.MOMENTUM_WEIGHT, strategy.MOMENTUM_CAP,
-             strategy.KELLY_EDGE_SHRINK, strategy.venue_haircut,
-             strategy.LONGSHOT_SHRINK)
-    min_edge, skip_extreme, max_stake_pct = 0.03, False, 0.02
+    saved = _save_strategy()
     try:
-        if variant == "baseline_old":
-            strategy.MOMENTUM_WEIGHT = 0.25
-            strategy.MOMENTUM_CAP = 0.03
-            strategy.KELLY_EDGE_SHRINK = 1.0
-            strategy.LONGSHOT_SHRINK = 0.04
-            strategy.venue_haircut = lambda venue, price: 0.0
-        elif variant == "run2_conservative":
-            min_edge, skip_extreme, max_stake_pct = 0.05, True, 0.01
-        elif variant == "run3_no_calibration":
-            strategy.venue_haircut = lambda venue, price: 0.0
+        min_edge, skip_extreme, max_stake_pct = _apply_variant(variant)
         equity = peak = AGENT_BANKROLL
         max_dd = 0.0
         trades = wins = skips = halted = 0
@@ -159,9 +182,7 @@ def run_agent_variant(rows, variant):
                 "skips": skips, "halted_by_drawdown_stop": halted,
                 "reason_codes": codes}
     finally:
-        (strategy.MOMENTUM_WEIGHT, strategy.MOMENTUM_CAP,
-         strategy.KELLY_EDGE_SHRINK, strategy.venue_haircut,
-         strategy.LONGSHOT_SHRINK) = saved
+        _restore_strategy(saved)
 
 
 def main():
@@ -226,10 +247,15 @@ def write_markdown(results, totals):
         "",
         "Same cached venue/periods and costs as BACKTEST-CONTRARIAN.md:",
         "entry close-24h, flat $10 per agent PAPER_BUY, slippage +0.005,",
-        "fee 1%. Variants: `baseline_old` (pre-restructure heuristic),",
-        "`run1_restructured` (parameters.py as shipped),",
-        "`run2_conservative` (min_edge 5pp + skip extreme crowding),",
-        "`run3_no_calibration` (venue haircut off, isolating that layer).",
+        "fee 1%. Variants: `baseline_old` (pre-restructure, 3pp gate),",
+        "`run1_restructured` (shipped active gate 1pp + thin-edge",
+        "longshot floor 0.15), `run2_conservative` (5pp + skip extreme",
+        "crowding), `run3_no_calibration` (venue haircut off),",
+        "`gate_*` grid at moderate sizing, `sizing_*` at the 1pp gate",
+        "(conservative cap1% quarter-Kelly / moderate cap2% half-Kelly",
+        "/ aggressive cap3% half-Kelly on 75%-shrunk edge; aggressive",
+        "sizes every historical trade as if confirmed, an upper bound",
+        "since caches carry no confirmation signals).",
         "Fundamental/news layers are NOT in this backtest: caches carry",
         "no insider/news timestamps and none were invented. predict.fun",
         "rows were not retained; its band numbers stay in BACKTEST-2026.md.",
@@ -277,11 +303,14 @@ def write_markdown(results, totals):
                 f"{a['trades']} | {wr} | {a['skips']} |")
     lines += [
         "",
-        "Reading honestly: agent trade counts are small because the",
-        "3pp min-edge gate rejects most markets, which is the design.",
-        "Differences between variants on n this small are noise unless",
-        "they persist across periods; the best-looking variant is not",
-        "an edge claim. Forward-test on paper before believing any of it.",
+        "Reading honestly: the old 3pp gate made 3 trades from 1,034",
+        "markets. Loosening without the thin-edge floor buys deep",
+        "longshots (win ~11%, worst period at the -10% drawdown stop).",
+        "The shipped 1pp gate + 0.15 floor trades tens of times with",
+        "controlled drawdown and near-breakeven aggregate after costs;",
+        "that is an activity/risk trade-off for forward-testing, not",
+        "an edge claim. Aggressive sizing scales both wins and bleed.",
+        "Forward-test on paper before believing any of it.",
         "",
     ]
     with open(os.path.join(ROOT, "BACKTEST-PIPELINE.md"), "w") as fh:

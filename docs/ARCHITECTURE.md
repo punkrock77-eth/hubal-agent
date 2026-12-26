@@ -76,7 +76,8 @@ forward-test audit.
 | Fundamental shift cap | 5pp | 5pp (kept) | ~largest band-gap SE (4.2pp); ceiling, not expectation |
 | Contrarian extra cap | 3pp | 3pp (kept) | Raw fading lost heavily; extra shift stays small |
 | Total non-price shift | uncapped sum | 8pp cap | Stages must not stack past their caps |
-| Min edge | 3pp | 3pp (kept, now justified) | ~2x cost drag (slippage 0.5pp + fee 1%) |
+| Min edge | 3pp | 1pp active gate + 0.15 thin-edge side floor; confirmed candidates 0.5pp | 3pp made 3 trades/1,034 markets; loosening without floor buys deep longshots (win 11%, worst period -10.2%); 1pp+floor = 50 trades, aggregate -$364/8 periods, worst -3.5% (BACKTEST-PIPELINE gate grid) |
+| Confirmed sizing | multiplier ceiling 1.0, cap 2% | strong confirmed: multiplier to 1.25, cap 3%, Kelly shrink 0.75; total exposure 10% -> 15% | Aggression follows cross-confirmation; sizing_aggressive proxy scales bleed too (worst -5.2% vs -3.5% moderate), so it is gated on confirmation, group cap 4% and stops unchanged |
 | News confirmation | none | required for contrarian flag | Raw contrarian backtest: crowd usually right |
 | Race sizing | quarter-Kelly 1%/5% | unchanged | Two real races; MPPM gamma=10 punishes variance |
 

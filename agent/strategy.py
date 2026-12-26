@@ -31,9 +31,12 @@ the expected output.
 """
 import math
 from .models import Market, Decision
-from .parameters import (KELLY_EDGE_SHRINK, KELLY_FRACTION, LONGSHOT_SHRINK,
+from .parameters import (CONFIRMED_KELLY_EDGE_SHRINK, CONFIRMED_MAX_STAKE_PCT,
+                         CONFIRMED_MIN_EDGE, CONFIRMED_SIZE_CAP,
+                         KELLY_EDGE_SHRINK, KELLY_FRACTION, LONGSHOT_SHRINK,
                          MAX_SIZE_MULTIPLIER, MAX_TOTAL_SHIFT,
                          MOMENTUM_CAP, MOMENTUM_WEIGHT, SPREAD_SHRINK_CAP,
+                         THIN_EDGE_MAX, THIN_EDGE_MIN_SIDE_PROB,
                          venue_haircut)
 
 def clamp(x, lo=0.01, hi=0.99): return max(lo, min(hi, x))
@@ -74,11 +77,12 @@ def kelly(p_win: float, price: float) -> float:
     f = (p_win * b - (1.0 - p_win)) / b
     return max(0.0, f)
 
-def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
+def decide(m: Market, bankroll=1000.0, min_edge=0.01, kelly_cap=None,
            max_stake_pct=0.02, min_liquidity=1000.0, max_spread=0.10,
            min_probability=0.0, max_probability=1.0,
            fundamentals=None, orientation=1, crowd=None,
-           phase="none", surprise_sign=0, news_decision=None) -> Decision:
+           phase="none", surprise_sign=0, news_decision=None,
+           active_mode=True) -> Decision:
     """Run one market through the pipeline stages above.
 
     fundamentals: optional FundamentalModifier (insider/macro/politics;
@@ -97,6 +101,8 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
         codes.append("VENUE_HAIRCUT")
     size_multiplier = 1.0
     total_shift = 0.0
+    confirmed_side = None      # side a confirmed candidate points to
+    strong_confirmed = False   # cross-confirmed: aggressive sizing
 
     def apply_shift(shift, label):
         """Apply a non-price shift inside the 8pp total cap."""
@@ -134,6 +140,14 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
         if news_decision.skip:
             guard_skip = (f"skip: news decision {news_decision.state}/SKIP "
                           f"[{','.join(news_decision.reason_codes)}]")
+        elif news_decision.action == "CONTRARIAN_CANDIDATE" \
+                and news_decision.candidate_side:
+            confirmed_side = news_decision.candidate_side
+            strong_confirmed = bool(news_decision.confirmations)
+        elif news_decision.action == "FOLLOW_SMALL" \
+                and news_decision.crowding_side:
+            confirmed_side = news_decision.crowding_side
+            strong_confirmed = bool(news_decision.confirmations)
     elif crowd is not None and fundamentals is not None and orientation:
         from .fundamentals import crowding_signal, assess_contrarian
         crowding = crowding_signal(m.yes_price, m.price_change_24h, crowd)
@@ -143,6 +157,10 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
         reasons += assess.reasons
         if assess.candidate_side:
             codes.append("CONTRARIAN_CANDIDATE")
+            confirmed_side = assess.candidate_side
+            # Contrarian flag already required fundamental divergence;
+            # aligned fundamental score makes it strong-confirmed.
+            strong_confirmed = abs(fundamentals.score) >= 0.3
         if assess.prob_shift_yes:
             apply_shift(assess.prob_shift_yes, "contrarian_shift")
         size_multiplier *= assess.size_multiplier
@@ -150,7 +168,7 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
             guard_skip = ("skip: contrarian guard (fact surprise against "
                           "the crowd, price discovery in progress)")
             codes.append("SURPRISE_AGAINST_CROWD")
-    size_multiplier = max(0.0, min(MAX_SIZE_MULTIPLIER, size_multiplier))
+    size_multiplier = max(0.0, min(MAX_SIZE_MULTIPLIER, size_multiplier))  # base cap; strong-confirmed boost applied at sizing
 
     # Stage 7: model probability vs price, both sides.
     yes_edge = fair - m.yes_price
@@ -160,7 +178,21 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
         side, implied, fair_side, edge = "YES", m.yes_price, fair, yes_edge
     else:
         side, implied, fair_side, edge = "NO", (m.no_price or 1-m.yes_price), no_fair, no_edge
-    reasons.append(f"side={side} edge={edge:+.3f} min_edge={min_edge}")
+    if confirmed_side is None and fundamentals is not None and orientation \
+            and abs(fundamentals.score) >= 0.3 \
+            and (fundamentals.score * orientation > 0) == (side == "YES"):
+        confirmed_side = side
+        codes.append("FUNDAMENTAL_CONFIRMED")
+    confirmed = bool(active_mode and confirmed_side == side
+                     and not guard_skip)
+    if confirmed:
+        codes.append("CONFIRMED_CANDIDATE")
+        if strong_confirmed:
+            codes.append("STRONG_CONFIRMED")
+    eff_min_edge = min(min_edge, CONFIRMED_MIN_EDGE) if confirmed else min_edge
+    reasons.append(f"side={side} edge={edge:+.3f} min_edge={eff_min_edge}"
+                   + (" (confirmed thin-edge gate)" if confirmed
+                      and eff_min_edge < min_edge else ""))
     if 0 < implied < 1:
         ev = fair_side * (1.0 / implied - 1.0) - (1.0 - fair_side)
         reasons.append(f"ev_per_unit={ev:+.4f} (fair {fair_side:.3f} vs price {implied:.3f})")
@@ -191,19 +223,34 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
         codes.append("RELATIVE_SPREAD_TOO_WIDE")
         reasons.append(f"skip: spread {m.spread:.3f} > 25% of smaller side "
                        f"{min(implied, 1.0 - implied):.3f} (thin book)")
-    elif edge < min_edge:
+    elif edge < THIN_EDGE_MAX and implied < THIN_EDGE_MIN_SIDE_PROB:
+        codes.append("THIN_EDGE_LONGSHOT")
+        reasons.append(f"skip: thin edge {edge:+.3f} on deep longshot "
+                       f"implied {implied:.3f} < {THIN_EDGE_MIN_SIDE_PROB} "
+                       "(haircut lottery, not information)")
+    elif edge < eff_min_edge:
         codes.append("EDGE_BELOW_THRESHOLD")
         reasons.append("skip: edge below threshold (no proven mispricing)")
     else:
-        eff_kelly_cap = 2.0 * max_stake_pct if kelly_cap is None else kelly_cap
+        eff_max_stake_pct = max_stake_pct
+        eff_size_multiplier = size_multiplier
+        shrink = KELLY_EDGE_SHRINK
+        if confirmed and strong_confirmed:
+            eff_max_stake_pct = max(max_stake_pct, CONFIRMED_MAX_STAKE_PCT)
+            eff_size_multiplier = min(CONFIRMED_SIZE_CAP,
+                                      size_multiplier * CONFIRMED_SIZE_CAP)
+            shrink = CONFIRMED_KELLY_EDGE_SHRINK
+            codes.append("AGGRESSIVE_CONFIRMED_SIZING")
+        eff_kelly_cap = 2.0 * eff_max_stake_pct if kelly_cap is None else kelly_cap
         # Kelly on a half-shrunk edge: Wilson lower-bound Kelly was
         # zero in every backtest bucket, so the point edge is halved
         # before sizing (parameters.KELLY_EDGE_SHRINK).
-        p_kelly = implied + KELLY_EDGE_SHRINK * edge
+        p_kelly = implied + shrink * edge
         raw_kf = kelly(p_kelly, implied)
         kf = min(raw_kf, eff_kelly_cap)
         stake = round(min(bankroll * kf * KELLY_FRACTION,
-                          bankroll * max_stake_pct) * size_multiplier, 2)
+                          bankroll * eff_max_stake_pct)
+                      * eff_size_multiplier, 2)
         if stake <= 0:
             codes.append("KELLY_STAKE_ZERO")
             reasons.append("skip: Kelly stake zero")
@@ -212,9 +259,9 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
             codes.append("PAPER_BUY")
             binds = "per-market cap" if raw_kf > eff_kelly_cap else "half-Kelly"
             reasons.append(f"half-Kelly capped stake={stake} "
-                           f"(size x{size_multiplier:.2f}, kelly={kf:.3f} on "
-                           f"half-shrunk edge, kelly_cap={eff_kelly_cap:.3f}, "
-                           f"cap {max_stake_pct:.0%} bankroll, binding={binds})")
+                           f"(size x{eff_size_multiplier:.2f}, kelly={kf:.3f} on "
+                           f"{shrink:.0%}-shrunk edge, kelly_cap={eff_kelly_cap:.3f}, "
+                           f"cap {eff_max_stake_pct:.0%} bankroll, binding={binds})")
     if action == "SKIP" and "SKIP" not in codes:
         codes.append("SKIP")
     return Decision(m.venue, m.market_id, m.question, side, round(implied,4),
