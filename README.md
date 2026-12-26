@@ -260,6 +260,10 @@ favourite-band gaps, shrunk; momentum cut; Kelly on half-shrunk
 edge; size multiplier ceiling 1.0). Architecture, state machine and
 old-vs-new parameter table: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Three-variant backtest: [BACKTEST-PIPELINE.md](BACKTEST-PIPELINE.md).
+Four-platform three-run backtest over the longest cached range per
+platform (Polymarket 2023-2026, Kalshi 2021-2026, Opinion 2025-2026,
+predict.fun 2026), one compounding bankroll per platform:
+[BACKTEST-4PLATFORM.md](BACKTEST-4PLATFORM.md).
 
 ## Fundamental modifier + contrarian layer (26 Dec 2026)
 
