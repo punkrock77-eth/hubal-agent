@@ -119,7 +119,7 @@ VARIANTS = tuple(VARIANT_CONFIG)
 
 
 AGENT_BANKROLL = 10_000.0
-from agent.parameters import DRAWDOWN_STOP_PCT  # -5% from peak (user-set)
+from agent.parameters import DRAWDOWN_STOP_PCT  # -10% from peak (user-set)
 
 
 def run_agent_variant(rows, variant):
@@ -287,7 +287,7 @@ def write_markdown(results, totals):
     lines += ["", "## Agent-decision mode (primary)", "",
               "Bankroll $10,000 paper, compounding, stake from the",
               "pipeline itself (half-Kelly on half-shrunk edge, caps,",
-              "size multipliers), drawdown stop at -5% from peak (user-set).",
+              "size multipliers), drawdown stop at -10% from peak (user-set).",
               "Fundamental/news modifiers absent historically (no",
               "timestamp join), multiplier 1.0, stated not invented.",
               "Flat $10 above is reference only.", "",

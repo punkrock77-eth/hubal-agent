@@ -5,8 +5,9 @@ Longest real historical range available per platform from local caches
 (no invented rows): Polymarket 2023-2026, Kalshi 2021-2022 + 2026,
 Opinion 2025-2026, predict.fun 2026 (240 retained rows). Rows deduped
 by market id per platform, sorted by close, one $10,000 paper bankroll
-compounding across the full range, drawdown stop -5% from peak (user-set 26 Dec 2026,
-tightened from -10%).
+compounding across the full range. Aggressive profile default,
+drawdown stop -10% from peak, profit target +5% per trade
+(user-set 26 Dec 2026; stop reset from -5% same day).
 Entry close-24h, slippage +0.005, fee 1% of stake (same costs as
 BACKTEST-PIPELINE.md). Stake is the agent's own decision (pipeline
 Kelly + caps), never flat; flat $10 PnL is reference only.
@@ -32,13 +33,14 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from agent import strategy
-from agent.parameters import DRAWDOWN_STOP_PCT
+from agent.parameters import DRAWDOWN_STOP_PCT, PROFIT_TARGET_PCT
 from agent.models import Market
 from backtest_contrarian import load_rows
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BANKROLL = 10_000.0
-DD_STOP = DRAWDOWN_STOP_PCT
+DD_STOP = DRAWDOWN_STOP_PCT  # 0.10 user-set
+TP_PCT = PROFIT_TARGET_PCT  # 0.05 user-set
 
 RUNS = {
     # run: (min_edge, max_stake_pct, kelly_fraction, kelly_edge_shrink)
@@ -62,18 +64,32 @@ def platform_rows():
             for v, d in by.items()}
 
 
-def run(rows, cfg):
+# Exit-rule configs compared per run. Historical caches carry only
+# entry (close-24h) and settlement prices: there is no intra-trade
+# price path, so a +5% take-profit cannot be filled honestly. The
+# tp_bound config caps each winning trade's profit at +5% of stake
+# (settlement-cap bound): it understates winners that would have
+# overshot and ignores losers that may have touched +5% before
+# losing. It is a bound for comparison, not a path backtest.
+EXIT_CONFIGS = {
+    "dd5_no_tp": (0.05, False),
+    "dd10_no_tp": (0.10, False),
+    "dd10_tp_bound": (0.10, True),
+}
+
+
+def run(rows, cfg, dd_stop=DD_STOP, tp_cap=False):
     min_edge, cap, kelly_frac, shrink = cfg
     saved = (strategy.KELLY_FRACTION, strategy.KELLY_EDGE_SHRINK)
     strategy.KELLY_FRACTION, strategy.KELLY_EDGE_SHRINK = kelly_frac, shrink
     try:
         equity = peak = BANKROLL
         max_dd = 0.0
-        trades = wins = skips = halted = 0
+        trades = wins = skips = halted = tp_capped = 0
         flat_pnl = 0.0
         codes = Counter()
         for r in rows:
-            if peak > 0 and (peak - equity) / peak >= DD_STOP:
+            if peak > 0 and (peak - equity) / peak >= dd_stop:
                 halted += 1
                 codes["DRAWDOWN_STOP"] += 1
                 continue
@@ -94,6 +110,9 @@ def run(rows, cfg):
             eff = min(0.99, d.implied + 0.005)
             pnl = (d.stake / eff - d.stake if won else -d.stake) \
                 - 0.01 * d.stake
+            if tp_cap and won and pnl > TP_PCT * d.stake:
+                pnl = TP_PCT * d.stake
+                tp_capped += 1
             flat_pnl += (10 / eff - 10 if won else -10) - 0.10
             equity += pnl
             trades += 1
@@ -107,6 +126,7 @@ def run(rows, cfg):
                 "trades": trades, "wins": wins,
                 "win_rate": round(wins / trades, 4) if trades else None,
                 "skips": skips, "halted_by_drawdown_stop": halted,
+                "tp_capped_trades": tp_capped,
                 "flat10_pnl_reference": round(flat_pnl, 2),
                 "top_skip_reasons": codes.most_common(5)}
     finally:
@@ -122,10 +142,14 @@ def main():
         results[venue] = {
             "rows": len(rows),
             "range": [f(rows[0]["close"]), f(rows[-1]["close"])],
-            "runs": {name: run(rows, cfg) for name, cfg in RUNS.items()},
+            "runs": {name: {ec: run(rows, cfg, dd, tp)
+                            for ec, (dd, tp) in EXIT_CONFIGS.items()}
+                     for name, cfg in RUNS.items()},
         }
     out = {"generated": datetime.now(timezone.utc).isoformat(),
            "bankroll": BANKROLL, "drawdown_stop_pct": DD_STOP * 100,
+           "profit_target_pct": TP_PCT * 100,
+           "exit_configs": list(EXIT_CONFIGS),
            "costs": {"slippage": 0.005, "fee_pct": 0.01},
            "runs": {k: {"min_edge": v[0], "max_stake_pct": v[1],
                         "kelly_fraction": v[2], "kelly_edge_shrink": v[3]}
@@ -144,8 +168,9 @@ def main():
         "",
         "Longest real range per platform, rows deduped by market id,",
         "one $10,000 paper bankroll compounding across the full range,",
-        "drawdown stop -5% from peak (user-set 26 Dec 2026, "
-        "tightened from -10%). Entry close-24h, slippage",
+        "aggressive profile default, drawdown stop -10% from peak "
+        "and profit target +5% per trade (user-set 26 Dec 2026; "
+        "stop reset from -5% same day). Entry close-24h, slippage",
         "+0.005, fee 1%. Stake is the agent's own pipeline decision,",
         "never flat; flat $10 PnL is reference only. Run 1 aggressive",
         "(gate 1pp, cap 3%, half-Kelly on 75%-shrunk edge) sizes every",
@@ -156,25 +181,34 @@ def main():
         "layers are NOT in this backtest: no historical timestamp join",
         "exists in the caches and none was invented.",
         "",
-        "| Platform (range, rows) | Run | Trades | Win rate | Equity end | Return | PnL | MaxDD | Flat $10 ref |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        "Exit configs compared: dd5_no_tp (previous -5% stop),",
+        "dd10_no_tp (current stop, no profit target), dd10_tp_bound",
+        "(current stop plus +5% profit target as a settlement cap:",
+        "caches have no intra-trade price path, so winning profit is",
+        "capped at +5% of stake as a bound, not a claimed path fill;",
+        "losers that may have touched +5% first are not credited).",
+        "",
+        "| Platform (range, rows) | Run | Exit config | Trades | Win rate | Return | PnL | MaxDD | TP-capped |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     for venue, r in results.items():
-        for name, s in r["runs"].items():
-            wr = f"{s['win_rate']:.1%}" if s["win_rate"] is not None else "—"
-            lines.append(
-                f"| {venue} ({r['range'][0]}..{r['range'][1]}, "
-                f"{r['rows']}) | {name} | {s['trades']} | {wr} | "
-                f"${s['equity_end']:,.2f} | {s['return_pct']:+.3f}% | "
-                f"${s['pnl']:+,.2f} | {s['max_drawdown_pct']:.2f}% | "
-                f"${s['flat10_pnl_reference']:+.2f} |")
+        for name, by_exit in r["runs"].items():
+            for ec, s in by_exit.items():
+                wr = f"{s['win_rate']:.1%}" if s["win_rate"] is not None else "—"
+                lines.append(
+                    f"| {venue} ({r['range'][0]}..{r['range'][1]}, "
+                    f"{r['rows']}) | {name} | {ec} | {s['trades']} | {wr} | "
+                    f"{s['return_pct']:+.3f}% | ${s['pnl']:+,.2f} | "
+                    f"{s['max_drawdown_pct']:.2f}% | {s['tp_capped_trades']} |")
     lines += ["", "## Top skip reasons per platform/run", ""]
     for venue, r in results.items():
-        for name, s in r["runs"].items():
+        for name, by_exit in r["runs"].items():
+            s = by_exit["dd10_tp_bound"]
             reasons = ", ".join(f"{c}×{n}"
                                 for c, n in s["top_skip_reasons"]) or "—"
-            lines.append(f"- {venue} {name}: skips {s['skips']}, "
-                         f"halted {s['halted_by_drawdown_stop']}; {reasons}")
+            lines.append(f"- {venue} {name} (dd10_tp_bound): skips "
+                         f"{s['skips']}, halted "
+                         f"{s['halted_by_drawdown_stop']}; {reasons}")
     lines += [
         "",
         "Reading honestly: this judges calibration/crowding/sizing over",
@@ -187,11 +221,14 @@ def main():
         fh.write("\n".join(lines))
     for venue, r in results.items():
         print(f"\n{venue} {r['range']} rows={r['rows']}")
-        for name, s in r["runs"].items():
-            print(f"  {name}: trades={s['trades']} win={s['win_rate']} "
-                  f"equity=${s['equity_end']} ({s['return_pct']:+.3f}%) "
-                  f"maxDD={s['max_drawdown_pct']:.2f}% skips={s['skips']} "
-                  f"top={s['top_skip_reasons'][:3]}")
+        for name, by_exit in r["runs"].items():
+            for ec, s in by_exit.items():
+                print(f"  {name} {ec}: trades={s['trades']} "
+                      f"win={s['win_rate']} equity=${s['equity_end']} "
+                      f"({s['return_pct']:+.3f}%) "
+                      f"maxDD={s['max_drawdown_pct']:.2f}% "
+                      f"tp_capped={s['tp_capped_trades']} "
+                      f"skips={s['skips']}")
     return 0
 
 

@@ -22,22 +22,49 @@ active books score negative, which matches both real races above.
 import math
 from dataclasses import dataclass, field
 
-from .parameters import DRAWDOWN_STOP_PCT
+from .exits import take_profit_due
+from .parameters import (DEFAULT_PROFILE, DRAWDOWN_STOP_PCT,
+                         PROFIT_TARGET_PCT, PROFILES)
 from .strategy import kelly
 
 
 @dataclass
 class RaceConfig:
+    # Aggressive profile is the default (user-set 26 Dec 2026):
+    # 3% per position, 15% total, half-Kelly, -10% drawdown stop,
+    # +5% profit target per trade. Moderate/conservative remain
+    # available via RaceConfig.from_profile(name). Honest risk:
+    # aggressive sizing hit the drawdown stop in the Polymarket
+    # backtest; MPPM gamma=10 punishes this variance hard.
+    profile: str = DEFAULT_PROFILE
     bankroll: float = 100_000.0
     fee_rate: float = 0.001        # 0.1% of notional, per trade
     tick_minutes: int = 15         # stops checked only at tick boundaries
     gamma: float = 10.0            # MPPM risk aversion used by the race
-    drawdown_stop_pct: float = DRAWDOWN_STOP_PCT  # halt + flatten at -5% from peak (user-set)
-    max_position_pct: float = 0.01     # per position, fraction of bankroll
-    max_total_exposure_pct: float = 0.05
-    kelly_fraction: float = 0.25       # quarter-Kelly, race-conservative
+    drawdown_stop_pct: float = DRAWDOWN_STOP_PCT  # halt + flatten at -10% from peak (user-set)
+    profit_target_pct: float = PROFIT_TARGET_PCT  # take-profit per position at +5% of stake (user-set)
+    max_position_pct: float = 0.03     # aggressive default, fraction of bankroll
+    max_total_exposure_pct: float = 0.15
+    kelly_fraction: float = 0.5        # half-Kelly, aggressive default
+
+    @classmethod
+    def from_profile(cls, name=DEFAULT_PROFILE, **overrides):
+        if name not in PROFILES:
+            raise ValueError(f"unknown profile {name!r}; "
+                             f"choose from {sorted(PROFILES)}")
+        prof = PROFILES[name]
+        kw = {"profile": name,
+              "max_position_pct": prof["confirmed_max_stake_pct"],
+              "max_total_exposure_pct": prof["max_total_exposure_pct"],
+              "kelly_fraction": prof["kelly_fraction"],
+              "drawdown_stop_pct": prof["drawdown_stop_pct"],
+              "profit_target_pct": prof["profit_target_pct"]}
+        kw.update(overrides)
+        return cls(**kw).validate()
 
     def validate(self):
+        if self.profile not in PROFILES:
+            raise ValueError(f"unknown profile {self.profile!r}")
         for name in ("bankroll", "fee_rate", "gamma"):
             v = getattr(self, name)
             if isinstance(v, bool) or not isinstance(v, (int, float)) \
@@ -47,7 +74,7 @@ class RaceConfig:
             raise ValueError("bankroll must be > 0")
         if not isinstance(self.tick_minutes, int) or self.tick_minutes <= 0:
             raise ValueError("tick_minutes must be a positive integer")
-        for name in ("drawdown_stop_pct", "max_position_pct",
+        for name in ("drawdown_stop_pct", "profit_target_pct", "max_position_pct",
                      "max_total_exposure_pct", "kelly_fraction"):
             v = getattr(self, name)
             if isinstance(v, bool) or not isinstance(v, (int, float)) \
@@ -119,6 +146,7 @@ class RaceResult:
     stopped_out: bool
     stop_tick: object          # int tick index or None
     max_drawdown_pct: float
+    take_profits: int = 0      # positions closed at the profit target
     equity_curve: list = field(default_factory=list)
     trades: list = field(default_factory=list)
 
@@ -133,7 +161,9 @@ def simulate_race(cfg, ticks, entries):
     entries: list of (tick_index, symbol, stake) paper buys executed at
     that tick's price, fee charged on notional. Positions still open
     after the last tick are marked (not sold, no exit fee) at the last
-    price. If equity at a tick boundary is at/below
+    price. A position whose unrealised profit reaches
+    +profit_target_pct of its stake at a tick boundary is closed
+    there (take-profit, exit fee charged, fill may overshoot). If equity at a tick boundary is at/below
     peak*(1-drawdown_stop_pct), everything is flattened at that tick's
     prices (exit fees charged) and no further entries are taken.
     """
@@ -149,6 +179,7 @@ def simulate_race(cfg, ticks, entries):
     max_dd = 0.0
     stopped_out = False
     stop_tick = None
+    take_profits = 0
     by_tick = {}
     for tick_idx, symbol, stake in entries:
         if not isinstance(tick_idx, int) or not 0 <= tick_idx < len(ticks):
@@ -187,6 +218,25 @@ def simulate_race(cfg, ticks, entries):
                 trades.append({"tick": i, "symbol": symbol, "side": "buy",
                                "stake": round(stake, 2), "fee": round(fee, 4),
                                "price": prices[symbol]})
+        if not stopped_out:
+            # Profit target, checked at the tick boundary like the
+            # stop: close a position whose unrealised profit reached
+            # +profit_target_pct of its stake (fill may overshoot).
+            for symbol, pos in list(positions.items()):
+                if symbol in prices and take_profit_due(
+                        pos.entry_price, prices[symbol],
+                        cfg.profit_target_pct):
+                    proceeds = pos.units * prices[symbol]
+                    fee = proceeds * cfg.fee_rate
+                    cash += proceeds - fee
+                    fees += fee
+                    take_profits += 1
+                    trades.append({"tick": i, "symbol": symbol,
+                                   "side": "take_profit",
+                                   "proceeds": round(proceeds, 2),
+                                   "fee": round(fee, 4),
+                                   "price": prices[symbol]})
+                    del positions[symbol]
         eq = equity(prices)
         peak = max(peak, eq)
         dd = (peak - eq) / peak if peak > 0 else 0.0
@@ -221,6 +271,7 @@ def simulate_race(cfg, ticks, entries):
         fees_paid=round(fees, 2),
         stopped_out=stopped_out,
         stop_tick=stop_tick,
+        take_profits=take_profits,
         max_drawdown_pct=round(max_dd * 100.0, 4),
         equity_curve=equity_curve,
         trades=trades,

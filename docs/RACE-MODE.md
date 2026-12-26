@@ -25,13 +25,21 @@ lessons the hard way:
   gamma=10 variance is punished so hard that a flat book scores 0 and
   most active books score negative. Both real races are consistent
   with that; neither proves an edge.
-- **Drawdown stop -5% from peak** by default (`drawdown_stop_pct`,
-  user-set 26 Dec 2026; same default as pipeline/backtests), checked
-  only at tick boundaries, so exits can overshoot it.
-- **Sizing is race-conservative**: quarter-Kelly, 1% of bankroll per
-  position, 5% total exposure by default (`RaceConfig`). The normal
-  scan sizing (half-Kelly, 2%/10%) is too hot when one tick can gap
-  through your stop.
+- **Drawdown stop -10% from peak** by default (`drawdown_stop_pct`,
+  user-set 26 Dec 2026, reset from -5% the same day; same default as
+  pipeline/backtests), checked only at tick boundaries, so exits can
+  overshoot it.
+- **Profit target +5% per trade** by default (`profit_target_pct`,
+  user-set 26 Dec 2026): a position whose unrealised profit reaches
+  +5% of its stake at a tick boundary is closed there (exit fee
+  charged, fill may overshoot).
+- **Aggressive profile is the default** (user-set 26 Dec 2026):
+  half-Kelly, 3% of bankroll per position, 15% total exposure
+  (`RaceConfig`). Moderate (2%/10%) and conservative (quarter-Kelly
+  1%/5%) remain via `RaceConfig.from_profile`. Honest risk: MPPM
+  gamma=10 punishes this variance hard, one tick can gap through
+  the stop, and the aggressive backtest run hit the drawdown stop
+  on Polymarket (-10.65%) where moderate lost -1.37%.
 
 ## Correlation guard (scan/paper)
 

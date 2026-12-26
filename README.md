@@ -238,15 +238,29 @@ correlate. The agent heuristic again never traded inside the band.
 
 Two real predicted.gg paper races ($100k paper, 22-23 Dec 2026) fed
 `agent/race.py`: 0.1% fee per trade, stops checked only per 15-minute
-tick (exits overshoot), MPPM gamma=10 scoring, quarter-Kelly sizing
-capped at 1% per position / 5% total. Tidewater finished -0.79%
+tick (exits overshoot), MPPM gamma=10 scoring. Sizing now defaults
+to the aggressive profile (below). Tidewater finished -0.79%
 (MPPM -2.958) after its stop gapped; Harborlight +0.076%, outside the paid top 25 at last check (official result pending).
 Neither proves an edge. Details: [docs/RACE-MODE.md](docs/RACE-MODE.md),
 demo: `python3 examples/race_demo.py`.
 
+The shipped default profile is **aggressive**
+(user-set 26 Dec 2026): gate 1pp, confirmed candidates 0.5pp,
+strong-confirmed cap 3%, total exposure 15%, half-Kelly, drawdown
+stop -10%, profit target +5% per trade. Moderate (cap 2%, total
+10%) and conservative (cap 1%, total 5%, quarter-Kelly) remain
+available via `RiskLimits.from_profile` / `RaceConfig.from_profile`.
+Honest risk: in the four-platform backtest the aggressive run hit
+the drawdown stop on Polymarket (-10.65%, 0% win rate, 14 trades)
+where moderate lost -1.37% and conservative -0.62%, and the +5%
+profit target as a settlement cap made every platform worse
+(binary winners pay far more than 5% of stake while losers lose
+the full stake; caches have no intra-trade path, so that is a
+bound, not a path fill). See BACKTEST-4PLATFORM.md.
+
 Scan/paper also gained a correlation guard: markets carry their event /
 neg-risk group, stake per group is capped (default 4% of bankroll)
-before the 10% basket cap, and a relative-spread guard skips books
+before the 15% basket cap (aggressive default), and a relative-spread guard skips books
 whose spread exceeds 25% of the smaller side's value.
 
 ## Decision pipeline (restructured 26 Dec 2026)
@@ -302,7 +316,9 @@ Unknown keys and credential-like keys in config files are rejected.
 | `max_total_exposure_pct` | 0.15 | total exposure cap |
 | `max_group_exposure_pct` | 0.04 | per event/neg-risk group cap (correlation guard) |
 | `max_daily_loss_pct` | 0.05 | enforced daily loss cap: today's realized loss + committed paper stake + new stake (worst case) may not exceed this fraction of bankroll |
-| `drawdown_stop_pct` | 0.05 | drawdown stop: halt new entries / flatten at -5% from peak equity (user-set 26 Dec 2026, tightened from -10%; same default in race mode and backtests) |
+| `profile` | `aggressive` | default risk profile (user-set 26 Dec 2026); `moderate`/`conservative` via `from_profile` |
+| `drawdown_stop_pct` | 0.10 | drawdown stop: halt new entries / flatten at -10% from peak equity (user-set 26 Dec 2026, reset from -5% same day; same default in race mode and backtests) |
+| `profit_target_pct` | 0.05 | take-profit per trade: close a paper position at +5% of its stake (user-set 26 Dec 2026; tick/scan-boundary check, fill may overshoot) |
 | `min_liquidity` | 1000 | skip thinner markets |
 | `max_spread` | 0.10 | skip wider spreads |
 | `min_probability` / `max_probability` | 0 / 1 | probability band, e.g. 0.79 / 0.97 |

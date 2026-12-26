@@ -77,10 +77,12 @@ forward-test audit.
 | Contrarian extra cap | 3pp | 3pp (kept) | Raw fading lost heavily; extra shift stays small |
 | Total non-price shift | uncapped sum | 8pp cap | Stages must not stack past their caps |
 | Min edge | 3pp | 1pp active gate + 0.15 thin-edge side floor; confirmed candidates 0.5pp | 3pp made 3 trades/1,034 markets; loosening without floor buys deep longshots (win 11%, worst period -10.2%); 1pp+floor = 50 trades, aggregate -$364/8 periods, worst -3.5% (BACKTEST-PIPELINE gate grid) |
-| Drawdown stop | -10% backtest / -2% race | **-5% everywhere** (`DRAWDOWN_STOP_PCT`) | User-set 26 Dec 2026; one default for pipeline, race mode, backtests |
+| Drawdown stop | -10% backtest / -2% race, then -5% unified | **-10% everywhere** (`DRAWDOWN_STOP_PCT`) | User-set 26 Dec 2026 (reset from -5% same day after -5% cut moderate-run recovery); one default for pipeline, race mode, backtests |
+| Profit target | none | **+5% per trade** (`PROFIT_TARGET_PCT`) | User-set 26 Dec 2026; tick/scan-boundary take-profit. Settlement-cap bound in backtest made every platform worse (binary winners >>5% of stake, losers -100%); no intra-trade path in caches |
+| Default profile | moderate-ish | **aggressive** (gate 1pp, confirmed 0.5pp, strong cap 3%, total 15%, half-Kelly) | User-set 26 Dec 2026; moderate/conservative via `from_profile`. Aggressive hit DD stop on Polymarket (-10.65%) vs moderate -1.37% (BACKTEST-4PLATFORM) |
 | Confirmed sizing | multiplier ceiling 1.0, cap 2% | strong confirmed: multiplier to 1.25, cap 3%, Kelly shrink 0.75; total exposure 10% -> 15% | Aggression follows cross-confirmation; sizing_aggressive proxy scales bleed too (worst -5.2% vs -3.5% moderate), so it is gated on confirmation, group cap 4% and stops unchanged |
 | News confirmation | none | required for contrarian flag | Raw contrarian backtest: crowd usually right |
-| Race sizing | quarter-Kelly 1%/5% | unchanged | Two real races; MPPM gamma=10 punishes variance |
+| Race sizing | quarter-Kelly 1%/5% | aggressive default half-Kelly 3%/15% | User-set 26 Dec 2026; MPPM gamma=10 punishes variance, stated in RACE-MODE.md |
 
 ## Backtest after restructure
 

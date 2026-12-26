@@ -131,12 +131,21 @@ CONFIRMED_MAX_STAKE_PCT = 0.03
 CONFIRMED_KELLY_EDGE_SHRINK = 0.75
 MAX_TOTAL_EXPOSURE_PCT = 0.15
 # Drawdown stop (user-set 26 Dec 2026): halt new entries / flatten at
-# -5% from peak equity, tightened from the -10% backtest stop. One
-# default everywhere: pipeline RiskLimits, race mode, backtests.
-# Note race mode previously defaulted to -2%; the unified -5% is the
-# user's explicit setting, and race sizing caps (1% position, 5%
-# total) still bind first in most paths.
-DRAWDOWN_STOP_PCT = 0.05
+# -10% from peak equity. History: -10% backtest / -2% race, unified
+# to -5% earlier on 26 Dec, then user reset to -10% the same day
+# after the -5% backtest showed the tighter stop also cuts recovery
+# (moderate Polymarket run halted at -5.03% and missed the rebound
+# to -1.37%). One default everywhere: pipeline RiskLimits, race
+# mode, backtests. Hard stop, no circuit-breaker pause (not approved).
+DRAWDOWN_STOP_PCT = 0.10
+# Profit target per trade (user-set 26 Dec 2026): a paper position is
+# closed/realised when unrealised profit reaches +5% of that
+# position's stake. Checked at tick/scan boundaries like the stops,
+# so the realised fill can overshoot the target. In historical
+# backtests with only entry+settlement prices there is no intra-trade
+# path, so the target can only be modelled as a settlement cap bound
+# (see backtest_4platform.py), never as a claimed path fill.
+PROFIT_TARGET_PCT = 0.05
 
 # --- fundamental / contrarian / news caps (judgement caps) ----------
 # Shift caps are ceilings, not expected shifts: typical combined
@@ -146,3 +155,50 @@ DRAWDOWN_STOP_PCT = 0.05
 MAX_FUNDAMENTAL_SHIFT = 0.05
 MAX_CONTRARIAN_SHIFT = 0.03
 MAX_TOTAL_SHIFT = MAX_FUNDAMENTAL_SHIFT + MAX_CONTRARIAN_SHIFT
+
+# --- risk profiles (user-set 26 Dec 2026: aggressive is default) ---
+# Aggressive is the shipped default for pipeline and race mode:
+# gate 1pp, confirmed candidates 0.5pp, strong-confirmed cap 3%,
+# total exposure 15%, drawdown stop -10%, profit target +5%/trade.
+# Honest risk from BACKTEST-4PLATFORM.md: the aggressive run hit the
+# drawdown stop on Polymarket (-10.65% at the old -10% stop, 0% win
+# rate on 14 trades) while moderate lost -1.37% and conservative
+# -0.62%; aggression scales bleed as well as gains and is gated on
+# cross-confirmation for sizing above the base cap. Moderate and
+# conservative stay available as explicit options, never defaults.
+DEFAULT_PROFILE = "aggressive"
+PROFILES = {
+    "aggressive": {
+        "min_edge": DEFAULT_MIN_EDGE,
+        "confirmed_min_edge": CONFIRMED_MIN_EDGE,
+        "max_stake_pct": 0.02,
+        "confirmed_max_stake_pct": CONFIRMED_MAX_STAKE_PCT,
+        "max_total_exposure_pct": MAX_TOTAL_EXPOSURE_PCT,
+        "kelly_fraction": KELLY_FRACTION,
+        "kelly_edge_shrink": CONFIRMED_KELLY_EDGE_SHRINK,
+        "drawdown_stop_pct": DRAWDOWN_STOP_PCT,
+        "profit_target_pct": PROFIT_TARGET_PCT,
+    },
+    "moderate": {
+        "min_edge": DEFAULT_MIN_EDGE,
+        "confirmed_min_edge": CONFIRMED_MIN_EDGE,
+        "max_stake_pct": 0.02,
+        "confirmed_max_stake_pct": 0.02,
+        "max_total_exposure_pct": 0.10,
+        "kelly_fraction": 0.5,
+        "kelly_edge_shrink": KELLY_EDGE_SHRINK,
+        "drawdown_stop_pct": DRAWDOWN_STOP_PCT,
+        "profit_target_pct": PROFIT_TARGET_PCT,
+    },
+    "conservative": {
+        "min_edge": DEFAULT_MIN_EDGE,
+        "confirmed_min_edge": CONFIRMED_MIN_EDGE,
+        "max_stake_pct": 0.01,
+        "confirmed_max_stake_pct": 0.01,
+        "max_total_exposure_pct": 0.05,
+        "kelly_fraction": 0.25,
+        "kelly_edge_shrink": KELLY_EDGE_SHRINK,
+        "drawdown_stop_pct": DRAWDOWN_STOP_PCT,
+        "profit_target_pct": PROFIT_TARGET_PCT,
+    },
+}

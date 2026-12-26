@@ -7,6 +7,7 @@ calibration -> crowding -> fundamentals -> news state -> contrarian
 correlation-group cap, basket cap, daily-loss cap, strongest edge
 first. Paper only; execution/ledger stay with the caller.
 """
+from .exits import take_profit_due, unrealised_profit_pct
 from .fundamentals import news_decision_from_context
 from .ledger import daily_loss_state
 from .strategy import (apply_basket_cap, apply_correlation_cap,
@@ -55,3 +56,31 @@ def run_pipeline(markets, risk, modifier=None, orientation=0, crowd=None,
                          realized_pnl_today=realized_today,
                          committed_stake_today=committed_today)
     return decisions
+
+
+def check_take_profits(positions, prices, risk):
+    """Paper take-profit exits for open positions at a scan boundary.
+
+    positions: iterable of dicts with symbol/market_id, entry_price,
+    stake. prices: {symbol: current_price}. Returns one dict per
+    position due for exit at +risk.profit_target_pct of stake
+    (user-set 5%), with unrealised profit fraction; positions with
+    no valid current price are left open, never guessed closed.
+    Paper only: the caller records the exit, nothing is ordered.
+    """
+    exits = []
+    for pos in positions:
+        symbol = pos.get("symbol") or pos.get("market_id")
+        price = prices.get(symbol)
+        if price is None:
+            continue
+        if take_profit_due(pos["entry_price"], price,
+                           risk.profit_target_pct):
+            exits.append({
+                "symbol": symbol, "action": "PAPER_TAKE_PROFIT",
+                "stake": pos.get("stake"), "entry_price": pos["entry_price"],
+                "exit_price": price,
+                "unrealised_profit_pct": round(
+                    unrealised_profit_pct(pos["entry_price"], price), 6),
+                "reason_codes": ["PROFIT_TARGET"]})
+    return exits

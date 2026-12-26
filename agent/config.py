@@ -19,7 +19,8 @@ import os
 import pathlib
 from dataclasses import dataclass, field
 
-from .parameters import DRAWDOWN_STOP_PCT
+from .parameters import (DEFAULT_PROFILE, DRAWDOWN_STOP_PCT,
+                         PROFIT_TARGET_PCT, PROFILES)
 
 MODES = ("scan", "paper", "auto-trade")
 
@@ -45,6 +46,9 @@ def _finite(name, value):
 
 @dataclass
 class RiskLimits:
+    # Aggressive profile is the default (user-set 26 Dec 2026);
+    # moderate/conservative via RiskLimits.from_profile(name).
+    profile: str = DEFAULT_PROFILE
     bankroll: float = 1000.0
     min_edge: float = 0.01          # active gate; confirmed candidates 0.005 (parameters.py)
     active_mode: bool = True        # confirmed thin-edge entries + aggressive confirmed sizing
@@ -52,13 +56,30 @@ class RiskLimits:
     max_total_exposure_pct: float = 0.15
     max_group_exposure_pct: float = 0.04  # per event/neg-risk group cap
     max_daily_loss_pct: float = 0.05
-    drawdown_stop_pct: float = DRAWDOWN_STOP_PCT  # halt at -5% from peak (user-set)
+    drawdown_stop_pct: float = DRAWDOWN_STOP_PCT  # halt at -10% from peak (user-set)
+    profit_target_pct: float = PROFIT_TARGET_PCT  # take-profit at +5% of stake per trade (user-set)
     min_liquidity: float = 1000.0
     max_spread: float = 0.10
     min_probability: float = 0.0    # probability band filter, e.g. 0.79
     max_probability: float = 1.0    # e.g. 0.97
 
+    @classmethod
+    def from_profile(cls, name=DEFAULT_PROFILE, **overrides):
+        if name not in PROFILES:
+            raise ValueError(f"unknown profile {name!r}; "
+                             f"choose from {sorted(PROFILES)}")
+        prof = PROFILES[name]
+        kw = {"profile": name, "min_edge": prof["min_edge"],
+              "max_stake_pct": prof["max_stake_pct"],
+              "max_total_exposure_pct": prof["max_total_exposure_pct"],
+              "drawdown_stop_pct": prof["drawdown_stop_pct"],
+              "profit_target_pct": prof["profit_target_pct"]}
+        kw.update(overrides)
+        return cls(**kw).validate()
+
     def validate(self):
+        if self.profile not in PROFILES:
+            raise ValueError(f"unknown profile {self.profile!r}")
         if _finite("bankroll", self.bankroll) <= 0:
             raise ValueError("bankroll must be > 0")
         if not isinstance(self.active_mode, bool):
@@ -66,7 +87,7 @@ class RiskLimits:
         if not 0.0 <= _finite("min_edge", self.min_edge) <= 0.5:
             raise ValueError("min_edge must be in [0, 0.5]")
         for name in ("max_stake_pct", "max_total_exposure_pct", "max_daily_loss_pct",
-                     "max_group_exposure_pct", "drawdown_stop_pct"):
+                     "max_group_exposure_pct", "drawdown_stop_pct", "profit_target_pct"):
             if not 0.0 < _finite(name, getattr(self, name)) <= 1.0:
                 raise ValueError(f"{name} must be in (0, 1]")
         if self.max_stake_pct > self.max_total_exposure_pct:
