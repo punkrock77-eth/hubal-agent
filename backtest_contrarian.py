@@ -52,12 +52,22 @@ UA = {"User-Agent": "hubal-agent/0.2 paper-only",
       "Accept-Encoding": "identity"}
 
 
+ALLOWED_HOSTS = {"gamma-api.polymarket.com", "data-api.polymarket.com"}
+MAX_RESPONSE_BYTES = 20_000_000
+
+
 def get_json(url, retries=4):
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS:
+        raise ValueError(f"refusing non-allowlisted URL: {parts.scheme}://{parts.hostname}")
     for i in range(retries):
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=40) as r:
-                return json.loads(r.read().decode())
+                body = r.read(MAX_RESPONSE_BYTES + 1)
+            if len(body) > MAX_RESPONSE_BYTES:
+                raise ValueError("response too large; refusing to parse")
+            return json.loads(body.decode())
         except Exception:
             if i == retries - 1:
                 raise

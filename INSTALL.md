@@ -56,7 +56,7 @@ of `python3` everywhere below.
 python3 -m unittest discover -s tests
 ```
 
-Expected: `Ran 130 tests ... OK` (count grows over time; failures
+Expected: `Ran 132 tests ... OK` (count grows over time; failures
 are what matter).
 
 ## 4. Live scan (read-only)

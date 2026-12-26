@@ -26,20 +26,22 @@ from collections import defaultdict
 from real_backtest import analyse, ts
 
 OUT = os.path.join(os.path.dirname(__file__), "data", "backtest_predict_fun_results.json")
-HELPER = os.path.expanduser("~/workspace/custom-connectors/custom.predict-fun/bin")
+MAX_RESPONSE_BYTES = 20_000_000
 
 def get(path):
+    # Key from the user's own environment only; never logged or committed.
     key = os.environ.get("PREDICT_FUN_API_KEY")
-    if key:
-        req = urllib.request.Request("https://api.predict.fun" + path, method="GET",
-            headers={"x-api-key": key, "User-Agent": "hubal-agent/1.0", "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read().decode())
-    if os.path.isdir(HELPER):
-        sys.path.insert(0, HELPER)
-        from predict import get as helper_get
-        return helper_get(path)
-    raise SystemExit("set PREDICT_FUN_API_KEY (free at developers.predict.fun)")
+    if not key:
+        raise SystemExit("set PREDICT_FUN_API_KEY (free at developers.predict.fun)")
+    if not path.startswith("/"):
+        raise ValueError("path must be an api.predict.fun path starting with /")
+    req = urllib.request.Request("https://api.predict.fun" + path, method="GET",
+        headers={"x-api-key": key, "User-Agent": "hubal-agent/1.0", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        body = r.read(MAX_RESPONSE_BYTES + 1)
+    if len(body) > MAX_RESPONSE_BYTES:
+        raise ValueError("response too large; refusing to parse")
+    return json.loads(body.decode())
 
 def fetch_candidates(pages=15):
     cursor, markets = None, []

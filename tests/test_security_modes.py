@@ -112,5 +112,22 @@ class TestInvestingFeedAllowlist(unittest.TestCase):
                 fetch_investing_rss(feed)
 
 
+class TestNoShellOut(unittest.TestCase):
+    def test_shipped_code_has_no_subprocess_or_eval(self):
+        root = pathlib.Path(__file__).parent.parent
+        files = list(root.glob("*.py")) + list((root / "agent").glob("*.py"))
+        for f in files:
+            text = f.read_text()
+            for bad in ("subprocess", "os.system", "eval(", "exec(",
+                        "shell=True", "custom-connectors"):
+                self.assertNotIn(bad, text, f"{f.name} contains {bad}")
+
+    def test_backtest_fetch_refuses_non_allowlisted_hosts(self):
+        import real_backtest
+        for url in ("https://evil.example.com/x", "http://gamma-api.polymarket.com/x"):
+            with self.assertRaises(ValueError):
+                real_backtest.get_json(url, retries=1)
+
+
 if __name__ == "__main__":
     unittest.main()

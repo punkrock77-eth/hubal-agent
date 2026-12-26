@@ -6,7 +6,7 @@ Band: favourite-side probability 0.79-0.97.
 Costs (uniform, conservative, stated): slippage +0.005 on entry price,
 fee 1% of stake. Paper only; no keys, no orders.
 """
-import json, math, os, subprocess, time, urllib.parse, urllib.request
+import json, math, os, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 from agent.models import Market
@@ -16,20 +16,31 @@ CACHE = os.path.join(os.path.dirname(__file__), "data", "real_cache.json")
 UA = {"User-Agent": "hubal-agent/0.2 paper-only", "Accept-Encoding": "identity"}
 
 
+ALLOWED_HOSTS = {"gamma-api.polymarket.com", "data-api.polymarket.com",
+                 "external-api.kalshi.com", "openapi.opinion.trade"}
+MAX_RESPONSE_BYTES = 20_000_000
+
+
 def get_json(url, retries=4):
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS:
+        raise ValueError(f"refusing non-allowlisted URL: {parts.scheme}://{parts.hostname}")
     for i in range(retries):
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=40) as r:
-                return json.loads(r.read().decode())
+                body = r.read(MAX_RESPONSE_BYTES + 1)
+            if len(body) > MAX_RESPONSE_BYTES:
+                raise ValueError("response too large; refusing to parse")
+            return json.loads(body.decode())
         except Exception:
             if i == retries - 1:
                 raise
             time.sleep(1.5 * (i + 1))
 
 
-def curl_json(url):
-    return json.loads(subprocess.check_output(["curl", "-s", "--max-time", "40", url]))
+# Formerly shelled out to curl; now the same hardened urllib path.
+curl_json = get_json
 
 
 def ts(iso):

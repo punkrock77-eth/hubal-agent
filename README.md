@@ -55,7 +55,7 @@ python3 main.py --live --prob-band 0.88 0.98     # main favourites band only
 python3 main.py --config examples/config.example.json --live
 python3 main.py --backtest                       # sample backtest per venue
 python3 main.py --backtest-live                  # public historical data
-python3 -m unittest discover -s tests -v         # 130 tests
+python3 -m unittest discover -s tests -v         # 132 tests
 ```
 
 Optional install as a CLI: `pip install .` then `hubal-agent --live`.
