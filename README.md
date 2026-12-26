@@ -249,6 +249,24 @@ neg-risk group, stake per group is capped (default 4% of bankroll)
 before the 10% basket cap, and a relative-spread guard skips books
 whose spread exceeds 25% of the smaller side's value.
 
+## Fundamental modifier + contrarian layer (26 Dec 2026)
+
+`agent/fundamentals.py` adds a bounded modifier from public data:
+SEC Form 4 insider cluster buying/selling, high-impact news calendar
+(blackout window + surprise direction), macro regime from keyless
+FRED CSV (VIX, yield curve, dollar, HY spread; `--fundamentals-live-macro`),
+and political event risk as a size cut / blackout, never a direction
+guess. Its main job is contrarian discipline: a crowded YES priced on
+rumour plus diverging fundamentals flags a contrarian NO candidate
+("buy the rumour, sell the fact"); fundamentals agreeing with the
+crowd means follow at half size; a fact surprise against the crowd
+means skip, not fight momentum. Hard caps: probability shift at most
+5pp (+3pp contrarian), stake multiplier at most 1.25, all exposure
+caps still apply, orientation must be declared (`--orientation`)
+before any shift is allowed. Unproven and not backtested — risk
+discipline, not alpha. Details: [docs/FUNDAMENTALS.md](docs/FUNDAMENTALS.md),
+input example: `examples/fundamentals.example.json`.
+
 ## Configuration
 
 Non-secret settings via CLI flags or JSON config
@@ -333,18 +351,21 @@ agent/models.py         Market, Decision (validated)
 agent/venues.py         read-only public API clients (allowlisted)
 agent/strategy.py       fair probability, EV, Kelly, risk limits, caps
 agent/race.py           paper race mode: tick stops, fees, MPPM gamma=10
+agent/fundamentals.py   insider/news/macro/politics modifier + contrarian layer
 agent/backtest.py       per-venue PnL / win rate / Brier / drawdown
 agent/ledger.py         append-only paper ledger (JSONL)
 examples/               config example, custom adapter skeleton
 data/                   labelled synthetic sample markets
 docs/                   INSTALL.md, PAPER-SCORING-LEDGER.md, RACE-MODE.md,
-                        SIZING-AND-BASKET-CAP.md, demo transcript + cast + video
+                        SIZING-AND-BASKET-CAP.md, FUNDAMENTALS.md,
+                        demo transcript + cast + video
 mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  50 unittests (strategy, modes, security gates, MCP,
-                        basket-cap sizing, race mode, correlation guard)
+tests/                  71 unittests (strategy, modes, security gates, MCP,
+                        basket-cap sizing, race mode, correlation guard,
+                        fundamentals + contrarian scenarios)
 SECURITY.md             security model in full
 BACKTEST-REAL.md        earliest-history backtest report
 BACKTEST-2026.md        2026 backtest report, all venues with data

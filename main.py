@@ -29,6 +29,7 @@ from agent.backtest import run_backtest
 from agent.config import Config, MODES, load_config_file
 from agent.execution import LiveTradingDisabled, adapter_for
 from agent.ledger import append_decisions, daily_loss_state
+from agent import fundamentals as fund
 from agent.models import Market
 from agent.strategy import (decide, apply_basket_cap, apply_correlation_cap,
                             apply_daily_loss_cap)
@@ -53,12 +54,17 @@ def load_sample(name):
     return markets
 
 
-def scan(markets, cfg):
+def scan(markets, cfg, modifier=None, orientation=0, crowd=None,
+         phase="none", surprise_sign=0):
     r = cfg.risk
     decisions = [decide(m, bankroll=r.bankroll, min_edge=r.min_edge,
                         max_stake_pct=r.max_stake_pct, min_liquidity=r.min_liquidity,
                         max_spread=r.max_spread, min_probability=r.min_probability,
-                        max_probability=r.max_probability) for m in markets]
+                        max_probability=r.max_probability,
+                        fundamentals=modifier, orientation=orientation,
+                        crowd=crowd, phase=phase,
+                        surprise_sign=surprise_sign)
+                 for m in markets]
     decisions.sort(key=lambda d: d.edge, reverse=True)
     # Basket cap over all decisions (ledger included), strongest edge first; demoted
     # decisions are SKIP/stake 0 before print, execution and ledger.
@@ -122,6 +128,15 @@ def main(argv=None):
                     help="only consider implied probabilities in [MIN, MAX], e.g. 0.79 0.97")
     ap.add_argument("--top", type=int, default=None)
     ap.add_argument("--ledger", default=None)
+    ap.add_argument("--fundamentals", metavar="FILE",
+                    help="JSON fundamental inputs (insider_trades, news_events, "
+                         "macro, political_events); see docs/FUNDAMENTALS.md")
+    ap.add_argument("--fundamentals-live-macro", action="store_true",
+                    help="fetch macro regime live from keyless FRED CSV")
+    ap.add_argument("--orientation", type=int, choices=(-1, 0, 1), default=0,
+                    help="fundamental score orientation: +1 YES=risk-on, "
+                         "-1 YES=risk-off, 0 unknown (default; blackout/size "
+                         "cuts only, no probability shift)")
     ap.add_argument("--i-understand-live-risk", action="store_true",
                     help="required acknowledgement for --mode auto-trade")
     args = ap.parse_args(argv)
@@ -184,8 +199,30 @@ def main(argv=None):
     print(f"Mode: {cfg.mode} | bankroll={cfg.risk.bankroll} min_edge={cfg.risk.min_edge} "
           f"prob_band=[{cfg.risk.min_probability}, {cfg.risk.max_probability}] "
           f"max_stake={cfg.risk.max_stake_pct:.0%} exposure_cap={cfg.risk.max_total_exposure_pct:.0%}")
+    modifier = None
+    crowd, phase, surprise_sign = None, "none", 0
     try:
-        scan(markets, cfg)
+        inputs = {}
+        if args.fundamentals:
+            inputs = json.loads(pathlib.Path(args.fundamentals).read_text())
+        if args.fundamentals_live_macro:
+            snapshot = fund.fetch_fred()
+            inputs.setdefault("macro", {}).update(
+                {k: list(v) for k, v in snapshot.items()})
+            print(f"macro live from FRED: {sorted(snapshot)}")
+        if inputs:
+            modifier, crowd, phase, surprise_sign = \
+                fund.inputs_to_context(inputs)
+            print("fundamentals: " + " | ".join(modifier.reasons))
+            print(f"news phase: {phase} (surprise sign {surprise_sign:+d})")
+    except Exception as e:
+        print(f"fundamentals FAILED ({e}); scanning without modifier",
+              file=sys.stderr)
+        modifier = None
+    crowd, phase, surprise_sign = None, "none", 0
+    try:
+        scan(markets, cfg, modifier=modifier, orientation=args.orientation,
+             crowd=crowd, phase=phase, surprise_sign=surprise_sign)
     except LiveTradingDisabled as e:
         print(f"auto-trade refused: {e}", file=sys.stderr)
         return 2

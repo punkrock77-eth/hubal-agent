@@ -1,0 +1,66 @@
+{
+  "insider_trades": [
+    {
+      "code": "P",
+      "date": "2026-12-20",
+      "insider": "Example CEO",
+      "price": 50.0,
+      "role": "officer",
+      "shares": 20000
+    },
+    {
+      "code": "P",
+      "date": "2026-12-21",
+      "insider": "Example Director",
+      "price": 50.0,
+      "role": "director",
+      "shares": 5000
+    }
+  ],
+  "macro": {
+    "dxy": [
+      120.0,
+      -1.0
+    ],
+    "hy_spread": [
+      3.2,
+      -0.3
+    ],
+    "ust10y": [
+      4.1,
+      -0.1
+    ],
+    "ust2y": [
+      3.9,
+      -0.2
+    ],
+    "vix": [
+      14.0,
+      -2.0
+    ]
+  },
+  "news_events": [
+    {
+      "actual": 0.2,
+      "consensus": 0.3,
+      "impact": "high",
+      "kind": "cpi",
+      "release_at": "2026-12-10T13:30:00Z",
+      "surprise_scale": 0.1
+    }
+  ],
+  "political_events": [
+    {
+      "ends_at": "2027-01-31T00:00:00Z",
+      "label": "example tariff announcement window",
+      "resolved": false,
+      "severity": 2,
+      "starts_at": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "crowd": {
+    "volume_change_pct": 180,
+    "oi_change_pct": 60,
+    "sentiment": 0.8
+  }
+}

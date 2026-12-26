@@ -37,8 +37,41 @@ def kelly(p_win: float, price: float) -> float:
 
 def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
            max_stake_pct=0.02, min_liquidity=1000.0, max_spread=0.10,
-           min_probability=0.0, max_probability=1.0) -> Decision:
+           min_probability=0.0, max_probability=1.0,
+           fundamentals=None, orientation=1, crowd=None,
+           phase="none", surprise_sign=0) -> Decision:
+    """fundamentals: optional agent.fundamentals.FundamentalModifier.
+    orientation: +1 if YES is the risk-on outcome the fundamental score
+    is signed for, -1 if YES is risk-off, 0 if unknown (then only the
+    blackout/size-cut parts apply, never a probability shift)."""
+    if orientation not in (-1, 0, 1):
+        raise ValueError("orientation must be -1, 0 or 1")
     fair, reasons = estimate_fair(m)
+    size_multiplier = 1.0
+    if fundamentals is not None:
+        reasons += fundamentals.reasons
+        if orientation:
+            shift = fundamentals.prob_shift * orientation
+            fair = clamp(fair + shift)
+            reasons.append(f"fundamental_shift={shift:+.3f} fair={fair:.3f}")
+        size_multiplier = fundamentals.size_multiplier
+    contrarian_skip = False
+    if crowd is not None and fundamentals is not None and orientation:
+        # Contrarian layer: crowded price vs fundamental direction.
+        # Needs a known orientation; with orientation 0 we cannot sign
+        # the fundamental score in YES terms, so no contrarian action.
+        from .fundamentals import crowding_signal, assess_contrarian
+        crowding = crowding_signal(m.yes_price, m.price_change_24h, crowd)
+        assess = assess_contrarian(
+            crowding, fundamentals.score * orientation,
+            phase=phase, surprise_sign=surprise_sign * orientation)
+        reasons += assess.reasons
+        if assess.prob_shift_yes:
+            fair = clamp(fair + assess.prob_shift_yes)
+            reasons.append(f"contrarian_shift={assess.prob_shift_yes:+.3f} "
+                           f"fair={fair:.3f}")
+        size_multiplier *= assess.size_multiplier
+        contrarian_skip = assess.skip
     # Evaluate both sides, take larger edge
     yes_edge = fair - m.yes_price
     no_fair = 1.0 - fair
@@ -52,7 +85,13 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
         ev = fair_side * (1.0 / implied - 1.0) - (1.0 - fair_side)
         reasons.append(f"ev_per_unit={ev:+.4f} (fair {fair_side:.3f} vs price {implied:.3f})")
     action, stake, kf = "SKIP", 0.0, 0.0
-    if not (min_probability <= implied <= max_probability):
+    if contrarian_skip:
+        reasons.append("skip: contrarian guard (fact surprise against "
+                       "the crowd, price discovery in progress)")
+    elif fundamentals is not None and fundamentals.blackout:
+        reasons.append("skip: fundamental blackout (high-impact news or "
+                       "unresolved severe political event)")
+    elif not (min_probability <= implied <= max_probability):
         reasons.append(f"skip: implied {implied:.3f} outside probability band "
                        f"[{min_probability:.2f}, {max_probability:.2f}]")
     elif m.liquidity < min_liquidity:
@@ -79,13 +118,17 @@ def decide(m: Market, bankroll=1000.0, min_edge=0.03, kelly_cap=None,
         eff_kelly_cap = 2.0 * max_stake_pct if kelly_cap is None else kelly_cap
         raw_kf = kelly(fair_side, implied)
         kf = min(raw_kf, eff_kelly_cap)
-        stake = round(min(bankroll * kf * 0.5, bankroll * max_stake_pct), 2)  # half-Kelly, capped
+        stake = round(min(bankroll * kf * 0.5,
+                          bankroll * max_stake_pct) * size_multiplier, 2)
+        # half-Kelly, per-market cap, then fundamental size multiplier
+        # (<=1.25; basket/group/daily caps still apply afterwards)
         if stake <= 0:
             reasons.append("skip: Kelly stake zero")
         else:
             action = "PAPER_BUY"
             binds = "per-market cap" if raw_kf > eff_kelly_cap else "half-Kelly"
-            reasons.append(f"half-Kelly capped stake={stake} (kelly={kf:.3f}, "
+            reasons.append(f"half-Kelly capped stake={stake} "
+                           f"(fundamental size x{size_multiplier:.2f}, kelly={kf:.3f}, "
                            f"kelly_cap={eff_kelly_cap:.3f}, cap {max_stake_pct:.0%} bankroll, "
                            f"binding={binds})")
     return Decision(m.venue, m.market_id, m.question, side, round(implied,4),
