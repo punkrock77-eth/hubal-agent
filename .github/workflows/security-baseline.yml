@@ -1,0 +1,73 @@
+name: Security baseline
+# Dependency review on PRs: blocks merging a PR that introduces a
+# known-vulnerable dependency. Free on public repos.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions: read-all
+
+concurrency:
+  group: security-baseline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # comment summary on the PR
+    steps:
+      - name: Harden runner (audit first, block after baseline)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # NOTE before first push: pin dependency-review-action to a verified
+      # commit SHA (see PINS.md). Floating tags are banned in this stack,
+      # so this step is intentionally left as a tracked TODO, not a guess.
+      - name: Dependency review (PIN SHA BEFORE ENABLING)
+        if: false
+        run: echo "Enable after pinning actions/dependency-review-action by SHA"
+
+  workflow-pin-check:
+    name: Every action pinned by full SHA
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner (audit first, block after baseline)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fail on floating action tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          bad=$(grep -RhoE '^[[:space:]]*-?[[:space:]]*uses:[[:space:]]*[^[:space:]#]+' .github/workflows \
+            | grep -vE '@[0-9a-f]{40}([[:space:]]|$)' || true)
+          if [ -n "$bad" ]; then
+            echo "Unpinned actions found:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "All actions pinned by full commit SHA."

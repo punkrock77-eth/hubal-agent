@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Keep pinned action SHAs current; Dependabot bumps SHA + version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies, security]
+  # hubal-agent is Python (pyproject.toml, no runtime deps yet).
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels: [dependencies, security]

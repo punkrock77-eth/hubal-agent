@@ -1,0 +1,7 @@
+# .gitleaksignore — one fingerprint per line, format:
+# <commit-sha>:<file>:<rule-id>:<line>
+# Only for findings already rotated or proven false. Every line needs
+# a dated reason comment above it. Never ignore to make CI green.
+# Example (fake):
+# 2026-12-30 rotated, old test key, provider confirmed revoked
+# 0000000000000000000000000000000000000000:config.js:generic-api-key:12

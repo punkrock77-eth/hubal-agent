@@ -1,0 +1,90 @@
+# .gitleaks.toml — GitGuardian versi hulu balang
+# Extends the upstream default ruleset (200+ detectors) and adds the
+# patterns our own work actually touches. Redaction is a workflow/CLI
+# flag (--redact), not a config key: never run without it, never paste
+# a finding's secret value into an issue, PR, or chat. Rule id + file
+# + line + fingerprint is enough to act on.
+
+title = "hulu-balang secret scan"
+
+[extend]
+useDefault = true
+
+# ------------------------------------------------------------------
+# Custom rules (upstream default already covers GitHub PAT, AWS keys,
+# GCP service accounts, private keys, JWT, generic API keys; these
+# cover our specific surfaces and tighten a few defaults).
+# ------------------------------------------------------------------
+
+[[rules]]
+id = "telegram-bot-token"
+description = "Telegram bot token"
+regex = '''\b\d{8,10}:[A-Za-z0-9_-]{35}\b'''
+keywords = ["telegram", "bot_token", "bot-token"]
+
+[[rules]]
+id = "discord-bot-token"
+description = "Discord bot token"
+regex = '''\b[MN][A-Za-z\d]{23,}\.[\w-]{6}\.[\w-]{27,}\b'''
+keywords = ["discord"]
+
+[[rules]]
+id = "discord-webhook"
+description = "Discord webhook URL (the URL itself is the secret)"
+regex = '''https://discord(?:app)?\.com/api/webhooks/\d+/[\w-]+'''
+keywords = ["discord", "webhook"]
+
+[[rules]]
+id = "evm-private-key-assignment"
+description = "EVM private key in an assignment (64 hex after a key-ish name)"
+regex = '''(?i)(private[_-]?key|privkey|signer[_-]?key)\s*[:=]\s*["']?(0x)?[0-9a-f]{64}["']?'''
+keywords = ["private", "privkey", "signer"]
+
+[[rules]]
+id = "solana-secret-key-array"
+description = "Solana secret key as a 64-byte JSON array"
+regex = '''\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]'''
+keywords = ["secret", "keypair", "solana"]
+
+[[rules]]
+id = "seed-phrase-near-keyword"
+description = "Mnemonic-looking word sequence next to a seed/mnemonic keyword"
+# Heuristic, deliberately narrow: 12+ lowercase words only counts when a
+# seed/mnemonic/recovery keyword is on the same line. Bare word lists in
+# docs or tests must not fire; see allowlist + docs/secret-scan.md.
+regex = '''(?i)(seed|mnemonic|recovery phrase|secret phrase)[^\n]{0,40}\b(?:[a-z]{3,8}\s+){11,23}[a-z]{3,8}\b'''
+keywords = ["seed", "mnemonic", "recovery"]
+
+[[rules]]
+id = "bearer-token-assignment"
+description = "Hardcoded Bearer token"
+regex = '''(?i)authorization\s*[:=]\s*["']?bearer\s+[A-Za-z0-9._\-]{20,}'''
+keywords = ["authorization", "bearer"]
+
+[[rules]]
+id = "generic-high-entropy-assignment"
+description = "Key/secret/token/password assigned a long high-entropy value"
+regex = '''(?i)(api[_-]?key|secret|token|password|passwd)\s*[:=]\s*["'][A-Za-z0-9+/=_\-]{24,}["']'''
+entropy = 3.5
+keywords = ["api", "secret", "token", "password"]
+
+# ------------------------------------------------------------------
+# Allowlist: placeholders and test fixtures only. Every entry needs a
+# reason in the PR that adds it. Never allowlist a real-looking value
+# to make CI green; rotate first, then fingerprint-ignore the old
+# finding in .gitleaksignore with a dated comment.
+# ------------------------------------------------------------------
+
+[allowlist]
+description = "Placeholders, examples, and our own fake fixtures"
+paths = [
+  '''tests/fixtures/.*''',
+  '''.*\.example$''',
+  '''.*\.sample$''',
+]
+regexes = [
+  '''(?i)(your|example|placeholder|changeme|xxx+|dummy|fake|test)[-_ ]?(api[-_ ]?key|secret|token|password)''',
+  '''sk-(test|example|placeholder)[A-Za-z0-9_-]*''',
+  '''0{32,}''',
+]
+stopwords = ["example", "placeholder", "changeme", "redacted"]
