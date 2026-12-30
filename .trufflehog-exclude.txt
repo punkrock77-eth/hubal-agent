@@ -1,0 +1,7 @@
+# TruffleHog exclude-paths (regex per line, matched against file path).
+# Intentionally empty: no proven false positive in the public repo yet.
+# Add an entry ONLY after manual triage proves a false positive, with
+# date + reason, anchored to the exact path. Gitleaks still scans
+# excluded paths; this only stops TruffleHog re-reporting the same
+# proven false positive every sweep. A real secret is rotated first,
+# never excluded. See docs/secret-scan.md.

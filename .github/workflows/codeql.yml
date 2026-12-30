@@ -28,8 +28,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Adjust to the repo's real languages before first push.
-        # hubal-agent: Python only (verified via GitHub languages API 30 Dec 2026) + actions.
+        # hubal-agent is Python; "actions" also scans workflow files.
+        # Adjust only if the target repo's real languages change.
         language: [python, actions]
     steps:
       - name: Harden runner (audit first, block after baseline)

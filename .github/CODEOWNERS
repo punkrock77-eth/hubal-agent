@@ -1,0 +1,12 @@
+# Security-critical files: changes need the owner's review.
+# NOTE: CODEOWNERS alone does not block merges. It is fully effective
+# only with branch protection requiring code-owner review (possible on
+# public hubal-agent; private hulu-balang-skills branch protection was
+# rejected on the current Pro plan, 30 Dec 2026 — there this file is a
+# review-routing signal, not a gate).
+/.github/workflows/ @punkrock77-eth
+/.gitleaks.toml @punkrock77-eth
+/.gitleaksignore @punkrock77-eth
+/.trufflehog-exclude.txt @punkrock77-eth
+/.github/dependabot.yml @punkrock77-eth
+/SECURITY.md @punkrock77-eth

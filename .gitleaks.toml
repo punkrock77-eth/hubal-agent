@@ -75,13 +75,15 @@ keywords = ["api", "secret", "token", "password"]
 # finding in .gitleaksignore with a dated comment.
 # ------------------------------------------------------------------
 
+# Decision 30 Dec 2026 (audit fix): NO path allowlist ships in this
+# template. tests/fixtures/.* and *.example/*.sample exemptions would
+# travel into target repos and blind gitleaks to a real secret placed
+# at those paths. Placeholder VALUES are still allowlisted by the
+# regexes/stopwords below; a proven false positive goes to
+# .gitleaksignore with a dated reason. The stack's local fixture test
+# reads fixture text directly and never relied on a path exemption.
 [allowlist]
-description = "Placeholders, examples, and our own fake fixtures"
-paths = [
-  '''tests/fixtures/.*''',
-  '''.*\.example$''',
-  '''.*\.sample$''',
-]
+description = "Placeholder values only (no path exemptions; see above)"
 regexes = [
   '''(?i)(your|example|placeholder|changeme|xxx+|dummy|fake|test)[-_ ]?(api[-_ ]?key|secret|token|password)''',
   '''sk-(test|example|placeholder)[A-Za-z0-9_-]*''',

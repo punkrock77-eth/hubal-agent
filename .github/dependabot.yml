@@ -8,7 +8,8 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     labels: [dependencies, security]
-  # hubal-agent is Python (pyproject.toml, no runtime deps yet).
+  # hubal-agent is Python (pip). Adjust ecosystem only if the target
+  # repo's real manifest changes.
   - package-ecosystem: pip
     directory: /
     schedule:
