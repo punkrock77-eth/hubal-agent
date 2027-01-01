@@ -144,6 +144,17 @@ that already bind.
 - **Forward-test** (`forward_test.py --live`): scheduled paper
   scans building the auditable record that decides whether signals
   deserve real money.
+- **Snapshot recorder** (`record_snapshots.py`): appends live
+  Polymarket prices to `logs/polymarket_snapshots.jsonl`, one row per
+  market per scan. Closed markets only show settled 1/0, so this is
+  how a real entry price gets saved. `yes_price` is Gamma's displayed
+  price, not a fill; `spread` is recorded next to it. The backtests do
+  not read this file yet.
+
+  ```bash
+  python3 record_snapshots.py --interval-minutes 60 --scans 24
+  ```
+
 - **Race simulator** (`examples/race_demo.py`, `agent/race.py`):
   paper trading races, 0.1% fees, MPPM gamma=10, no stop/target.
 - **Backtests**: flat $10 calibration reports and non-flat

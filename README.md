@@ -55,7 +55,7 @@ python3 main.py --live --prob-band 0.88 0.98     # main favourites band only
 python3 main.py --config examples/config.example.json --live
 python3 main.py --backtest                       # sample backtest per venue
 python3 main.py --backtest-live                  # public historical data
-python3 -m unittest discover -s tests -v         # 132 tests
+python3 -m unittest discover -s tests -v         # 137 tests
 ```
 
 Optional install as a CLI: `pip install .` then `hubal-agent --live`.
@@ -501,6 +501,7 @@ agent/forexfactory.py   ForexFactory calendar feed (live, cached)
 agent/x_noise.py        X FOMO/noise structured snapshot (no scraping)
 agent/backtest.py       per-venue PnL / win rate / Brier / drawdown
 agent/ledger.py         append-only paper ledger (JSONL)
+agent/recorder.py       append-only live price snapshots (JSONL)
 examples/               config example, custom adapter skeleton
 agent/data/             labelled synthetic sample markets (packaged)
 data/                   backtest caches and machine reports
@@ -508,11 +509,12 @@ INSTALL.md              install + usage tutorial, safety audit
 docs/                   PAPER-SCORING-LEDGER.md, RACE-MODE.md,
                         SIZING-AND-BASKET-CAP.md, FUNDAMENTALS.md, ARCHITECTURE.md,
                         demo transcript + cast + video
+record_snapshots.py     records live Polymarket prices for later backtests
 mcp_server.py           MCP stdio server (scan/paper tools, no auto-trade tool)
 real_backtest.py        earliest-history backtest (Polymarket/Kalshi/Opinion)
 backtest_2026.py        2026 backtest (same three venues)
 backtest_predict_fun.py  2026 predict.fun mainnet backtest (free API key)
-tests/                  132 unittests (strategy, modes, security gates, MCP,
+tests/                  137 unittests (strategy, modes, security gates, MCP,
                         basket-cap sizing, race mode, correlation guard,
                         fundamentals + contrarian scenarios)
 SECURITY.md             security model in full
